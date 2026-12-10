@@ -5,6 +5,7 @@ import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { HazardGlyph } from '../components/HazardGlyph';
+import { hazardBadgeSvg } from '../components/hazardIcons';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
@@ -25,19 +26,6 @@ function markerLabel(h: Hazard): string {
   return `${strings.category[h.category]}, ${strings.severity[h.severity]}`;
 }
 
-function paintMarkerDiamond(h: Hazard, svg: SVGSVGElement) {
-  const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-  const outlined = h.status === 'possibly_fixed';
-  const dashed = h.status === 'candidate';
-  poly.setAttribute('points', '9,1.5 16.5,9 9,16.5 1.5,9');
-  poly.setAttribute('fill', outlined ? 'none' : 'var(--warn)');
-  if (dashed) poly.setAttribute('fill-opacity', '0.4');
-  poly.setAttribute('stroke', outlined || dashed ? 'var(--warn)' : 'var(--ink)');
-  poly.setAttribute('stroke-width', dashed ? '2' : '1.5');
-  poly.setAttribute('stroke-linejoin', 'round');
-  if (dashed) poly.setAttribute('stroke-dasharray', '3 2');
-  svg.appendChild(poly);
-}
 
 export function MapScreen() {
   const state = useDemoState();
@@ -84,19 +72,17 @@ export function MapScreen() {
           el.setAttribute('aria-label', markerLabel(h));
           el.addEventListener('click', () => navigate(`/hazard/${h.id}`));
 
-          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-          svg.setAttribute('width', '100%');
-          svg.setAttribute('height', '100%');
-          svg.setAttribute('viewBox', '0 0 18 18');
-          paintMarkerDiamond(h, svg);
-          el.appendChild(svg);
+          el.innerHTML = hazardBadgeSvg(h.category, h.status, h.severity);
 
           const label = document.createElement('span');
           label.className = 'map-marker__label';
           label.textContent = strings.severity[h.severity];
           el.appendChild(label);
 
-          return new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).addTo(map);
+          const marker = new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).addTo(map);
+          // maplibre sets a generic 'Map marker' label on addTo; restore ours
+          el.setAttribute('aria-label', markerLabel(h));
+          return marker;
         });
       });
     } catch {
@@ -212,7 +198,7 @@ export function MapScreen() {
           <Row
             key={h.id}
             to={`/hazard/${h.id}`}
-            leading={<HazardGlyph status={h.status} severity={h.severity} size={24} />}
+            leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
             title={`${strings.category[h.category]}, ${strings.severity[h.severity]}, ${statusLabel(h)}, ${formatDistance(h.distance_m)}`}
           />
         ))}

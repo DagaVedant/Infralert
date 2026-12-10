@@ -15,6 +15,7 @@
   --green-soft: #e8f3ed;
   --red: #b4373f;
   --red-soft: #fbeced;
+  --amber: #9a6200; --amber-soft: #fdf3dc;
 
   --accent: var(--blue);
   --sign: var(--green);

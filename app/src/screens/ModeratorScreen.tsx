@@ -133,7 +133,7 @@ export function ModeratorScreen() {
             dismissed.map((h) => (
               <Row
                 key={h.id}
-                leading={<HazardGlyph status="dismissed" severity={h.severity} size={18} />}
+                leading={<HazardGlyph category={h.category} status="dismissed" severity={h.severity} />}
                 title={`${strings.category[h.category]}, ${strings.severity[h.severity]}`}
                 subtitle={`${h.title}. ${h.reason}. ${formatRelativeDate(h.dismissed_at)}`}
                 trailing={

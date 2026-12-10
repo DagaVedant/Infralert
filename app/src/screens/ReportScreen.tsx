@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -6,7 +6,7 @@ import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
-import { HazardGlyph } from '../components/HazardGlyph';
+import { CategoryIcon } from '../components/HazardGlyph';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
@@ -47,24 +47,9 @@ function haversineM(
 }
 
 function categoryIcon(category: HazardCategory) {
-  if (category === 'pothole' || category === 'crack') {
-    return (
-      <span className="report-category-icon">
-        <HazardGlyph status="confirmed" severity="medium" size={22} />
-      </span>
-    );
-  }
-  const name =
-    category === 'debris'
-      ? 'delete'
-      : category === 'signal'
-        ? 'traffic'
-        : category === 'animal'
-          ? 'pets'
-          : 'report';
   return (
     <span className="report-category-icon">
-      <Icon name={name} size={22} />
+      <CategoryIcon category={category} />
     </span>
   );
 }

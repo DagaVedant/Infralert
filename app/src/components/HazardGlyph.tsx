@@ -1,44 +1,37 @@
-import type { HazardStatus, Severity } from '../data/types';
+import type { HazardCategory, HazardStatus, Severity } from '../data/types';
 import { strings } from '../strings';
+import { categoryIconSvg, hazardBadgeSvg } from './hazardIcons';
 
 type HazardGlyphProps = {
+  category: HazardCategory;
   status: HazardStatus;
   severity: Severity;
-  /** Fixed square box size in px. Diamond is one size, centered. Default 24 (rows). */
+  /** Square box size in px. Default 28. */
   size?: number;
-  labeled?: boolean;
 };
 
-export function HazardGlyph({ status, severity, size = 24, labeled = false }: HazardGlyphProps) {
-  const outlined = status === 'possibly_fixed';
-  const dashed = status === 'candidate';
-  const label = `${strings.severity[severity]}, ${
-    status === 'candidate' ? strings.status.candidate : strings.status[status]
-  }`;
-
+/** Hazard type pictogram in a badge colored by severity; ring style shows status. */
+export function HazardGlyph({ category, status, severity, size = 28 }: HazardGlyphProps) {
+  const label = `${strings.category[category]}, ${strings.severity[severity]}, ${strings.status[status]}`;
   return (
     <span
       className="hazard-glyph"
       style={{ width: size, height: size }}
       role="img"
       aria-label={label}
-    >
-      <svg width="100%" height="100%" viewBox="0 0 18 18" aria-hidden="true">
-        <polygon
-          points="9,1.5 16.5,9 9,16.5 1.5,9"
-          fill={outlined ? 'none' : 'var(--warn)'}
-          fillOpacity={dashed ? 0.4 : 1}
-          stroke={outlined || dashed ? 'var(--warn)' : 'var(--ink)'}
-          strokeWidth={dashed ? 2 : 1.5}
-          strokeDasharray={dashed ? '3 2' : undefined}
-          strokeLinejoin="round"
-        />
-      </svg>
-      {labeled ? (
-        <title>
-          {strings.severity[severity]} {strings.status[status === 'candidate' ? 'candidate' : status]}
-        </title>
-      ) : null}
-    </span>
+      dangerouslySetInnerHTML={{ __html: hazardBadgeSvg(category, status, severity) }}
+    />
+  );
+}
+
+/** Bare hazard type pictogram (no severity), e.g. in the report category picker. */
+export function CategoryIcon({ category, size = 22 }: { category: HazardCategory; size?: number }) {
+  return (
+    <span
+      className="hazard-glyph"
+      style={{ width: size, height: size }}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: categoryIconSvg(category) }}
+    />
   );
 }

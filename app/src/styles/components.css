@@ -715,10 +715,10 @@ button.row:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface);
-  border-radius: 6px;
+  background: transparent;
+  border-radius: 50%;
   border: none;
-  padding: 2px;
+  padding: 0;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 16%, transparent);
   color: var(--ink);
 }

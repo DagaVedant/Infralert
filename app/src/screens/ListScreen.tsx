@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -152,7 +152,7 @@ export function ListScreen() {
                 key={h.id}
                 to={`/hazard/${h.id}`}
                 chevron
-                leading={<HazardGlyph status={h.status} severity={h.severity} size={24} />}
+                leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
                 title={`${strings.category[h.category]}, ${strings.severity[h.severity]}`}
                 subtitle={
                   <>

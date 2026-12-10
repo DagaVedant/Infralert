@@ -1,4 +1,4 @@
-﻿# RoadWatch app: design system
+# RoadWatch app: design system
 
 The source of truth for every screen in `app/`. Read it before touching UI.
 
@@ -6,7 +6,7 @@ The source of truth for every screen in `app/`. Read it before touching UI.
 
 The world is road signage, not "tech dashboard". Screen titles sit on a
 **guide-sign panel**: highway green with a white inset rule, like a US exit
-sign. Hazards are drawn as **yellow warning diamonds**. Everything else is quiet
+sign. Hazards are drawn as **round badges with a pictogram of the hazard type** (pothole, crack, debris, signal, animal, other). Everything else is quiet
 iOS-style chrome: a tab bar, grouped lists, plain buttons. The boldness is spent
 on those two motifs only.
 
@@ -32,7 +32,8 @@ red, white and blue, plus the guide-sign green.
 | `--green-soft` | #E8F3ED | success banners, confirmed chips |
 | `--red` / `--danger` | #B4373F | high severity, destructive actions, failed states |
 | `--red-soft` | #FBECED | error banners |
-| `--warn` | #F2B705 | the hazard warning diamond only (a road-sign color). Never text |
+| `--amber` / `--amber-soft` | #9A6200 / #FDF3DC | medium-severity hazard badge |
+| `--warn` | #F2B705 | the YOLO detection box and its tag on photos only. Never text |
 
 One color means one thing: blue = act, green = sign and confirmed, red = danger.
 Surfaces are flat white on the off-white page with hairline separators. No shadows
@@ -62,8 +63,8 @@ turns all of it off.
 
 `AppBar` (back, title, trailing actions), `TabBar`, `SignPanel`, `Button`
 (variants: primary, secondary, plain, destructive; sizes: lg, sm),
-`Group` + `Row` (iOS grouped list), `HazardGlyph` (diamond by status and
-severity), `ArcGauge`, `Trace` (IMU line), `Skeleton`, `EmptyState`,
+`Group` + `Row` (iOS grouped list), `HazardGlyph` (type pictogram; severity sets color: high red, medium amber, low gray; ring: solid confirmed, dashed pending, faded possibly fixed),
+, `ArcGauge`, `Trace` (IMU line), `Skeleton`, `EmptyState`,
 `Banner` (offline / info), `Segmented`, `Toggle`, `Icon`.
 
 Reuse them. Do not restyle them per screen.
