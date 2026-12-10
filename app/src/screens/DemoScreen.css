@@ -246,6 +246,13 @@
     background: var(--bg);
   }
 
+  .demo-screen > .app-bar {
+    max-width: 1200px;
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: var(--s4);
+  }
+
   .demo-body {
     flex-direction: row;
     max-width: 1200px;

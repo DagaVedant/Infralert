@@ -259,6 +259,11 @@ export const strings = {
     privacyPolicy: 'Privacy policy',
     licenses: 'Open-source licenses',
     version: 'Version',
+    photoCredits: 'Photo credits',
+    photoCreditsBody:
+      "Road photos from RDD2022 (Arya et al., 2022), used under CC BY-SA 4.0. Boxes are the dataset's own labels.",
+    photoCreditsDataset: 'Dataset',
+    photoCreditsLicense: 'License',
     emptyTitle: 'Settings unavailable',
     emptyBody: 'Open the map, then return here to adjust permissions and drive options.',
     errorTitle: 'Settings could not load',

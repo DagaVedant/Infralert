@@ -5,6 +5,7 @@ import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
+import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
@@ -30,6 +31,7 @@ export function SettingsScreen() {
   const [uploadPhotos, setUploadPhotos] = useState(snap.upload_photos);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
 
   const loading = isLoading(state);
   const empty = isEmpty(state);
@@ -241,6 +243,49 @@ export function SettingsScreen() {
           <Row title={strings.settings.privacyPolicy} chevron onClick={() => undefined} />
           <Row title={strings.settings.licenses} chevron onClick={() => undefined} />
           <Row title={strings.settings.version} trailing={snap.version} />
+          <button
+            type="button"
+            className="row"
+            role="listitem"
+            aria-expanded={photoCreditsOpen}
+            onClick={() => setPhotoCreditsOpen((open) => !open)}
+          >
+            <span className="row__body">
+              <span className="row__title">{strings.settings.photoCredits}</span>
+            </span>
+            <span className="row__chevron" aria-hidden="true">
+              <Icon name={photoCreditsOpen ? 'expand_less' : 'expand_more'} size={20} />
+            </span>
+          </button>
+          {photoCreditsOpen ? (
+            <div
+              role="listitem"
+              style={{
+                padding: '0 var(--s4) var(--s3)',
+                font: 'var(--t-foot)',
+                color: 'var(--muted)',
+              }}
+            >
+              {strings.settings.photoCreditsBody}{' '}
+              <a
+                href="https://github.com/sekilab/RoadDamageDetector"
+                target="_blank"
+                rel="noopener"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
+                {strings.settings.photoCreditsDataset}
+              </a>
+              {' · '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
+                {strings.settings.photoCreditsLicense}
+              </a>
+            </div>
+          ) : null}
         </Group>
       </div>
 
