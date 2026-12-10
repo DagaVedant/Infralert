@@ -5,3 +5,17 @@ node_modules/
 .supabase/
 coverage/
 dist/
+
+# Python / model training
+model/.venv/
+model/data/
+model/runs/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Model weights and outputs
+*.pt
+*.onnx
+model/reports/*/_ultralytics/
+!model/artifacts/roadwatch_y11n_fp32.onnx
