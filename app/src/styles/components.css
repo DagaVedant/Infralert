@@ -1,4 +1,4 @@
-/* Icon */
+﻿/* Icon */
 .icon {
   font-family: 'Material Symbols Rounded', sans-serif;
   font-weight: 400;
@@ -271,13 +271,13 @@
 }
 
 .row__title {
-  font: var(--t-sub);
-  font-size: 14px;
-  line-height: 1.35;
+  display: block;
+  font: var(--t-body);
 }
 
 .row__sub {
-  font: var(--t-foot);
+  display: block;
+  font: var(--t-sub);
   color: var(--muted);
   margin-top: 2px;
 }
@@ -916,4 +916,40 @@ button.row:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Real photo with a YOLO-style detection box (DetectionPhoto) */
+.det-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--line);
+}
+
+.det-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.det-photo__box {
+  position: absolute;
+  border: 2px solid var(--warn);
+}
+
+.det-photo__tag {
+  position: absolute;
+  left: -2px;
+  bottom: 100%;
+  padding: 1px 6px;
+  background: var(--warn);
+  color: var(--ink);
+  font: 600 12px/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  white-space: nowrap;
+}
+
+.det-photo__tag--below {
+  bottom: auto;
+  top: 100%;
 }

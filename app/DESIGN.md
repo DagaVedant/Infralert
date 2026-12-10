@@ -1,4 +1,4 @@
-# RoadWatch app: design system
+﻿# RoadWatch app: design system
 
 The source of truth for every screen in `app/`. Read it before touching UI.
 
@@ -16,19 +16,27 @@ Mode: Operate (task UI). Phone first (390 x 844), works on desktop.
 
 Use the variables, never raw hex in screens.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | #E9ECE6 | #0E1312 | page |
-| `--surface` | #FFFFFF | #182120 | cards, grouped lists, sheets |
-| `--ink` | #14191A | #E7ECE8 | text |
-| `--muted` | #5B6460 | #A2ADA7 | secondary text (4.5:1 on bg and surface) |
-| `--line` | 14% ink | 14% ink | hairlines between rows |
-| `--sign` | #00603F | #00603F | sign panels, primary buttons, drive mode |
-| `--accent` | #00603F | #6FCB9F | green used as TEXT or icons on bg/surface |
-| `--on-sign` | #FFFFFF | #FFFFFF | text on sign green |
-| `--warn` | #F2B705 | #F2B705 | warning diamonds, scrubber, selection. Never text on white |
-| `--danger` | #A3271F | #FF8A80 | destructive text and failed states |
+Light theme only (no dark mode, no black or near-black surfaces). Palette: soft flag
+red, white and blue, plus the guide-sign green.
 
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | #F5F7FA | page (cool off-white) |
+| `--surface` | #FFFFFF | grouped lists, sheets, the one card per section |
+| `--ink` | #16212E | text (15.2:1 on bg) |
+| `--muted` | #5A6675 | secondary text (5.5:1 on bg) |
+| `--line` | #E1E6ED | hairlines between rows |
+| `--blue` / `--accent` | #2B5A9B | primary buttons, links, selected tab and segment |
+| `--blue-soft` | #E9EFF8 | selected backgrounds, info banners |
+| `--green` / `--sign` | #2F7A57 | guide-sign panels, drive mode, confirmed status |
+| `--green-soft` | #E8F3ED | success banners, confirmed chips |
+| `--red` / `--danger` | #B4373F | high severity, destructive actions, failed states |
+| `--red-soft` | #FBECED | error banners |
+| `--warn` | #F2B705 | the hazard warning diamond only (a road-sign color). Never text |
+
+One color means one thing: blue = act, green = sign and confirmed, red = danger.
+Surfaces are flat white on the off-white page with hairline separators. No shadows
+except a soft one on floating map controls and sheets.
 Type: Overpass (400/600/800), self-hosted via `@fontsource/overpass`.
 `--t-large` 32/800 page title, `--t-title` 22/800, `--t-headline` 17/800,
 `--t-body` 17/400, `--t-sub` 15/400, `--t-foot` 13/400, `--t-cap` 12/600 (minimum).
