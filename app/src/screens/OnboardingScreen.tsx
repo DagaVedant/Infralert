@@ -1,3 +1,4 @@
+import { categoryPaths } from '../components/hazardIcons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner } from '../components/Banner';
@@ -59,9 +60,15 @@ function OnboardingArt({ step }: { step: number }) {
           stroke="var(--ink)"
           strokeWidth="3"
         />
-        <path
-          d="M220 92 C228 78, 244 78, 252 92 C244 106, 228 106, 220 92 Z"
-          fill="var(--ink)"
+        <g
+          transform="translate(209.6 59.6) scale(2.2)"
+          color="var(--ink)"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          dangerouslySetInnerHTML={{ __html: categoryPaths.pothole }}
         />
       </svg>
     );

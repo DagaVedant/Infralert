@@ -1,3 +1,4 @@
+import { categoryPaths } from '../components/hazardIcons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner } from '../components/Banner';
@@ -296,7 +297,7 @@ export function DriveScreen() {
                         height="136"
                         viewBox="0 0 118 118"
                         role="img"
-                        aria-label="Yellow diamond warning sign"
+                        aria-label="Pothole warning sign"
                       >
                         <polygon
                           points="59,6 112,59 59,112 6,59"
@@ -310,15 +311,15 @@ export function DriveScreen() {
                           stroke="var(--ink)"
                           strokeWidth="2"
                         />
-                        <path
-                          d="M40 60 L46 48 L58 44 L72 47 L79 57 L75 70 L62 76 L47 71 Z"
-                          fill="var(--ink)"
-                        />
-                        <path
-                          d="M52 55 L60 62 M60 62 L56 68 M60 62 L68 60"
-                          stroke="var(--warn)"
-                          strokeWidth="2.5"
+                        <g
+                          transform="translate(35 37) scale(2)"
+                          color="var(--ink)"
                           fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          dangerouslySetInnerHTML={{ __html: categoryPaths.pothole }}
                         />
                       </svg>
                     </div>
