@@ -1,0 +1,51 @@
+.bench-screen {
+  gap: var(--s4);
+}
+
+.bench-blurb {
+  font: var(--t-body);
+}
+
+.bench-venue {
+  font: var(--t-cap);
+  font-family: ui-monospace, monospace;
+  color: var(--muted);
+}
+
+.bench-inject h2,
+.bench-result h2,
+.bench-tally h2 {
+  font: var(--t-headline);
+  margin-bottom: var(--s3);
+}
+
+.bench-inject__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.bench-empty-result {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.bench-tally__grid {
+  display: flex;
+  gap: var(--s5);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+}
+
+.bench-tally__label {
+  display: block;
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.bench-tally__value {
+  font: var(--t-title);
+  font-variant-numeric: tabular-nums;
+}

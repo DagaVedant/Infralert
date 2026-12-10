@@ -1,0 +1,71 @@
+:root {
+  --bg: #e9ece6;
+  --surface: #ffffff;
+  --ink: #14191a;
+  --muted: #5b6460;
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --sign: #00603f;
+  --accent: #00603f;
+  --on-sign: #ffffff;
+  --warn: #f2b705;
+  --danger: #a3271f;
+  --drive-bg: #00603f;
+
+  --t-large: 800 32px/1.15 Overpass, system-ui, sans-serif;
+  --t-title: 800 22px/1.2 Overpass, system-ui, sans-serif;
+  --t-headline: 800 17px/1.3 Overpass, system-ui, sans-serif;
+  --t-body: 400 17px/1.4 Overpass, system-ui, sans-serif;
+  --t-sub: 400 15px/1.4 Overpass, system-ui, sans-serif;
+  --t-foot: 400 13px/1.35 Overpass, system-ui, sans-serif;
+  --t-cap: 600 12px/1.3 Overpass, system-ui, sans-serif;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-card: 12px;
+  --r-btn: 12px;
+  --r-sm: 8px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --d-fast: 140ms;
+  --d-mid: 240ms;
+
+  --app-max: 480px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: calc(64px + var(--safe-bottom));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1312;
+    --surface: #182120;
+    --ink: #e7ece8;
+    --muted: #a2ada7;
+    --line: color-mix(in srgb, var(--ink) 14%, transparent);
+    --sign: #00603f;
+    --accent: #6fcb9f;
+    --on-sign: #ffffff;
+    --warn: #f2b705;
+    --danger: #ff8a80;
+    --drive-bg: #00603f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-fast: 0ms;
+    --d-mid: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

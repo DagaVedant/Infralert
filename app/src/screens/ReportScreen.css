@@ -1,0 +1,120 @@
+.report-step {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.report-draft {
+  font: var(--t-foot);
+  color: var(--accent);
+  min-height: 1.2em;
+}
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  margin-top: var(--s2);
+}
+
+.report-actions__row {
+  display: flex;
+  gap: var(--s3);
+}
+
+.report-actions__row .btn {
+  flex: 1;
+}
+
+.report-map {
+  height: 220px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  background: var(--surface);
+}
+
+.report-pin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 0;
+  background: var(--warn);
+  border: 2px solid var(--ink);
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+.report-approx {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.report-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.report-notes label {
+  font: var(--t-sub);
+  font-weight: 600;
+}
+
+.report-notes textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+  resize: vertical;
+}
+
+.report-notes__count {
+  font: var(--t-foot);
+  color: var(--muted);
+  align-self: flex-end;
+}
+
+.report-photo-row {
+  display: flex;
+  gap: var(--s3);
+}
+
+.report-photo-row .btn {
+  flex: 1;
+}
+
+.report-photo-status {
+  font: var(--t-sub);
+  color: var(--ink);
+}
+
+.report-privacy {
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
+.report-dest {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.report-success {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-top: var(--s3);
+}
+
+.report-success__id {
+  font: var(--t-title);
+  color: var(--ink);
+}
+
+.report-category-icon {
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+}

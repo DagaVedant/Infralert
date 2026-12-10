@@ -1,0 +1,33 @@
+.reports-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.reports-filters {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--s1);
+}
+
+.reports-filters .segmented {
+  min-width: max-content;
+}
+
+.reports-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--muted);
+  font: var(--t-cap);
+}
+
+.reports-state--failed {
+  color: var(--danger);
+}
+
+.reports-retry {
+  margin-left: var(--s2);
+}

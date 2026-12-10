@@ -1,0 +1,141 @@
+.review-player-card {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.review-player {
+  background: var(--ink);
+}
+
+.review-player__scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.review-player__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3) var(--s1) var(--s1);
+  color: var(--on-sign);
+}
+
+.review-player__play {
+  color: var(--on-sign);
+}
+
+.review-player__time {
+  font: var(--t-cap);
+  color: color-mix(in srgb, var(--on-sign) 85%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-scrub {
+  flex: 1;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.review-scrub::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--on-sign) 28%, transparent);
+}
+
+.review-scrub__fill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--warn);
+  z-index: 1;
+}
+
+.review-scrub__knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--warn);
+  border: 2px solid var(--on-sign);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.review-imu {
+  padding: var(--s3) var(--s4);
+}
+
+.review-imu__trace {
+  position: relative;
+}
+
+.review-imu__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--warn);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.review-shape {
+  font: var(--t-sub);
+  font-weight: 600;
+  margin-top: var(--s2);
+}
+
+.review-event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.review-event:first-child {
+  border-top: none;
+}
+
+.review-event__text {
+  font: var(--t-sub);
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  width: 100%;
+}
+
+.review-event.is-active {
+  background: color-mix(in srgb, var(--sign) 8%, transparent);
+}
+
+.review-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s2);
+}
+
+.review-privacy {
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
+.review-success {
+  font: var(--t-headline);
+  color: var(--ink);
+}

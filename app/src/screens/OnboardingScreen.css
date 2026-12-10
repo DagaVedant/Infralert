@@ -1,0 +1,78 @@
+.onboarding-screen {
+  min-height: 100%;
+}
+
+.onboarding-screen .screen-scroll {
+  gap: var(--s5);
+}
+
+.onboarding-art {
+  width: 100%;
+  max-width: 320px;
+  margin: var(--s2) 0 0;
+}
+
+.onboarding-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  max-width: 34ch;
+}
+
+.onboarding-brand {
+  font: var(--t-large);
+  font-size: 28px;
+  color: var(--ink);
+}
+
+.onboarding-title {
+  font: var(--t-title);
+}
+
+.onboarding-body {
+  font: var(--t-body);
+  color: var(--muted);
+}
+
+.onboarding-dots {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--s4);
+}
+
+.onboarding-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.onboarding-dot[aria-current='true'] {
+  background: var(--sign);
+  width: 18px;
+  border-radius: 4px;
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding-bottom: var(--s4);
+}
+
+.onboarding-actions__row {
+  display: flex;
+  gap: var(--s3);
+}
+
+.onboarding-actions__row .btn {
+  flex: 1;
+}
+
+@media (min-width: 900px) {
+  .onboarding-screen .screen-scroll {
+    max-width: 480px;
+  }
+}
