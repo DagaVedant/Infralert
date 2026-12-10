@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { HazardGlyph } from '../components/HazardGlyph';
@@ -10,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
+import { photos } from '../data/photos';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
@@ -46,7 +48,11 @@ function haversineM(
 
 function categoryIcon(category: HazardCategory) {
   if (category === 'pothole' || category === 'crack') {
-    return <HazardGlyph status="confirmed" severity="medium" size={22} />;
+    return (
+      <span className="report-category-icon">
+        <HazardGlyph status="confirmed" severity="medium" size={22} />
+      </span>
+    );
   }
   const name =
     category === 'debris'
@@ -92,6 +98,7 @@ export function ReportScreen() {
   const [draftSaved, setDraftSaved] = useState(false);
   const [dupChoice, setDupChoice] = useState<DupChoice>(null);
   const [phase, setPhase] = useState<'form' | 'success' | 'queued'>('form');
+  const draftReady = useRef(false);
 
   const duplicate = useMemo(
     () => findDuplicate(category, lat, lon),
@@ -100,10 +107,14 @@ export function ReportScreen() {
 
   useEffect(() => {
     if (phase !== 'form') return;
+    if (!draftReady.current) {
+      draftReady.current = true;
+      return;
+    }
     setDraftSaved(false);
     const t = window.setTimeout(() => setDraftSaved(true), 400);
     return () => window.clearTimeout(t);
-  }, [category, lat, lon, hasPhoto, notes, step, phase]);
+  }, [category, lat, lon, hasPhoto, notes, phase]);
 
   if (loading) {
     return (
@@ -192,37 +203,47 @@ export function ReportScreen() {
 
   return (
     <div className="screen">
-      <AppBar title={strings.report.title} centerTitle />
+      <AppBar
+        title={strings.report.title}
+        centerTitle
+        trailing={
+          draftSaved ? (
+            <span className="report-draft" role="status">
+              {strings.report.draftSaved}
+            </span>
+          ) : undefined
+        }
+      />
       <div className="screen-scroll">
         {offline ? <Banner variant="offline">{strings.report.offlineBanner}</Banner> : null}
 
         <p className="report-step">{strings.report.stepOf(step, STEPS)}</p>
-        <p className="report-draft" role="status">
-          {draftSaved ? strings.report.draftSaved : '\u00a0'}
-        </p>
 
         {step === 1 ? (
-          <Group heading={strings.report.categoriesHeading}>
-            {CATEGORIES.map((c) => (
-              <Row
-                key={c}
-                leading={categoryIcon(c)}
-                title={strings.report.categoryLabels[c]}
-                trailing={
-                  category === c ? <Icon name="check" size={20} /> : undefined
-                }
-                onClick={() => {
-                  setCategory(c);
-                  setDupChoice(null);
-                }}
-              />
-            ))}
-          </Group>
+          <>
+            <h2 className="report-step-heading">{strings.report.categoriesHeading}</h2>
+            <Group>
+              {CATEGORIES.map((c) => (
+                <Row
+                  key={c}
+                  leading={categoryIcon(c)}
+                  title={strings.report.categoryLabels[c]}
+                  trailing={
+                    category === c ? <Icon name="check" size={20} /> : undefined
+                  }
+                  onClick={() => {
+                    setCategory(c);
+                    setDupChoice(null);
+                  }}
+                />
+              ))}
+            </Group>
+          </>
         ) : null}
 
         {step === 2 ? (
           <>
-            <h2 className="group__heading">{strings.report.locationHeading}</h2>
+            <h2 className="report-step-heading">{strings.report.locationHeading}</h2>
             {approx ? <p className="report-approx">{strings.report.approximate}</p> : null}
             <LocationPicker
               lat={lat}
@@ -250,7 +271,7 @@ export function ReportScreen() {
 
         {step === 3 ? (
           <>
-            <h2 className="group__heading">{strings.report.photoHeading}</h2>
+            <h2 className="report-step-heading">{strings.report.photoHeading}</h2>
             <div className="report-photo-row">
               <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
                 {strings.report.addCamera}
@@ -260,7 +281,12 @@ export function ReportScreen() {
               </Button>
             </div>
             {hasPhoto ? (
-              <p className="report-photo-status">{strings.report.photoAdded}</p>
+              <div className="report-photo-preview">
+                <DetectionPhoto photo={photos.patch} />
+                <Button variant="plain" size="sm" onClick={() => setHasPhoto(false)}>
+                  Remove photo
+                </Button>
+              </div>
             ) : null}
             <p className="report-privacy">{strings.report.photoPrivacy}</p>
             <div className="report-notes">
@@ -281,7 +307,7 @@ export function ReportScreen() {
 
         {step === 4 ? (
           <>
-            <h2 className="group__heading">{strings.report.reviewHeading}</h2>
+            <h2 className="report-step-heading">{strings.report.reviewHeading}</h2>
             <Group>
               <Row
                 title={strings.report.reviewCategory}

@@ -68,11 +68,7 @@ export function ReportsScreen() {
       id: r.id,
       kind: 'manual',
       title: strings.report.categoryLabels[r.category],
-      subtitle: [
-        strings.reports.kindManual,
-        r.report_id ?? (r.notes.trim() || strings.report.reviewNotesEmpty),
-        formatRelativeDate(r.updated_at),
-      ].join(' · '),
+      subtitle: `${strings.reports.kindManual} - ${formatRelativeDate(r.updated_at)}`,
       state: r.state,
       updated_at: r.updated_at,
       error: r.error,
@@ -81,11 +77,7 @@ export function ReportsScreen() {
       id: d.id,
       kind: 'drive',
       title: shapeTitle(d.shape, d.severity),
-      subtitle: [
-        strings.reports.kindDrive,
-        `Trip ${d.trip_id}`,
-        formatRelativeDate(d.updated_at),
-      ].join(' · '),
+      subtitle: `${strings.reports.kindDrive} - ${formatRelativeDate(d.updated_at)}`,
       state: d.state,
       updated_at: d.updated_at,
       error: d.error,
@@ -156,14 +148,17 @@ export function ReportsScreen() {
           </Banner>
         ) : null}
 
-        <div className="reports-meta">
-          <span>{strings.reports.outboxSize(outboxStats.size_kb)}</span>
-          <span>
-            {outboxStats.last_sync
-              ? strings.reports.lastSync(formatRelativeDate(outboxStats.last_sync))
-              : strings.reports.lastSyncNever}
-          </span>
-        </div>
+        <Group>
+          <Row title="Outbox" trailing={`${outboxStats.size_kb} KB`} />
+          <Row
+            title="Last sync"
+            trailing={
+              outboxStats.last_sync
+                ? formatRelativeDate(outboxStats.last_sync)
+                : 'Never'
+            }
+          />
+        </Group>
 
         <div className="reports-filters">
           <Segmented
@@ -193,16 +188,10 @@ export function ReportsScreen() {
             {filtered.map((item) => (
               <Row
                 key={item.id}
-                leading={
-                  <span
-                    className={`reports-state${item.state === 'failed' ? ' reports-state--failed' : ''}`}
-                    aria-hidden="true"
-                  >
-                    <Icon name={stateIcon(item.state)} size={22} />
-                  </span>
+                title={item.title}
+                subtitle={
+                  item.error ? `${item.error} - ${item.subtitle}` : item.subtitle
                 }
-                title={`${item.title} · ${stateLabel(item.state)}`}
-                subtitle={`${item.error ? `${item.error} · ` : ''}${item.subtitle}`}
                 trailing={
                   item.state === 'failed' ? (
                     <span className="reports-retry">
@@ -218,7 +207,15 @@ export function ReportsScreen() {
                         {strings.reports.retry}
                       </Button>
                     </span>
-                  ) : undefined
+                  ) : (
+                    <span
+                      className="reports-state"
+                      aria-label={stateLabel(item.state)}
+                    >
+                      <Icon name={stateIcon(item.state)} size={18} />
+                      {stateLabel(item.state)}
+                    </span>
+                  )
                 }
               />
             ))}

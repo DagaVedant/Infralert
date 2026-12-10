@@ -18,14 +18,9 @@ export function LocationPicker({ lat, lon, onMove }: LocationPickerProps) {
   useEffect(() => {
     if (!mapRef.current || mapInstance.current) return;
 
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const style = dark
-      ? 'https://tiles.openfreemap.org/styles/dark'
-      : 'https://tiles.openfreemap.org/styles/liberty';
-
     const map = new maplibregl.Map({
       container: mapRef.current,
-      style,
+      style: 'https://tiles.openfreemap.org/styles/liberty',
       center: [lon, lat],
       zoom: 15,
       attributionControl: { compact: true },

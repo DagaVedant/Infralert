@@ -15,14 +15,9 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { strings } from '../strings';
 import './SettingsScreen.css';
 
-function permissionLabel(status: PermissionStatus): string {
+function permissionStatusText(status: PermissionStatus): string {
   if (status === 'allowed') return strings.settings.statusAllowed;
   if (status === 'off') return strings.settings.statusOff;
-  return strings.settings.statusNotAsked;
-}
-
-function permissionAction(status: PermissionStatus): string {
-  if (status === 'off') return strings.settings.actionOpenSystem;
   return strings.settings.actionAskInContext;
 }
 
@@ -131,10 +126,19 @@ export function SettingsScreen() {
                 key={key}
                 title={label}
                 subtitle={
-                  <span className="settings-action">{permissionAction(status)}</span>
+                  <span className="settings-status">{permissionStatusText(status)}</span>
                 }
                 trailing={
-                  <span className="settings-status">{permissionLabel(status)}</span>
+                  status === 'off' ? (
+                    <Button
+                      variant="plain"
+                      size="sm"
+                      className="settings-perm-action"
+                      onClick={() => undefined}
+                    >
+                      {strings.settings.actionOpenSystem}
+                    </Button>
+                  ) : undefined
                 }
               />
             );

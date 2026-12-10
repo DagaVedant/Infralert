@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Skeleton } from '../components/Skeleton';
+import { Trace } from '../components/Trace';
+import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, useDemoState } from '../lib/demoState';
 import { strings } from '../strings';
 import './OnboardingScreen.css';
 
 const STEPS = strings.onboarding.steps;
+const VERIFY_TRACE = [0.08, 0.05, 0.02, -0.55, 0.42, 0.1, 0.04];
 
 function OnboardingArt({ step }: { step: number }) {
   if (step === 0) {
@@ -43,7 +47,7 @@ function OnboardingArt({ step }: { step: number }) {
         <text
           x="48"
           y="114"
-          fill="rgba(255,255,255,0.92)"
+          fill="var(--on-sign)"
           fontFamily="Overpass, system-ui, sans-serif"
           fontSize="13"
         >
@@ -65,59 +69,13 @@ function OnboardingArt({ step }: { step: number }) {
 
   if (step === 1) {
     return (
-      <svg
-        className="onboarding-art"
-        viewBox="0 0 320 180"
-        role="img"
-        aria-label="Warning diamond beside a motion trace that dips and rebounds"
-      >
-        <polygon
-          points="70,24 126,80 70,136 14,80"
-          fill="var(--warn)"
-          stroke="var(--ink)"
-          strokeWidth="3"
-        />
-        <path
-          d="M54 88 C62 74, 78 74, 86 88 C78 102, 62 102, 54 88 Z"
-          fill="var(--ink)"
-        />
-        <rect
-          x="148"
-          y="36"
-          width="148"
-          height="108"
-          rx="12"
-          fill="var(--surface)"
-          stroke="color-mix(in srgb, var(--ink) 20%, transparent)"
-        />
-        <line
-          x1="164"
-          y1="90"
-          x2="280"
-          y2="90"
-          stroke="color-mix(in srgb, var(--ink) 28%, transparent)"
-          strokeWidth="1"
-          strokeDasharray="3 4"
-        />
-        <polyline
-          points="164,78 188,76 208,74 228,110 248,70 268,74 280,72"
-          fill="none"
-          stroke="var(--ink)"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        <text
-          x="164"
-          y="128"
-          fill="var(--muted)"
-          fontFamily="Overpass, system-ui, sans-serif"
-          fontSize="12"
-          fontWeight="600"
-        >
-          same shape, several trips
-        </text>
-      </svg>
+      <div className="onboarding-verify" aria-label="Verified pothole photo beside a motion trace">
+        <DetectionPhoto photo={photos.closeup} label="pothole 0.82" />
+        <div className="onboarding-verify__trace">
+          <Trace samples={VERIFY_TRACE} width={160} height={72} label="Motion trace" />
+          <p className="onboarding-verify__caption">same shape, several trips</p>
+        </div>
+      </div>
     );
   }
 
@@ -152,7 +110,7 @@ function OnboardingArt({ step }: { step: number }) {
       <text
         x="48"
         y="88"
-        fill="rgba(255,255,255,0.92)"
+        fill="var(--on-sign)"
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
@@ -161,7 +119,7 @@ function OnboardingArt({ step }: { step: number }) {
       <text
         x="48"
         y="108"
-        fill="rgba(255,255,255,0.92)"
+        fill="var(--on-sign)"
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
@@ -170,7 +128,7 @@ function OnboardingArt({ step }: { step: number }) {
       <text
         x="48"
         y="128"
-        fill="rgba(255,255,255,0.92)"
+        fill="var(--on-sign)"
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
@@ -247,59 +205,62 @@ export function OnboardingScreen() {
 
   return (
     <div className="screen onboarding-screen">
-      <div className="screen-scroll">
-        <OnboardingArt step={step} />
-        <div className="onboarding-copy">
-          <p className="onboarding-brand">{strings.onboarding.brand}</p>
-          <h1 className="onboarding-title">{current.title}</h1>
-          <p className="onboarding-body">{current.body}</p>
+      <div className="screen-scroll onboarding-layout">
+        <div className="onboarding-main">
+          <OnboardingArt step={step} />
+          <div className="onboarding-copy">
+            <h1 className="onboarding-title">{current.title}</h1>
+            <p className="onboarding-body">{current.body}</p>
+          </div>
         </div>
 
-        <div
-          className="onboarding-dots"
-          role="tablist"
-          aria-label={strings.onboarding.stepProgress(step + 1, total)}
-        >
-          {STEPS.map((_, i) => (
-            <span
-              key={i}
-              className="onboarding-dot"
-              aria-current={i === step ? 'true' : undefined}
-            />
-          ))}
-        </div>
+        <div className="onboarding-controls">
+          <div
+            className="onboarding-dots"
+            role="tablist"
+            aria-label={strings.onboarding.stepProgress(step + 1, total)}
+          >
+            {STEPS.map((_, i) => (
+              <span
+                key={i}
+                className="onboarding-dot"
+                aria-current={i === step ? 'true' : undefined}
+              />
+            ))}
+          </div>
 
-        <div className="onboarding-actions">
-          {step === 0 ? (
-            <>
-              <Button variant="primary" onClick={() => setStep(1)}>
-                {strings.onboarding.next}
-              </Button>
-              <Button variant="plain" onClick={() => navigate('/map')}>
-                {strings.onboarding.skip}
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  if (last) navigate('/map');
-                  else setStep((s) => s + 1);
-                }}
-              >
-                {last ? strings.onboarding.start : strings.onboarding.next}
-              </Button>
-              <div className="onboarding-actions__row">
-                <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>
-                  {strings.onboarding.back}
+          <div className="onboarding-actions">
+            {step === 0 ? (
+              <>
+                <Button variant="primary" onClick={() => setStep(1)}>
+                  {strings.onboarding.next}
                 </Button>
                 <Button variant="plain" onClick={() => navigate('/map')}>
                   {strings.onboarding.skip}
                 </Button>
-              </div>
-            </>
-          )}
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    if (last) navigate('/map');
+                    else setStep((s) => s + 1);
+                  }}
+                >
+                  {last ? strings.onboarding.start : strings.onboarding.next}
+                </Button>
+                <div className="onboarding-actions__row">
+                  <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>
+                    {strings.onboarding.back}
+                  </Button>
+                  <Button variant="plain" onClick={() => navigate('/map')}>
+                    {strings.onboarding.skip}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
