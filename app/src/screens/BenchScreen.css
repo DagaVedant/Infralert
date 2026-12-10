@@ -14,7 +14,8 @@
 
 .bench-inject h2,
 .bench-result h2,
-.bench-tally h2 {
+.bench-tally h2,
+.bench-model-evaluation h2 {
   font: var(--t-headline);
   margin-bottom: var(--s3);
 }
@@ -48,4 +49,63 @@
 .bench-tally__value {
   font: var(--t-title);
   font-variant-numeric: tabular-nums;
+}
+
+.bench-model-evaluation {
+  display: grid;
+  gap: var(--s3);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  padding-top: var(--s4);
+}
+
+.bench-model-evaluation__intro,
+.bench-model-evaluation__recall,
+.bench-model-evaluation__caveat,
+.bench-model-evaluation__sources {
+  font: var(--t-sub);
+}
+
+.bench-model-evaluation__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s3);
+}
+
+.bench-model-evaluation__metrics > div {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+}
+
+.bench-model-evaluation__label {
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.bench-model-evaluation__metrics strong {
+  font: var(--t-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.bench-model-evaluation__metrics > div > span:last-child {
+  font: var(--t-sub);
+}
+
+.bench-model-evaluation__recall strong {
+  color: var(--muted);
+}
+
+.bench-model-evaluation__caveat {
+  background: color-mix(in srgb, var(--surface) 80%, var(--ink) 5%);
+  border-radius: var(--r-card);
+  padding: var(--s3);
+}
+
+.bench-model-evaluation__sources {
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }

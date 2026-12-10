@@ -65,6 +65,24 @@
   max-width: 42ch;
 }
 
+.moderator-sheet__panel label {
+  display: grid;
+  gap: var(--s1);
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.moderator-sheet__panel select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+}
+
 .moderator-sheet__actions {
   display: flex;
   flex-direction: column;
@@ -75,4 +93,36 @@
   font: var(--t-cap);
   font-weight: 400;
   color: var(--muted);
+}
+
+.moderator-zone-form {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.moderator-zone-form label {
+  display: grid;
+  gap: var(--s1);
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.moderator-zone-form input,
+.moderator-zone-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+}
+
+.moderator-action-error {
+  color: var(--danger);
+  font: var(--t-sub);
 }

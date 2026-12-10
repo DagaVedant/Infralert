@@ -201,3 +201,94 @@ export async function downloadCommunityExport(): Promise<void> {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
+
+export type ModeratorHazard = {
+  id: number;
+  category: HazardCategory;
+  status: HazardStatus;
+  severity: Severity | null;
+  statusNote: string | null;
+  statusChangedAt: string;
+};
+
+export type ModeratorZone = {
+  id: number;
+  reason: string;
+  underReview: boolean;
+  createdBy: string;
+  createdAt: string;
+};
+
+export type ModeratorDevice = {
+  id: string;
+  blocked: boolean;
+};
+
+export type ModeratorQueue = {
+  hazards: ModeratorHazard[];
+  zones: ModeratorZone[];
+  devices: ModeratorDevice[];
+  truncated: {
+    hazards: boolean;
+    zones: boolean;
+    devices: boolean;
+  };
+};
+
+export type FeatureZoneReason = 'speed bump' | 'rail crossing' | 'manhole or drain' | 'other';
+
+export async function fetchModeratorQueue(): Promise<ModeratorQueue> {
+  const queue = await request<ModeratorQueue>('moderate', { method: 'GET' }, true);
+  if (
+    !queue ||
+    !Array.isArray(queue.hazards) ||
+    !Array.isArray(queue.zones) ||
+    !Array.isArray(queue.devices) ||
+    !queue.truncated ||
+    typeof queue.truncated.hazards !== 'boolean' ||
+    typeof queue.truncated.zones !== 'boolean' ||
+    typeof queue.truncated.devices !== 'boolean'
+  ) {
+    throw new Error('Moderator queue response was invalid');
+  }
+  return queue;
+}
+
+export async function setModeratorDeviceBlocked(deviceId: string, blocked: boolean): Promise<void> {
+  await request('moderate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: blocked ? 'block_device' : 'unblock_device', deviceId }),
+  }, true);
+}
+
+export async function dismissModeratorHazard(
+  hazardId: number,
+  reason: FeatureZoneReason,
+): Promise<void> {
+  await request('moderate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'dismiss_hazard', hazardId, reason }),
+  }, true);
+}
+
+export async function createModeratorZone(input: {
+  lat: number;
+  lon: number;
+  reason: FeatureZoneReason;
+}): Promise<void> {
+  await request('moderate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'create_zone', ...input }),
+  }, true);
+}
+
+export async function removeModeratorZone(zoneId: number): Promise<void> {
+  await request('moderate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'remove_zone', zoneId }),
+  }, true);
+}

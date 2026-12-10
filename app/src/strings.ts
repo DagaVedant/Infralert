@@ -156,6 +156,9 @@ export const strings = {
     duplicateTitle: 'A similar hazard is nearby',
     duplicateBody: (title: string) =>
       `${title} is within 25 m and the same category. Choose how to send this report.`,
+    duplicateCheckLoading: 'Checking for nearby community hazards...',
+    duplicateCheckFailed: 'Similar hazards could not be checked.',
+    duplicateCheckFailedBody: 'You can still submit. The server will match nearby reports.',
     sameHazard: 'Same hazard',
     newOrWorse: 'New or worse',
     next: 'Next',
@@ -254,6 +257,7 @@ export const strings = {
     exportStarted: 'Export prepared on this phone.',
     crowdDemo: 'Crowd demo',
     teamAccount: 'Team account',
+    moderatorAccessRequired: 'Server-verified moderator access required.',
     privacyPolicy: 'Privacy policy',
     licenses: 'Open-source licenses',
     version: 'Version',

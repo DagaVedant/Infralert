@@ -12,6 +12,7 @@ import {
   type BenchDecision,
   type BenchInjectKind,
 } from '../data/mock';
+import { modelEvaluation } from '../data/modelEvaluation';
 import { createPrng } from '../lib/prng';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatNumber } from '../lib/format';
@@ -19,6 +20,45 @@ import { strings } from '../strings';
 import './BenchScreen.css';
 
 let benchSeq = 0;
+
+function ModelEvaluation() {
+  return (
+    <section className="bench-model-evaluation" aria-labelledby="bench-model-evaluation-title">
+      <h2 id="bench-model-evaluation-title">Model evaluation</h2>
+      <p className="bench-model-evaluation__intro">
+        Reported photo-test results at a confidence threshold of{' '}
+        {modelEvaluation.confidenceThreshold.toFixed(2)}.
+      </p>
+      <div className="bench-model-evaluation__metrics">
+        <div>
+          <span className="bench-model-evaluation__label">Overall precision</span>
+          <strong>{modelEvaluation.overallPrecision}</strong>
+          <span>
+            When the model flags road damage, it is right about {modelEvaluation.overallPrecision}{' '}
+            of the time on {modelEvaluation.heldOutImages} held-out test images from{' '}
+            {modelEvaluation.countryCount} countries.
+          </span>
+        </div>
+        <div>
+          <span className="bench-model-evaluation__label">US crack precision</span>
+          <strong>{modelEvaluation.usCrackPrecision}</strong>
+          <span>On {modelEvaluation.usTestImages} US test images.</span>
+        </div>
+      </div>
+      <p className="bench-model-evaluation__recall">
+        <strong>Low recall: {modelEvaluation.overallRecall} overall.</strong> At this threshold, the
+        model misses many instances of damage in a single frame.
+      </p>
+      <p className="bench-model-evaluation__caveat">
+        These are tests on road-damage photos, not phone-through-windshield driving results. This
+        bench simulator is separate: it does not load the model or perform inference.
+      </p>
+      <p className="bench-model-evaluation__sources">
+        Sources: {modelEvaluation.sources.join(' · ')}
+      </p>
+    </section>
+  );
+}
 
 function decide(kind: BenchInjectKind): BenchDecision {
   const rand = createPrng(Date.now() + benchSeq++);
@@ -90,6 +130,7 @@ export function BenchScreen() {
         <AppBar showBack title={strings.benchScreen.title} />
         <div className="screen-scroll">
           <Skeleton rows={5} />
+          <ModelEvaluation />
         </div>
       </div>
     );
@@ -111,6 +152,7 @@ export function BenchScreen() {
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />
+          <ModelEvaluation />
         </div>
       </div>
     );
@@ -128,6 +170,7 @@ export function BenchScreen() {
             actionLabel={strings.benchScreen.injectPothole}
             onAction={() => inject('pothole')}
           />
+          <ModelEvaluation />
         </div>
       </div>
     );
@@ -216,6 +259,7 @@ export function BenchScreen() {
             </div>
           </div>
         </section>
+        <ModelEvaluation />
       </div>
     </div>
   );

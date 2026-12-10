@@ -16,18 +16,65 @@ const zoneReasons = ["speed bump", "rail crossing", "manhole or drain", "other"]
 
 Deno.serve(async (request: Request): Promise<Response> => {
   if (request.method === "OPTIONS") return optionsResponse();
-  if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
+  if (request.method !== "GET" && request.method !== "POST") {
+    return methodNotAllowed("GET, POST, OPTIONS");
+  }
 
   try {
     const context = await authenticate(request);
     if (isResponse(context)) return context;
-    const parsed = await readJson(request);
-    if (parsed.response) return parsed.response;
-    if (!isRecord(parsed.value)) return errorResponse("body must be an object", 400);
     const { data: device, error: deviceError } = await context.db.from("devices")
       .select("is_moderator").eq("id", context.userId).maybeSingle();
     if (deviceError) throw new Error("moderator lookup failed");
     if (!device?.is_moderator) return errorResponse("moderator access required", 403);
+
+    if (request.method === "GET") {
+      const [hazardsResult, zonesResult, devicesResult] = await Promise.all([
+        context.db.from("hazards")
+          .select("id, category, status, severity, status_note, status_changed_at")
+          .in("status", ["candidate", "confirmed", "possibly_fixed", "dismissed"])
+          .order("status_changed_at", { ascending: false }).limit(201),
+        context.db.from("feature_zones")
+          .select("id, reason, under_review, created_by, created_at")
+          .order("created_at", { ascending: false }).limit(201),
+        context.db.from("devices")
+          .select("id, blocked")
+          .neq("id", context.userId).order("created_at", { ascending: false }).limit(201),
+      ]);
+      if (hazardsResult.error || zonesResult.error || devicesResult.error) {
+        throw new Error("moderator queue lookup failed");
+      }
+      const hazards = hazardsResult.data ?? [];
+      const zones = zonesResult.data ?? [];
+      const devices = devicesResult.data ?? [];
+      return jsonResponse({
+        hazards: hazards.slice(0, 200).map((hazard) => ({
+          id: hazard.id,
+          category: hazard.category,
+          status: hazard.status,
+          severity: hazard.severity,
+          statusNote: hazard.status_note,
+          statusChangedAt: hazard.status_changed_at,
+        })),
+        zones: zones.slice(0, 200).map((zone) => ({
+          id: zone.id,
+          reason: zone.reason,
+          underReview: zone.under_review,
+          createdBy: zone.created_by,
+          createdAt: zone.created_at,
+        })),
+        devices: devices.slice(0, 200),
+        truncated: {
+          hazards: hazards.length > 200,
+          zones: zones.length > 200,
+          devices: devices.length > 200,
+        },
+      });
+    }
+
+    const parsed = await readJson(request);
+    if (parsed.response) return parsed.response;
+    if (!isRecord(parsed.value)) return errorResponse("body must be an object", 400);
 
     const action = parsed.value.action;
     if (action === "block_device" || action === "unblock_device") {
@@ -37,9 +84,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
         return errorResponse("deviceId must be a UUID and no unknown fields are allowed", 400);
       }
       const targetId = parsed.value.deviceId;
-      const { error } = await context.db.from("devices")
-        .update({ blocked: action === "block_device" }).eq("id", targetId);
+      if (targetId === context.userId) return errorResponse("cannot block your own moderator device", 400);
+      const { data: updatedDevice, error } = await context.db.from("devices")
+        .update({ blocked: action === "block_device" }).eq("id", targetId)
+        .select("id").maybeSingle();
       if (error) throw new Error("device update failed");
+      if (!updatedDevice) return errorResponse("device not found", 404);
       const { data: rows, error: eventsError } = await context.db.from("events")
         .select("hazard_id").eq("device_id", targetId).not("hazard_id", "is", null);
       if (eventsError) throw new Error("affected hazard lookup failed");
@@ -60,13 +110,15 @@ Deno.serve(async (request: Request): Promise<Response> => {
       }
       const hazardId = parsed.value.hazardId as number;
       const { data: hazard, error: hazardError } = await context.db.from("hazards")
-        .select("id, geom").eq("id", hazardId).maybeSingle();
+        .select("geom").eq("id", hazardId).maybeSingle();
       if (hazardError) throw new Error("hazard lookup failed");
       if (!hazard) return errorResponse("hazard not found", 404);
-      const { error: updateError } = await context.db.from("hazards")
+      const { data: updatedHazard, error: updateError } = await context.db.from("hazards")
         .update({ status: "dismissed", status_changed_at: new Date().toISOString(), status_note: "moderator" })
-        .eq("id", hazardId);
+        .eq("id", hazardId).in("status", ["candidate", "confirmed", "possibly_fixed"])
+        .select("id").maybeSingle();
       if (updateError) throw new Error("hazard update failed");
+      if (!updatedHazard) return errorResponse("hazard not found or no longer eligible for dismissal", 409);
       const { error: zoneError } = await context.db.from("feature_zones").insert({
         geom: hazard.geom,
         reason: parsed.value.reason,

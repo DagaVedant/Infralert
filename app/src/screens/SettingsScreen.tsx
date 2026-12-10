@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -37,6 +37,12 @@ export function SettingsScreen() {
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(() => setToast(null), 4_000);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
 
   const loading = isLoading(state);
   const empty = isEmpty(state);
@@ -114,15 +120,6 @@ export function SettingsScreen() {
         {toast ? (
           <div className="settings-toast" role="status">
             <span>{toast}</span>
-            <Button
-              variant="plain"
-              size="sm"
-              onClick={() => {
-                setToast(null);
-              }}
-            >
-              {strings.settings.deleteUndo}
-            </Button>
           </div>
         ) : null}
 
@@ -253,10 +250,10 @@ export function SettingsScreen() {
           <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
           <Row title={strings.settings.bench} chevron to="/settings/bench" />
           <Row title={strings.settings.crowdDemo} chevron to="/demo" />
-          {!backendConfigured && snap.is_team_account ? (
+          {backendConfigured || snap.is_team_account ? (
             <Row
               title={strings.settings.moderator}
-              subtitle={strings.settings.teamAccount}
+              subtitle={backendConfigured ? strings.settings.moderatorAccessRequired : strings.settings.teamAccount}
               chevron
               to="/settings/moderator"
             />

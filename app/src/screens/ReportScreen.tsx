@@ -91,20 +91,23 @@ export function ReportScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [remoteHazards, setRemoteHazards] = useState<Hazard[] | null>(null);
+  const [remoteHazardError, setRemoteHazardError] = useState(false);
+  const [hazardRefresh, setHazardRefresh] = useState(0);
   const draftReady = useRef(false);
 
   useEffect(() => {
     if (!backendConfigured || state !== 'default') return;
     let active = true;
+    setRemoteHazardError(false);
     fetchHazards().then((items) => {
       if (active) setRemoteHazards(items);
     }).catch(() => {
-      if (active) setRemoteHazards([]);
+      if (active) setRemoteHazardError(true);
     });
     return () => {
       active = false;
     };
-  }, [state]);
+  }, [state, hazardRefresh]);
 
   const duplicate = useMemo(
     () => findDuplicate(
@@ -206,6 +209,10 @@ export function ReportScreen() {
 
   const submit = async () => {
     setSubmitError(null);
+    if (offline) {
+      setPhase('queued');
+      return;
+    }
     if (backendConfigured && category) {
       setSubmitting(true);
       try {
@@ -225,10 +232,6 @@ export function ReportScreen() {
       } finally {
         setSubmitting(false);
       }
-      return;
-    }
-    if (offline) {
-      setPhase('queued');
       return;
     }
     setPhase('success');
@@ -419,6 +422,29 @@ export function ReportScreen() {
                   onChange={(v) => setDupChoice(v as DupChoice)}
                 />
               </div>
+            ) : null}
+            {backendConfigured && state === 'default' && remoteHazardError ? (
+              <Banner
+                variant="error"
+                action={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setRemoteHazards(null);
+                      setHazardRefresh((value) => value + 1);
+                    }}
+                  >
+                    {strings.common.retry}
+                  </Button>
+                }
+              >
+                <strong>{strings.report.duplicateCheckFailed}</strong>
+                <div>{strings.report.duplicateCheckFailedBody}</div>
+              </Banner>
+            ) : null}
+            {backendConfigured && state === 'default' && remoteHazards === null && !remoteHazardError ? (
+              <p role="status">{strings.report.duplicateCheckLoading}</p>
             ) : null}
           </>
         ) : null}

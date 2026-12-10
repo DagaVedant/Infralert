@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {
+  vi.doUnmock('@supabase/supabase-js');
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.resetModules();
@@ -55,5 +56,95 @@ describe('backend API client', () => {
     const { fetchHazards } = await import('./backend');
 
     await expect(fetchHazards()).rejects.toThrow('service unavailable');
+  });
+
+  it('uses the authenticated moderator endpoint for queue reads and actions', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://project.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'public-anon-key');
+    vi.doMock('@supabase/supabase-js', () => ({
+      createClient: () => ({
+        auth: {
+          getSession: async () => ({
+            data: { session: { access_token: 'moderator-session-token' } },
+            error: null,
+          }),
+        },
+      }),
+    }));
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({
+        hazards: [],
+        zones: [],
+        devices: [],
+        truncated: { hazards: false, zones: false, devices: false },
+      }), { status: 200 })),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const {
+      createModeratorZone,
+      dismissModeratorHazard,
+      fetchModeratorQueue,
+      removeModeratorZone,
+      setModeratorDeviceBlocked,
+    } = await import('./backend');
+
+    await fetchModeratorQueue();
+    await setModeratorDeviceBlocked('11111111-1111-4111-8111-111111111111', true);
+    await setModeratorDeviceBlocked('11111111-1111-4111-8111-111111111111', false);
+    await dismissModeratorHazard(17, 'other');
+    await createModeratorZone({ lat: 37.4, lon: -122.1, reason: 'other' });
+    await removeModeratorZone(9);
+
+    expect(fetchMock).toHaveBeenCalledTimes(6);
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(new Headers((init as RequestInit).headers).get('Authorization'))
+        .toBe('Bearer moderator-session-token');
+    }
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('https://project.supabase.co/functions/v1/moderate');
+    expect((fetchMock.mock.calls[0]?.[1] as RequestInit).method).toBe('GET');
+    expect(JSON.parse((fetchMock.mock.calls[1]?.[1] as RequestInit).body as string)).toEqual({
+      action: 'block_device',
+      deviceId: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(JSON.parse((fetchMock.mock.calls[2]?.[1] as RequestInit).body as string)).toEqual({
+      action: 'unblock_device',
+      deviceId: '11111111-1111-4111-8111-111111111111',
+    });
+    expect(JSON.parse((fetchMock.mock.calls[3]?.[1] as RequestInit).body as string)).toEqual({
+      action: 'dismiss_hazard',
+      hazardId: 17,
+      reason: 'other',
+    });
+    expect(JSON.parse((fetchMock.mock.calls[4]?.[1] as RequestInit).body as string)).toEqual({
+      action: 'create_zone',
+      lat: 37.4,
+      lon: -122.1,
+      reason: 'other',
+    });
+    expect(JSON.parse((fetchMock.mock.calls[5]?.[1] as RequestInit).body as string)).toEqual({
+      action: 'remove_zone',
+      zoneId: 9,
+    });
+  });
+
+  it('surfaces moderator authorization failures', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://project.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'public-anon-key');
+    vi.doMock('@supabase/supabase-js', () => ({
+      createClient: () => ({
+        auth: {
+          getSession: async () => ({
+            data: { session: { access_token: 'non-moderator-token' } },
+            error: null,
+          }),
+        },
+      }),
+    }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: 'moderator access required' }), { status: 403 }),
+    ));
+    const { fetchModeratorQueue } = await import('./backend');
+
+    await expect(fetchModeratorQueue()).rejects.toThrow('moderator access required');
   });
 });
