@@ -1,0 +1,32 @@
+{
+  "class_names": [
+    "pothole",
+    "crack"
+  ],
+  "imgsz": 640,
+  "input_name": "images",
+  "input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "output_name": "output0",
+  "output_shape": [
+    1,
+    6,
+    8400
+  ],
+  "letterbox": {
+    "pad_value": 114,
+    "stride": 32
+  },
+  "conf_thresholds": {
+    "detect": 0.4,
+    "weak": 0.25
+  },
+  "nms_iou": 0.5,
+  "output_layout_note": "output layout is [1, 4+nc, N] (cx, cy, w, h, class scores) with no objectness; NMS is applied in JS",
+  "output_layout_verified": true,
+  "nms_in_model": false
+}

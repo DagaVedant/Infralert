@@ -1,0 +1,13 @@
+# Install torch/torchvision from the CUDA 12.8 wheel index:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+ultralytics==8.4.231
+onnx==1.23.2
+onnxruntime==1.32.0
+onnxslim==0.1.99
+numpy==2.5.4
+opencv-python==5.1.0.95
+albumentations==2.0.8
+pytest==9.2.0
+truststore==0.10.5
