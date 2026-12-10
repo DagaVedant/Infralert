@@ -1,0 +1,53 @@
+export const PARAMS = {
+  eventBatchMin: 1,
+  eventBatchMax: 500,
+  passBatchMax: 2000,
+  eventFutureToleranceMs: 5 * 60 * 1000,
+  eventMaxAgeMs: 90 * 24 * 60 * 60 * 1000,
+  clusterRadiusM: 15,
+  featureZoneRadiusM: 15,
+  headingToleranceDeg: 45,
+  candidateMaxAgeMs: 30 * 24 * 60 * 60 * 1000,
+  matchMaxAgeMs: 30 * 24 * 60 * 60 * 1000,
+  matchSimilarity: 0.6,
+  dtwPoints: 64,
+  dtwBand: 6,
+  dtwScale: 8,
+  flatWindowStdDevG: 0.02,
+  lowAccuracyM: 25,
+  youngDeviceAgeMs: 24 * 60 * 60 * 1000,
+  confirmationScore: 0.7,
+  modelConfidenceGate: 0.4,
+  scoreWeights: {
+    model: 0.4,
+    crowd: 0.25,
+    shape: 0.25,
+    recency: 0.1
+  },
+  crowdDecay: 0.5,
+  recencyFullMs: 7 * 24 * 60 * 60 * 1000,
+  recencyZeroMs: 30 * 24 * 60 * 60 * 1000,
+  candidateExpiryMs: 30 * 24 * 60 * 60 * 1000,
+  possiblyFixedArchiveMs: 14 * 24 * 60 * 60 * 1000,
+  cleanPassesToPossiblyFixed: 5,
+  voteWindowMs: 24 * 60 * 60 * 1000,
+  autoZoneWindowMs: 30 * 24 * 60 * 60 * 1000,
+  autoZoneMinTrips: 3,
+  manualCommunityWindowMs: 7 * 24 * 60 * 60 * 1000,
+  manualCommunityRadiusM: 25,
+  manualOtherConfirmDevices: 2,
+  otherCategoryExpiryMs: 7 * 24 * 60 * 60 * 1000,
+  fixedVotesToArchive: 3,
+  notPotholeVotesToDismiss: 3,
+  signedPhotoReadSeconds: 60 * 60,
+  rateWindowsSeconds: {
+    hour: 60 * 60,
+    day: 24 * 60 * 60
+  },
+  limits: {
+    eventsPerHour: 300,
+    passesPerHour: 2000,
+    reportsPerDay: 30,
+    votesPerDay: 100
+  }
+} as const;

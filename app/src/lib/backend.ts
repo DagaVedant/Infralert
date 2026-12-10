@@ -1,0 +1,203 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+export const backendConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+let client: SupabaseClient | null = null;
+
+function getClient(): SupabaseClient {
+  if (!backendConfigured) throw new Error('Backend is not configured');
+  client ??= createClient(supabaseUrl, supabaseAnonKey);
+  return client;
+}
+
+async function authHeaders(required: boolean): Promise<HeadersInit> {
+  const headers: Record<string, string> = { apikey: supabaseAnonKey };
+  const supabase = getClient();
+  let { data, error } = await supabase.auth.getSession();
+  if (error) throw new Error(`Could not read the sign-in session: ${error.message}`);
+  if (required && !data.session) {
+    ({ data, error } = await supabase.auth.signInAnonymously());
+    if (error || !data.session) {
+      throw new Error(`Could not start an anonymous session: ${error?.message ?? 'no session returned'}`);
+    }
+  }
+  if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`;
+  return headers;
+}
+
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  authenticated = false,
+): Promise<T> {
+  const headers = new Headers(await authHeaders(authenticated));
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+  const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/${path}`, {
+    ...init,
+    headers,
+  });
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error(response.ok ? 'Backend returned invalid JSON' : `Request failed (${response.status})`);
+  }
+  if (!response.ok) {
+    const message =
+      typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
+        ? body.error
+        : `Request failed (${response.status})`;
+    throw new Error(message);
+  }
+  return body as T;
+}
+
+type HazardSummary = {
+  id: number;
+  category: HazardCategory;
+  status: HazardStatus;
+  severity: Severity | null;
+  severityScore?: number | null;
+  lat: number;
+  lon: number;
+  heading: number | null;
+  trips: number;
+  devices: number;
+  firstSeen: string;
+  lastSeen: string;
+  aiVerified: boolean;
+  mine: boolean;
+};
+
+type HazardDetailResponse = HazardSummary & {
+  score: number;
+  scoreParts: Hazard['score_parts'];
+  photoUrl: string | null;
+  confirmedAt: string | null;
+  merges: { gone: number; mergedAt: string }[];
+};
+
+const emptyScoreParts: Hazard['score_parts'] = {
+  model: 0,
+  crowd: 0,
+  shape: 0,
+  recency: 0,
+};
+
+function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
+  return {
+    id: String(row.id),
+    category: row.category,
+    lat: row.lat,
+    lon: row.lon,
+    heading: row.heading,
+    status: row.status,
+    score: detail?.score ?? 0,
+    score_parts: detail?.scoreParts ?? emptyScoreParts,
+    severity: row.severity,
+    severity_score: row.severityScore ?? null,
+    trips: row.trips,
+    devices: row.devices,
+    hits: 0,
+    first_seen: row.firstSeen,
+    last_seen: row.lastSeen,
+    confirmed_at: detail?.confirmedAt ?? null,
+    status_note: null,
+    ai_verified: row.aiVerified,
+    title: `${row.category[0]?.toUpperCase()}${row.category.slice(1)} #${row.id}`,
+    mine: row.mine,
+    merge_history: detail?.merges.length
+      ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
+      : undefined,
+    photo_url: detail?.photoUrl ?? undefined,
+  };
+}
+
+export async function fetchHazards(): Promise<Hazard[]> {
+  const rows = await request<HazardSummary[]>('hazards');
+  if (!Array.isArray(rows)) throw new Error('Hazard list response was invalid');
+  return rows.map((row) => toHazard(row));
+}
+
+export async function fetchHazard(id: string): Promise<Hazard> {
+  const detail = await request<HazardDetailResponse>(`hazard?id=${encodeURIComponent(id)}`);
+  return toHazard(detail, detail);
+}
+
+export async function submitVote(
+  hazardId: number,
+  vote: 'still_there' | 'fixed' | 'not_pothole',
+): Promise<HazardSummary> {
+  return request<HazardSummary>(
+    'vote',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hazardId, vote }),
+    },
+    true,
+  );
+}
+
+export async function submitReport(input: {
+  category: HazardCategory;
+  lat: number;
+  lon: number;
+  approxLocation: boolean;
+  notes: string;
+  sameAsHazardId?: number;
+  recurrenceOf?: number;
+}): Promise<{ reportId: string; hazardId: number }> {
+  return request(
+    'report',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientId: crypto.randomUUID(),
+        ...input,
+        hasPhoto: false,
+      }),
+    },
+    true,
+  );
+}
+
+export async function fetchMyReports(): Promise<
+  { id: string; reportId: string; category: HazardCategory; notes: string; createdAt: string }[]
+> {
+  await authHeaders(true);
+  const { data, error } = await getClient()
+    .from('reports')
+    .select('id, report_code, category, notes, created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Could not load your reports: ${error.message}`);
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    reportId: row.report_code,
+    category: row.category as HazardCategory,
+    notes: row.notes ?? '',
+    createdAt: row.created_at,
+  }));
+}
+
+export async function deleteMyData(): Promise<void> {
+  await request('delete-me', { method: 'POST' }, true);
+  const { error } = await getClient().auth.signOut({ scope: 'local' });
+  if (error) throw new Error(`Your data was deleted, but sign-out failed: ${error.message}`);
+}
+
+export async function downloadCommunityExport(): Promise<void> {
+  const data = await request<unknown>('export?format=geojson');
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/geo+json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'roadwatch-hazards.geojson';
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}

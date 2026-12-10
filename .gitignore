@@ -1,16 +1,7 @@
-# Python / model training
-model/.venv/
-model/data/
-model/runs/
-__pycache__/
-*.pyc
-.pytest_cache/
-
-# Secrets
 .env
 .env.*
 !.env.example
-
-# OS / editor
-.DS_Store
-Thumbs.db
+node_modules/
+.supabase/
+coverage/
+dist/

@@ -25,6 +25,8 @@ export const strings = {
     layers: 'Map layers',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
+    communityHazards: 'Community hazards',
+    locationError: 'Your location is unavailable. Check location permission and try again.',
     mapFailed: 'Map could not load',
     mapOffline: 'Map unavailable offline',
     emptyTitle: 'No hazards nearby',
@@ -68,6 +70,7 @@ export const strings = {
     fixed: 'Fixed',
     notPothole: 'Not a pothole',
     voteRecorded: 'Vote recorded',
+    voteError: 'Your vote could not be saved. Try again.',
     emptyTitle: 'Hazard not found',
     emptyBody: 'It may have been archived or removed.',
     errorTitle: 'Hazard could not load',
@@ -128,6 +131,8 @@ export const strings = {
       other: 'Other road hazard',
     },
     locationHeading: 'Confirm the location',
+    locationMustBeConfirmed: 'Use your current location or move the pin before continuing.',
+    locationError: 'Your location could not be read. Allow location access or move the pin.',
     approximate: 'Approximate location',
     useMyLocation: 'Use my location',
     mapLabel: 'Report location map',
@@ -156,6 +161,8 @@ export const strings = {
     next: 'Next',
     back: 'Back',
     submit: 'Submit report',
+    submitError: 'Your report could not be sent. Try again.',
+    livePhotoUnavailable: 'Photo uploads are not available in this connected build. You can still submit the report without a photo.',
     draftSaved: 'Draft saved',
     successTitle: 'Report submitted',
     successId: (id: string) => `Report ID ${id}`,
@@ -231,13 +238,18 @@ export const strings = {
       `${kb} KB, ${pending} pending`,
     lastSync: 'Last sync',
     exportData: 'Export data',
+    exportCommunityData: 'Export community hazards',
+    exporting: 'Preparing community export',
+    exportFinished: 'Community hazard export downloaded.',
+    exportError: 'The community export could not be downloaded. Try again.',
     deleteMyData: 'Delete my data',
     deleteConfirmTitle: 'Delete my data',
     deleteConfirmBody:
-      'This removes your events, IMU windows, photos, passes, votes and manual reports from the server, recomputes affected hazards, signs you out, and clears local stores on this phone. It cannot be undone.',
+      'This removes your events, IMU windows, photos, passes, votes and manual reports from the server, recomputes affected hazards, and signs you out. It cannot be undone.',
     deleteConfirmAction: 'Delete everything',
     deleteCancel: 'Keep my data',
     deleteSuccess: 'Your data was deleted.',
+    deleteError: 'Your data could not be deleted. Try again.',
     deleteUndo: 'Undo',
     exportStarted: 'Export prepared on this phone.',
     crowdDemo: 'Crowd demo',
@@ -495,3 +507,7 @@ export const strings = {
     statusFixed: 'Possibly fixed',
   },
 } as const;
+
+export function severityLabel(severity: 'low' | 'medium' | 'high' | null): string {
+  return severity === null ? 'Not rated' : strings.severity[severity];
+}

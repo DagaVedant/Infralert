@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -14,6 +14,7 @@ import { Skeleton } from '../components/Skeleton';
 import { photos } from '../data/photos';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
+import { backendConfigured, fetchHazards, submitReport } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { strings } from '../strings';
 import { LocationPicker } from './report/LocationPicker';
@@ -55,12 +56,13 @@ function categoryIcon(category: HazardCategory) {
 }
 
 function findDuplicate(
+  candidates: Hazard[],
   category: HazardCategory | null,
   lat: number,
   lon: number,
 ): Hazard | undefined {
   if (!category) return undefined;
-  return hazards.find(
+  return candidates.find(
     (h) => h.category === category && haversineM({ lat, lon }, h) <= 25,
   );
 }
@@ -78,16 +80,40 @@ export function ReportScreen() {
   const [lat, setLat] = useState(REPORT_DEMO_PIN.lat);
   const [lon, setLon] = useState(REPORT_DEMO_PIN.lon);
   const [approx, setApprox] = useState(false);
+  const [locationConfirmed, setLocationConfirmed] = useState(!backendConfigured);
+  const [locationError, setLocationError] = useState(false);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [notes, setNotes] = useState('');
   const [draftSaved, setDraftSaved] = useState(false);
   const [dupChoice, setDupChoice] = useState<DupChoice>(null);
   const [phase, setPhase] = useState<'form' | 'success' | 'queued'>('form');
+  const [reportId, setReportId] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [remoteHazards, setRemoteHazards] = useState<Hazard[] | null>(null);
   const draftReady = useRef(false);
 
+  useEffect(() => {
+    if (!backendConfigured || state !== 'default') return;
+    let active = true;
+    fetchHazards().then((items) => {
+      if (active) setRemoteHazards(items);
+    }).catch(() => {
+      if (active) setRemoteHazards([]);
+    });
+    return () => {
+      active = false;
+    };
+  }, [state]);
+
   const duplicate = useMemo(
-    () => findDuplicate(category, lat, lon),
-    [category, lat, lon],
+    () => findDuplicate(
+      backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards,
+      category,
+      lat,
+      lon,
+    ),
+    [category, lat, lon, remoteHazards, state],
   );
 
   useEffect(() => {
@@ -157,7 +183,7 @@ export function ReportScreen() {
               {queued ? strings.report.queuedTitle : strings.report.successTitle}
             </h2>
             {!queued ? (
-              <p role="status">{strings.report.successId(SUCCESS_REPORT_ID)}</p>
+              <p role="status">{strings.report.successId(reportId ?? SUCCESS_REPORT_ID)}</p>
             ) : null}
             <p>{queued ? strings.report.queuedBody : strings.report.successBody}</p>
             <Button variant="primary" onClick={() => navigate('/reports')}>
@@ -174,16 +200,66 @@ export function ReportScreen() {
 
   const canNext =
     (step === 1 && category !== null) ||
-    step === 2 ||
+    (step === 2 && locationConfirmed) ||
     step === 3 ||
     (step === 4 && (!duplicate || dupChoice !== null));
 
-  const submit = () => {
+  const submit = async () => {
+    setSubmitError(null);
+    if (backendConfigured && category) {
+      setSubmitting(true);
+      try {
+        const result = await submitReport({
+          category,
+          lat,
+          lon,
+          approxLocation: approx,
+          notes: notes.trim(),
+          ...(duplicate && dupChoice === 'same' ? { sameAsHazardId: Number(duplicate.id) } : {}),
+          ...(duplicate && dupChoice === 'new' ? { recurrenceOf: Number(duplicate.id) } : {}),
+        });
+        setReportId(result.reportId);
+        setPhase('success');
+      } catch (error) {
+        setSubmitError(error instanceof Error ? error.message : strings.report.submitError);
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     if (offline) {
       setPhase('queued');
       return;
     }
     setPhase('success');
+  };
+
+  const useMyLocation = () => {
+    if (!backendConfigured || state !== 'default') {
+      setLat(ORIGIN.lat);
+      setLon(ORIGIN.lon);
+      setApprox(false);
+      setLocationConfirmed(true);
+      setLocationError(false);
+      setDupChoice(null);
+      return;
+    }
+    if (!navigator.geolocation) {
+      setLocationError(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLat(coords.latitude);
+        setLon(coords.longitude);
+        setApprox(coords.accuracy > 25);
+        setLocationConfirmed(true);
+        setLocationError(false);
+        setDupChoice(null);
+      },
+      () => setLocationError(true),
+      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 10_000 },
+    );
   };
 
   return (
@@ -229,6 +305,9 @@ export function ReportScreen() {
         {step === 2 ? (
           <>
             <h2 className="report-step-heading">{strings.report.locationHeading}</h2>
+            {backendConfigured && !locationConfirmed ? (
+              <p className="report-privacy">{strings.report.locationMustBeConfirmed}</p>
+            ) : null}
             {approx ? <p className="report-approx">{strings.report.approximate}</p> : null}
             <LocationPicker
               lat={lat}
@@ -237,43 +316,47 @@ export function ReportScreen() {
                 setLat(nextLat);
                 setLon(nextLon);
                 setApprox(true);
+                setLocationConfirmed(true);
+                setLocationError(false);
                 setDupChoice(null);
               }}
             />
             <Button
               variant="secondary"
-              onClick={() => {
-                setLat(ORIGIN.lat);
-                setLon(ORIGIN.lon);
-                setApprox(false);
-                setDupChoice(null);
-              }}
+              onClick={useMyLocation}
             >
               {strings.report.useMyLocation}
             </Button>
+            {locationError ? <Banner variant="error">{strings.report.locationError}</Banner> : null}
           </>
         ) : null}
 
         {step === 3 ? (
           <>
             <h2 className="report-step-heading">{strings.report.photoHeading}</h2>
-            <div className="report-photo-row">
-              <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
-                {strings.report.addCamera}
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
-                {strings.report.addLibrary}
-              </Button>
-            </div>
-            {hasPhoto ? (
-              <div className="report-photo-preview">
-                <DetectionPhoto photo={photos.patch} />
-                <Button variant="plain" size="sm" onClick={() => setHasPhoto(false)}>
-                  Remove photo
-                </Button>
-              </div>
-            ) : null}
-            <p className="report-privacy">{strings.report.photoPrivacy}</p>
+            {backendConfigured ? (
+              <p className="report-privacy">{strings.report.livePhotoUnavailable}</p>
+            ) : (
+              <>
+                <div className="report-photo-row">
+                  <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
+                    {strings.report.addCamera}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
+                    {strings.report.addLibrary}
+                  </Button>
+                </div>
+                {hasPhoto ? (
+                  <div className="report-photo-preview">
+                    <DetectionPhoto photo={photos.patch} />
+                    <Button variant="plain" size="sm" onClick={() => setHasPhoto(false)}>
+                      Remove photo
+                    </Button>
+                  </div>
+                ) : null}
+              </>
+            )}
+            {!backendConfigured ? <p className="report-privacy">{strings.report.photoPrivacy}</p> : null}
             <div className="report-notes">
               <label htmlFor="report-notes">{strings.report.notesLabel}</label>
               <textarea
@@ -341,6 +424,7 @@ export function ReportScreen() {
         ) : null}
 
         <div className="report-actions">
+          {submitError ? <Banner variant="error">{submitError}</Banner> : null}
           <div className="report-actions__row">
             {step > 1 ? (
               <Button variant="secondary" onClick={() => setStep((s) => s - 1)}>
@@ -356,7 +440,7 @@ export function ReportScreen() {
                 {strings.report.next}
               </Button>
             ) : (
-              <Button variant="primary" disabled={!canNext} onClick={submit}>
+              <Button variant="primary" disabled={!canNext} loading={submitting} onClick={() => void submit()}>
                 {strings.report.submit}
               </Button>
             )}

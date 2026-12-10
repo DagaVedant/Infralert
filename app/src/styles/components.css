@@ -760,6 +760,12 @@ button.row:hover {
   object-fit: contain;
 }
 
+.photo-frame__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .score-block {
   background: var(--surface);
   border: none;

@@ -11,6 +11,7 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
 import { outboxStats, settingsSnapshot, type PermissionStatus } from '../data/mock';
+import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { strings } from '../strings';
@@ -30,6 +31,10 @@ export function SettingsScreen() {
   const [unit, setUnit] = useState(snap.distance_unit);
   const [uploadPhotos, setUploadPhotos] = useState(snap.upload_photos);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
 
@@ -98,6 +103,7 @@ export function SettingsScreen() {
     <div className="screen settings-screen">
       <AppBar title={strings.settings.title} centerTitle />
       <div className="screen-scroll">
+        {settingsError ? <Banner variant="error">{settingsError}</Banner> : null}
         {offline ? (
           <Banner variant="offline">
             <strong>{strings.settings.offlineTitle}</strong>
@@ -197,26 +203,44 @@ export function SettingsScreen() {
             title={strings.settings.replayCap}
             trailing={strings.settings.replayCapValue(formatNumber(snap.replay_cap_mb, 0))}
           />
-          <Row
-            title={strings.settings.outboxSize}
-            trailing={strings.settings.outboxSizeValue(
-              formatNumber(outboxStats.size_kb, 0),
-              outboxStats.pending,
-            )}
-          />
-          <Row
-            title={strings.settings.lastSync}
-            trailing={
-              outboxStats.last_sync ? formatRelativeDate(outboxStats.last_sync) : strings.common.offline
-            }
-          />
+          {!backendConfigured ? (
+            <>
+              <Row
+                title={strings.settings.outboxSize}
+                trailing={strings.settings.outboxSizeValue(
+                  formatNumber(outboxStats.size_kb, 0),
+                  outboxStats.pending,
+                )}
+              />
+              <Row
+                title={strings.settings.lastSync}
+                trailing={
+                  outboxStats.last_sync ? formatRelativeDate(outboxStats.last_sync) : strings.common.offline
+                }
+              />
+            </>
+          ) : null}
         </Group>
 
         <Group heading={strings.settings.groupYourData}>
           <Row
-            title={strings.settings.exportData}
+            title={backendConfigured
+              ? exporting ? strings.settings.exporting : strings.settings.exportCommunityData
+              : strings.settings.exportData}
             chevron
-            onClick={() => setToast(strings.settings.exportStarted)}
+            onClick={() => {
+              if (!backendConfigured) {
+                setToast(strings.settings.exportStarted);
+                return;
+              }
+              setExporting(true);
+              setSettingsError(null);
+              downloadCommunityExport().then(() => {
+                setToast(strings.settings.exportFinished);
+              }).catch((error: unknown) => {
+                setSettingsError(error instanceof Error ? error.message : strings.settings.exportError);
+              }).finally(() => setExporting(false));
+            }}
           />
           <Row
             title={<span className="settings-danger">{strings.settings.deleteMyData}</span>}
@@ -229,7 +253,7 @@ export function SettingsScreen() {
           <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
           <Row title={strings.settings.bench} chevron to="/settings/bench" />
           <Row title={strings.settings.crowdDemo} chevron to="/demo" />
-          {snap.is_team_account ? (
+          {!backendConfigured && snap.is_team_account ? (
             <Row
               title={strings.settings.moderator}
               subtitle={strings.settings.teamAccount}
@@ -301,12 +325,25 @@ export function SettingsScreen() {
               {strings.settings.deleteConfirmTitle}
             </h2>
             <p className="settings-sheet__body">{strings.settings.deleteConfirmBody}</p>
+            {deleteError ? <Banner variant="error">{deleteError}</Banner> : null}
             <div className="settings-sheet__actions">
               <Button
                 variant="destructive"
+                loading={deleting}
                 onClick={() => {
-                  setConfirmDelete(false);
-                  setToast(strings.settings.deleteSuccess);
+                  if (!backendConfigured) {
+                    setConfirmDelete(false);
+                    setToast(strings.settings.deleteSuccess);
+                    return;
+                  }
+                  setDeleting(true);
+                  setDeleteError(null);
+                  deleteMyData().then(() => {
+                    setConfirmDelete(false);
+                    setToast(strings.settings.deleteSuccess);
+                  }).catch((error: unknown) => {
+                    setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
+                  }).finally(() => setDeleting(false));
                 }}
               >
                 {strings.settings.deleteConfirmAction}

@@ -18,7 +18,7 @@ import {
 } from '../data/mock';
 import { formatRelativeDate } from '../lib/format';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 import './ModeratorScreen.css';
 
 type ConfirmKind =
@@ -134,7 +134,7 @@ export function ModeratorScreen() {
               <Row
                 key={h.id}
                 leading={<HazardGlyph category={h.category} status="dismissed" severity={h.severity} />}
-                title={`${strings.category[h.category]}, ${strings.severity[h.severity]}`}
+                title={`${strings.category[h.category]}, ${severityLabel(h.severity)}`}
                 subtitle={`${h.title}. ${h.reason}. ${formatRelativeDate(h.dismissed_at)}`}
                 trailing={
                   <Button

@@ -5,14 +5,14 @@ import { categoryIconSvg, hazardBadgeSvg } from './hazardIcons';
 type HazardGlyphProps = {
   category: HazardCategory;
   status: HazardStatus;
-  severity: Severity;
+  severity: Severity | null;
   /** Square box size in px. Default 28. */
   size?: number;
 };
 
 /** Hazard type pictogram in a badge colored by severity; ring style shows status. */
 export function HazardGlyph({ category, status, severity, size = 28 }: HazardGlyphProps) {
-  const label = `${strings.category[category]}, ${strings.severity[severity]}, ${strings.status[status]}`;
+  const label = `${strings.category[category]}, ${severity ? strings.severity[severity] : 'Not rated'}, ${strings.status[status]}`;
   return (
     <span
       className="hazard-glyph"

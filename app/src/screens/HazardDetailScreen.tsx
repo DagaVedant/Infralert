@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { ArcGauge } from '../components/ArcGauge';
@@ -12,10 +12,12 @@ import { Row } from '../components/Row';
 import { SignPanel } from '../components/SignPanel';
 import { Skeleton } from '../components/Skeleton';
 import { getHazard, hazards } from '../data/mock';
+import type { Hazard } from '../data/types';
 import { photos } from '../data/photos';
+import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 
 const PHOTO_LIST = Object.values(photos);
 
@@ -31,12 +33,37 @@ export function HazardDetailScreen() {
   const state = useDemoState();
   const driving = params.get('mode') === 'driving' || state === 'driving';
   const navigate = useNavigate();
-  const hazard = getHazard(id);
+  const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
+  const [remoteError, setRemoteError] = useState(false);
   const [voted, setVoted] = useState(false);
+  const [voteError, setVoteError] = useState<string | null>(null);
+  const [votePending, setVotePending] = useState(false);
+  const activeId = useRef(id);
+  activeId.current = id;
 
-  const loading = isLoading(state);
+  useEffect(() => {
+    if (!backendConfigured || state !== 'default') return;
+    let active = true;
+    setRemoteHazard(null);
+    setRemoteError(false);
+    setVoted(false);
+    setVoteError(null);
+    setVotePending(false);
+    fetchHazard(id).then((item) => {
+      if (active) setRemoteHazard(item);
+    }).catch(() => {
+      if (active) setRemoteError(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id, state]);
+
+  const loading = isLoading(state) ||
+    (backendConfigured && state === 'default' && remoteHazard === null && !remoteError);
+  const error = isError(state) || remoteError;
+  const hazard = backendConfigured && state === 'default' ? remoteHazard : getHazard(id);
   const empty = isEmpty(state) || (!loading && !hazard);
-  const error = isError(state);
   const offline = isOffline(state);
 
   if (loading) {
@@ -89,8 +116,24 @@ export function HazardDetailScreen() {
       ? strings.status.candidate
       : strings.status[hazard.status];
 
-  const photo = photoForHazardId(hazard.id);
-  const photoLabel = `pothole ${hazard.score_parts.model.toFixed(2)}`;
+  const photo = backendConfigured && state === 'default' ? null : photoForHazardId(hazard.id);
+  const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
+
+  const vote = async (choice: 'still_there' | 'fixed' | 'not_pothole') => {
+    const voteId = id;
+    setVotePending(true);
+    setVoteError(null);
+    try {
+      if (backendConfigured && state === 'default') await submitVote(Number(hazard.id), choice);
+      if (activeId.current === voteId) setVoted(true);
+    } catch (error) {
+      if (activeId.current === voteId) {
+        setVoteError(error instanceof Error ? error.message : strings.hazard.voteError);
+      }
+    } finally {
+      if (activeId.current === voteId) setVotePending(false);
+    }
+  };
 
   return (
     <div className="screen">
@@ -114,15 +157,21 @@ export function HazardDetailScreen() {
           title={hazard.title}
           subtitle={
             <>
-              <strong>{strings.severity[hazard.severity]}</strong> severity,{' '}
+              <strong>{severityLabel(hazard.severity)}</strong> severity,{' '}
               <strong>{statusText}</strong> status
             </>
           }
         />
 
-        <div className="photo-frame">
-          <DetectionPhoto photo={photo} label={photoLabel} />
-        </div>
+        {hazard.photo_url ? (
+          <div className="photo-frame">
+            <img className="photo-frame__image" src={hazard.photo_url} alt={photoLabel} />
+          </div>
+        ) : photo ? (
+          <div className="photo-frame">
+            <DetectionPhoto photo={photo} label={photoLabel} />
+          </div>
+        ) : null}
 
         <div className="score-block">
           <div className="score-block__head">
@@ -178,28 +227,30 @@ export function HazardDetailScreen() {
         ) : (
           <>
             <p className="vote-note">{driving ? strings.hazard.voteDriving : strings.hazard.voteNote}</p>
+            {voteError ? <Banner variant="error">{voteError}</Banner> : null}
             <div className="vote-row">
               <Button
                 variant="primary"
                 size="sm"
-                disabled={driving}
-                onClick={() => setVoted(true)}
+                disabled={driving || votePending}
+                loading={votePending}
+                onClick={() => void vote('still_there')}
               >
                 {strings.hazard.stillThere}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={driving}
-                onClick={() => setVoted(true)}
+                disabled={driving || votePending}
+                onClick={() => void vote('fixed')}
               >
                 {strings.hazard.fixed}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={driving}
-                onClick={() => setVoted(true)}
+                disabled={driving || votePending}
+                onClick={() => void vote('not_pothole')}
               >
                 {strings.hazard.notPothole}
               </Button>

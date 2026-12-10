@@ -38,8 +38,8 @@ export interface Hazard {
   status: HazardStatus;
   score: number;
   score_parts: ScoreParts;
-  severity: Severity;
-  severity_score: number;
+  severity: Severity | null;
+  severity_score: number | null;
   trips: number;
   devices: number;
   hits: number;
@@ -49,10 +49,11 @@ export interface Hazard {
   status_note: string | null;
   ai_verified: boolean;
   title: string;
-  distance_m: number;
+  distance_m?: number;
   mine?: boolean;
   merge_history?: string;
   photo_label?: string;
+  photo_url?: string;
   detection_box?: { x: number; y: number; w: number; h: number };
 }
 

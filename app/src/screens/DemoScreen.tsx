@@ -10,7 +10,7 @@ import { Icon } from '../components/Icon';
 import { Skeleton } from '../components/Skeleton';
 import { demoDefaults, demoRoute, ORIGIN } from '../data/mock';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 import {
   advanceHazards,
   pointOnRoute,
@@ -330,7 +330,7 @@ export function DemoScreen() {
             <div className="demo-list__meta">
               <strong>{h.title}</strong>
               <span>
-                {strings.severity[h.severity]} severity, {statusText(h)}
+                {severityLabel(h.severity)} severity, {statusText(h)}
               </span>
               <span>
                 {h.trips} trip{h.trips === 1 ? '' : 's'}

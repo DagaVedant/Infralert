@@ -1,0 +1,69 @@
+project_id = "roadwatch"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.pooler]
+enabled = false
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://localhost:3000"]
+enable_signup = true
+enable_anonymous_sign_ins = true
+
+[auth.rate_limit]
+anonymous_users = 20
+
+[storage]
+enabled = true
+file_size_limit = "400KiB"
+
+[storage.buckets.photos]
+public = false
+file_size_limit = "400KiB"
+allowed_mime_types = ["image/jpeg", "image/webp"]
+
+[functions.ingest]
+verify_jwt = false
+
+[functions.report]
+verify_jwt = false
+
+[functions.vote]
+verify_jwt = false
+
+[functions.hazards]
+verify_jwt = false
+
+[functions.hazard]
+verify_jwt = false
+
+[functions.export]
+verify_jwt = false
+
+[functions.delete-me]
+verify_jwt = false
+
+[functions.moderate]
+verify_jwt = false
+
+[functions.housekeeping]
+verify_jwt = false

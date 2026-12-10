@@ -40,11 +40,13 @@ const SEVERITY_TONE: Record<Severity, { ring: string; fill: string; ink: string 
  * confirmed = solid ring, candidate (pending) = dashed ring, possibly fixed = faded,
  * dismissed / archived / expired = gray.
  */
-export function hazardBadgeSvg(category: HazardCategory, status: HazardStatus, severity: Severity): string {
+export function hazardBadgeSvg(category: HazardCategory, status: HazardStatus, severity: Severity | null): string {
   const gone = status === 'dismissed' || status === 'archived' || status === 'expired';
   const tone = gone
     ? { ring: 'var(--muted)', fill: 'var(--bg)', ink: 'var(--muted)' }
-    : SEVERITY_TONE[severity];
+    : severity === null
+      ? { ring: 'var(--line)', fill: 'var(--surface)', ink: 'var(--muted)' }
+      : SEVERITY_TONE[severity];
   const dashed = status === 'candidate' ? ' stroke-dasharray="3.2 2.4"' : '';
   const fade = status === 'possibly_fixed' ? ' opacity="0.5"' : '';
   return (

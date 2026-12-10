@@ -12,9 +12,10 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
+import { backendConfigured, fetchHazards } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 
 function statusLabel(h: Hazard): string {
   if (h.mine && h.status === 'candidate') return `${strings.status.candidate} (yours)`;
@@ -23,7 +24,7 @@ function statusLabel(h: Hazard): string {
 }
 
 function markerLabel(h: Hazard): string {
-  return `${strings.category[h.category]}, ${strings.severity[h.severity]}`;
+  return `${strings.category[h.category]}, ${severityLabel(h.severity)}`;
 }
 
 
@@ -34,13 +35,52 @@ export function MapScreen() {
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapFailed, setMapFailed] = useState(false);
+  const [locationFailed, setLocationFailed] = useState(false);
+  const [remoteHazards, setRemoteHazards] = useState<Hazard[] | null>(null);
+  const [remoteError, setRemoteError] = useState(false);
 
-  const loading = isLoading(state);
-  const empty = isEmpty(state);
-  const error = isError(state);
+  useEffect(() => {
+    if (!backendConfigured || state !== 'default') return;
+    let active = true;
+    fetchHazards().then((items) => {
+      if (active) {
+        setRemoteHazards(items);
+        setRemoteError(false);
+      }
+    }).catch(() => {
+      if (active) setRemoteError(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [state]);
+
+  const loading = isLoading(state) ||
+    (backendConfigured && state === 'default' && remoteHazards === null && !remoteError);
+  const empty = isEmpty(state) ||
+    (backendConfigured && state === 'default' && remoteHazards !== null && remoteHazards.length === 0);
+  const error = isError(state) || remoteError;
   const offline = isOffline(state);
-  const data = empty ? [] : hazards;
-  const nearest = [...data].sort((a, b) => a.distance_m - b.distance_m).slice(0, 3);
+  const data = empty ? [] : backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards;
+  const nearest = [...data].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, 3);
+
+  const showMyLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationFailed(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocationFailed(false);
+        mapInstance.current?.flyTo({
+          center: [coords.longitude, coords.latitude],
+          zoom: 14,
+        });
+      },
+      () => setLocationFailed(true),
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 8_000 },
+    );
+  };
 
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
@@ -52,7 +92,7 @@ export function MapScreen() {
       const map = new maplibregl.Map({
         container: mapRef.current,
         style,
-        center: [ORIGIN.lon, ORIGIN.lat],
+        center: data.length ? [data[0]!.lon, data[0]!.lat] : [ORIGIN.lon, ORIGIN.lat],
         zoom: 13.2,
         attributionControl: { compact: true },
       });
@@ -76,7 +116,7 @@ export function MapScreen() {
 
           const label = document.createElement('span');
           label.className = 'map-marker__label';
-          label.textContent = strings.severity[h.severity];
+          label.textContent = severityLabel(h.severity);
           el.appendChild(label);
 
           const marker = new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).addTo(map);
@@ -142,17 +182,19 @@ export function MapScreen() {
     <div className="screen map-screen">
       <div ref={mapRef} className="map-canvas" role="application" aria-label="Interactive street map" />
 
-      {(mapFailed || offline) && (
+      {(mapFailed || offline || locationFailed) && (
         <div className="map-banner-slot">
           <Banner
-            variant={offline ? 'offline' : 'error'}
+            variant={locationFailed && !mapFailed && !offline ? 'info' : offline ? 'offline' : 'error'}
             action={
               <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
                 {strings.common.showList}
               </Button>
             }
           >
-            {offline ? strings.map.mapOffline : strings.map.mapFailed}
+            {locationFailed && !mapFailed && !offline
+              ? strings.map.locationError
+              : offline ? strings.map.mapOffline : strings.map.mapFailed}
           </Banner>
         </div>
       )}
@@ -183,7 +225,7 @@ export function MapScreen() {
               <button type="button" className="fab" aria-label={strings.map.layers}>
                 <Icon name="layers" size={22} />
               </button>
-              <button type="button" className="fab" aria-label={strings.map.myLocation}>
+              <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
                 <Icon name="my_location" size={22} />
               </button>
             </div>
@@ -193,13 +235,15 @@ export function MapScreen() {
 
       <div className="map-sheet">
         <div className="map-sheet__grab" aria-hidden="true" />
-        <h2 className="map-sheet__title">{strings.map.nearest}</h2>
+        <h2 className="map-sheet__title">
+          {backendConfigured && state === 'default' ? strings.map.communityHazards : strings.map.nearest}
+        </h2>
         {nearest.map((h) => (
           <Row
             key={h.id}
             to={`/hazard/${h.id}`}
             leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
-            title={`${strings.category[h.category]}, ${strings.severity[h.severity]}, ${statusLabel(h)}, ${formatDistance(h.distance_m)}`}
+            title={`${strings.category[h.category]}, ${severityLabel(h.severity)}, ${statusLabel(h)}${h.distance_m === undefined ? '' : `, ${formatDistance(h.distance_m)}`}`}
           />
         ))}
         <p className="map-sheet__note">{strings.app.communityNote}</p>

@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -10,9 +10,10 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards } from '../data/mock';
 import type { HazardCategory, HazardStatus, Severity } from '../data/types';
+import { backendConfigured, fetchHazards } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatRelativeDate } from '../lib/format';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 
 type Filters = {
   category: HazardCategory | 'all';
@@ -38,16 +39,36 @@ export function ListScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
   const [filters, setFilters] = useState<Filters>(INITIAL);
+  const [remoteHazards, setRemoteHazards] = useState<typeof hazards | null>(null);
+  const [remoteError, setRemoteError] = useState(false);
 
-  const loading = isLoading(state);
+  useEffect(() => {
+    if (!backendConfigured || state !== 'default') return;
+    let active = true;
+    fetchHazards().then((items) => {
+      if (active) {
+        setRemoteHazards(items);
+        setRemoteError(false);
+      }
+    }).catch(() => {
+      if (active) setRemoteError(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [state]);
+
+  const loading = isLoading(state) ||
+    (backendConfigured && state === 'default' && remoteHazards === null && !remoteError);
   const empty = isEmpty(state);
-  const error = isError(state);
+  const error = isError(state) || remoteError;
   const offline = isOffline(state);
+  const data = backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards;
 
   const rows = useMemo(() => {
     if (empty) return [];
     const now = Date.now();
-    return [...hazards]
+    return [...data]
       .filter((h) => {
         if (filters.category !== 'all' && h.category !== filters.category) return false;
         if (filters.severity !== 'all' && h.severity !== filters.severity) return false;
@@ -60,8 +81,8 @@ export function ListScreen() {
         }
         return true;
       })
-      .sort((a, b) => a.distance_m - b.distance_m);
-  }, [filters, empty]);
+      .sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity));
+  }, [filters, empty, data]);
 
   return (
     <div className="screen">
@@ -113,7 +134,9 @@ export function ListScreen() {
           })}
         </div>
 
-        <p className="map-sheet__note">{strings.list.sortDistance}</p>
+        {!backendConfigured || data.every((hazard) => hazard.distance_m !== undefined) ? (
+          <p className="map-sheet__note">{strings.list.sortDistance}</p>
+        ) : null}
         <p className="map-sheet__note">{strings.app.communityNote}</p>
 
         {offline ? (
@@ -153,7 +176,7 @@ export function ListScreen() {
                 to={`/hazard/${h.id}`}
                 chevron
                 leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
-                title={`${strings.category[h.category]}, ${strings.severity[h.severity]}`}
+                title={`${strings.category[h.category]}, ${severityLabel(h.severity)}`}
                 subtitle={
                   <>
                     {statusLabel(h.status, h.mine)}
@@ -161,7 +184,7 @@ export function ListScreen() {
                     <span className="row__date">last seen {formatRelativeDate(h.last_seen)}</span>
                   </>
                 }
-                trailing={formatDistance(h.distance_m)}
+                trailing={h.distance_m === undefined ? undefined : formatDistance(h.distance_m)}
               />
             ))}
           </Group>
