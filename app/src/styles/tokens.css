@@ -1,0 +1,68 @@
+﻿/* Light only. Palette: soft flag red, white and blue, with guide-sign green.
+   Contrast (WCAG): ink/bg 15.2, muted/bg 5.5, white on blue 6.9, white on green 5.2,
+   white on red 5.9, blue on blue-soft 6.0, red on red-soft 5.2, green on green-soft 4.6. */
+:root {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --ink: #16212e;
+  --muted: #5a6675;
+  --line: #e1e6ed;
+
+  --blue: #2b5a9b;
+  --blue-soft: #e9eff8;
+  --green: #2f7a57;
+  --green-soft: #e8f3ed;
+  --red: #b4373f;
+  --red-soft: #fbeced;
+  --amber: #9a6200; --amber-soft: #fdf3dc;
+
+  --accent: var(--blue);
+  --sign: var(--green);
+  --on-sign: #ffffff;
+  --on-accent: #ffffff;
+  --warn: #f2b705;
+  --danger: var(--red);
+  --drive-bg: var(--green);
+  --t-large: 800 32px/1.15 Overpass, system-ui, sans-serif;
+  --t-title: 800 22px/1.2 Overpass, system-ui, sans-serif;
+  --t-headline: 800 17px/1.3 Overpass, system-ui, sans-serif;
+  --t-body: 400 17px/1.4 Overpass, system-ui, sans-serif;
+  --t-sub: 400 15px/1.4 Overpass, system-ui, sans-serif;
+  --t-foot: 400 13px/1.35 Overpass, system-ui, sans-serif;
+  --t-cap: 600 12px/1.3 Overpass, system-ui, sans-serif;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+
+  --r-card: 12px;
+  --r-btn: 12px;
+  --r-sm: 8px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --d-fast: 140ms;
+  --d-mid: 240ms;
+
+  --app-max: 480px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: calc(64px + var(--safe-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-fast: 0ms;
+    --d-mid: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

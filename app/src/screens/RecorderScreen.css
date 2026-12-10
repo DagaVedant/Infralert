@@ -1,0 +1,63 @@
+.recorder-screen {
+  gap: var(--s4);
+}
+
+.recorder-status {
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+}
+
+.recorder-status__phase {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.recorder-status__time {
+  font: var(--t-large);
+  font-variant-numeric: tabular-nums;
+  margin-top: var(--s1);
+}
+
+.recorder-metrics {
+  display: flex;
+  gap: var(--s5);
+  margin-top: var(--s3);
+}
+
+.recorder-metrics__label {
+  display: block;
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.recorder-metrics__value {
+  font: var(--t-headline);
+  font-family: ui-monospace, monospace;
+  font-weight: 600;
+}
+
+.recorder-mark {
+  min-height: 72px;
+  border-radius: var(--r-btn);
+  background: var(--warn);
+  color: var(--ink);
+  font: var(--t-title);
+  width: 100%;
+  transition: transform var(--d-fast) var(--ease);
+}
+
+.recorder-mark.flash {
+  transform: scale(0.98);
+}
+
+.recorder-saved-body {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.recorder-exported {
+  font: var(--t-sub);
+  color: var(--accent);
+}

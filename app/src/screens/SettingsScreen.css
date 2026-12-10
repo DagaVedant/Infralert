@@ -1,0 +1,80 @@
+.settings-screen .screen-scroll {
+  gap: var(--s5);
+}
+
+.settings-screen .group__heading {
+  margin-top: 0;
+}
+
+.settings-status {
+  font: var(--t-sub);
+  color: var(--muted);
+}
+
+.settings-perm-action {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--s2);
+  white-space: nowrap;
+}
+
+.settings-danger {
+  color: var(--danger);
+}
+
+.settings-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.settings-sheet__panel {
+  width: 100%;
+  max-width: var(--app-max);
+  background: var(--surface);
+  border-radius: 16px 16px 0 0;
+  padding: var(--s4) var(--s4) calc(var(--s5) + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.settings-sheet__title {
+  font: var(--t-headline);
+}
+
+.settings-sheet__body {
+  font: var(--t-sub);
+  color: var(--muted);
+  max-width: 42ch;
+}
+
+.settings-sheet__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.settings-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-card);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--surface);
+  font: var(--t-sub);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.settings-toast .btn {
+  flex: none;
+  width: auto;
+}

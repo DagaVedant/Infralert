@@ -1,0 +1,147 @@
+.review-player-card {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  overflow: hidden;
+}
+
+.review-player {
+  background: var(--surface);
+}
+
+.review-player__frame {
+  display: block;
+  width: 100%;
+  background: var(--bg);
+}
+
+.review-player__frame .det-photo {
+  border-radius: 0;
+}
+
+.review-player__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s1) var(--s3) var(--s1) var(--s1);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.review-player__play {
+  color: var(--ink);
+}
+
+.review-player__time {
+  font: var(--t-cap);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-scrub {
+  flex: 1;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  cursor: pointer;
+}
+
+.review-scrub::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.review-scrub__fill {
+  position: absolute;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  z-index: 1;
+}
+
+.review-scrub__knob {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.review-imu {
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.review-imu__trace {
+  position: relative;
+}
+
+.review-imu__playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.review-shape {
+  font: var(--t-sub);
+  font-weight: 600;
+  margin-top: var(--s2);
+}
+
+.review-event {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+}
+
+.review-event:first-child {
+  border-top: none;
+}
+
+.review-event__text {
+  font: var(--t-sub);
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  width: 100%;
+}
+
+.review-event.is-active {
+  background: var(--blue-soft);
+}
+
+.review-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  padding-top: var(--s2);
+}
+
+.review-privacy {
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
+.review-success {
+  font: var(--t-headline);
+  color: var(--ink);
+}
