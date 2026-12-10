@@ -91,15 +91,17 @@ export function DemoScreen() {
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const style = dark
-      ? 'https://tiles.openfreemap.org/styles/dark'
-      : 'https://tiles.openfreemap.org/styles/liberty';
+    const container = mapRef.current;
+    const style = 'https://tiles.openfreemap.org/styles/liberty';
+    const signColor =
+      getComputedStyle(document.documentElement).getPropertyValue('--sign').trim() ||
+      getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
 
     let cancelled = false;
+    let resizeObserver: ResizeObserver | null = null;
     try {
       const map = new maplibregl.Map({
-        container: mapRef.current,
+        container,
         style,
         center: [ORIGIN.lon, ORIGIN.lat],
         zoom: 14,
@@ -107,12 +109,24 @@ export function DemoScreen() {
       });
       mapInstance.current = map;
 
+      const resizeMap = () => {
+        if (cancelled || !mapInstance.current) return;
+        map.resize();
+      };
+
+      resizeObserver = new ResizeObserver(() => {
+        resizeMap();
+      });
+      resizeObserver.observe(container);
+      requestAnimationFrame(resizeMap);
+
       map.on('error', () => {
         if (!cancelled) setMapFailed(true);
       });
 
       map.on('load', () => {
         if (cancelled) return;
+        map.resize();
         map.addSource('demo-route', {
           type: 'geojson',
           data: {
@@ -129,13 +143,14 @@ export function DemoScreen() {
           type: 'line',
           source: 'demo-route',
           paint: {
-            'line-color': '#00603F',
+            'line-color': signColor || 'green',
             'line-width': 4,
             'line-opacity': 0.85,
           },
         });
         routeSourceReady.current = true;
         syncMarkers();
+        requestAnimationFrame(resizeMap);
       });
     } catch {
       setMapFailed(true);
@@ -143,6 +158,7 @@ export function DemoScreen() {
 
     return () => {
       cancelled = true;
+      resizeObserver?.disconnect();
       vehicleMarkers.current.forEach((m) => m.remove());
       hazardMarkers.current.forEach((m) => m.remove());
       vehicleMarkers.current = [];
@@ -397,8 +413,11 @@ export function DemoScreen() {
                 }
               />
             </label>
-            <label className="demo-field">
-              <span>{strings.crowdDemo.speed}</span>
+            <label className="demo-field demo-field--speed">
+              <span className="demo-field__row">
+                <span>{strings.crowdDemo.speed}</span>
+                <span className="demo-field__val">{speedMul}x</span>
+              </span>
               <input
                 type="range"
                 min={1}
@@ -406,7 +425,6 @@ export function DemoScreen() {
                 value={speedMul}
                 onChange={(e) => setSpeedMul(Number(e.target.value))}
               />
-              <span className="demo-field__val">{speedMul}x</span>
             </label>
             <div className="demo-controls__actions">
               <Button

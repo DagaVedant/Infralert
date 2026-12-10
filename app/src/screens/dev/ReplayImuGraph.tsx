@@ -57,17 +57,18 @@ export function ReplayImuGraph({
       />
       <polyline className="replay-imu__line" points={points} />
       <line className="replay-imu__playhead" x1={playX} y1={0} x2={playX} y2={height} />
-      {markers.map((m) => {
+      {markers.map((m, i) => {
         const x = m.index * step;
         const y = mid - (samples[m.index] ?? 0) * amp;
+        const placeAbove = y >= mid || i % 2 === 0;
+        const labelY = placeAbove
+          ? Math.max(12, y - 16)
+          : Math.min(height - 4, y + 18);
+        const labelX = Math.min(width - 4, Math.max(4, x + 8));
         return (
           <g key={`${m.index}-${m.shape}`}>
             <circle cx={x} cy={y} r={5} className="replay-imu__marker" />
-            <text
-              x={x + 6}
-              y={Math.max(12, y - 8)}
-              className="replay-imu__marker-label"
-            >
+            <text x={labelX} y={labelY} className="replay-imu__marker-label">
               {m.shape}
             </text>
           </g>

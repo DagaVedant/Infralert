@@ -6,7 +6,9 @@ import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { Skeleton } from '../components/Skeleton';
+import { DetectionPhoto } from '../components/DetectionPhoto';
 import { getReplayRun } from '../data/mock';
+import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDuration, formatNumber } from '../lib/format';
 import { strings } from '../strings';
@@ -16,7 +18,6 @@ import {
   runThresholdDetection,
 } from './dev/detect';
 import { ReplayImuGraph } from './dev/ReplayImuGraph';
-import { RoadScene } from './dev/RoadScene';
 import './ReplayScreen.css';
 
 export function ReplayScreen() {
@@ -42,13 +43,10 @@ export function ReplayScreen() {
     return runThresholdDetection(run.samples, run.speeds, run.sample_hz, params);
   }, [run, params]);
 
-  const frame = useMemo(() => {
-    if (!run) return null;
-    let best = null as (typeof run.frames)[number] | null;
-    for (const f of run.frames) {
-      if (f.t <= t + 0.05) best = f;
-    }
-    return best;
+  const frameLabel = useMemo(() => {
+    if (!run) return undefined;
+    const near = run.frames.find((f) => Math.abs(f.t - t) <= 0.5);
+    return near?.label;
   }, [run, t]);
 
   useEffect(() => {
@@ -255,12 +253,13 @@ export function ReplayScreen() {
           <p className="replay-run-title">{run.title}</p>
 
           <div className="replay-player">
-            <RoadScene
-              label={strings.replayScreen.videoLabel}
-              detection={
-                frame ? { label: frame.label, box: frame.box } : null
-              }
-            />
+            <div className="replay-player__frame">
+              <DetectionPhoto
+                photo={photos.dirtRoad}
+                label={frameLabel}
+                className="replay-player__photo"
+              />
+            </div>
             <div className="replay-controls" role="group" aria-label={strings.replayScreen.timeline}>
               <button
                 type="button"
@@ -300,6 +299,14 @@ export function ReplayScreen() {
               <span>dev {formatNumber(liveDev, 3)} g</span>
               <span>{formatNumber(liveSpeed, 0)} km/h</span>
             </p>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="replay-params-btn"
+              onClick={() => setParamsOpen(true)}
+            >
+              Parameters
+            </Button>
           </div>
         </div>
 

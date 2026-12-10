@@ -1,18 +1,21 @@
 .review-player-card {
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: var(--r-card);
   overflow: hidden;
 }
 
 .review-player {
-  background: var(--ink);
+  background: var(--surface);
 }
 
-.review-player__scene {
+.review-player__frame {
   display: block;
   width: 100%;
-  height: auto;
+  background: var(--bg);
+}
+
+.review-player__frame .det-photo {
+  border-radius: 0;
 }
 
 .review-player__controls {
@@ -20,16 +23,18 @@
   align-items: center;
   gap: var(--s2);
   padding: var(--s1) var(--s3) var(--s1) var(--s1);
-  color: var(--on-sign);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .review-player__play {
-  color: var(--on-sign);
+  color: var(--ink);
 }
 
 .review-player__time {
   font: var(--t-cap);
-  color: color-mix(in srgb, var(--on-sign) 85%, transparent);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -49,7 +54,7 @@
   right: 0;
   height: 4px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--on-sign) 28%, transparent);
+  background: var(--line);
 }
 
 .review-scrub__fill {
@@ -57,7 +62,7 @@
   left: 0;
   height: 4px;
   border-radius: 2px;
-  background: var(--warn);
+  background: var(--accent);
   z-index: 1;
 }
 
@@ -67,14 +72,15 @@
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--warn);
-  border: 2px solid var(--on-sign);
+  background: var(--accent);
+  border: 2px solid var(--surface);
   transform: translate(-50%, -50%);
   z-index: 2;
 }
 
 .review-imu {
   padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
 }
 
 .review-imu__trace {
@@ -86,7 +92,7 @@
   top: 0;
   bottom: 0;
   width: 2px;
-  background: var(--warn);
+  background: var(--accent);
   transform: translateX(-1px);
   pointer-events: none;
 }
@@ -120,7 +126,7 @@
 }
 
 .review-event.is-active {
-  background: color-mix(in srgb, var(--sign) 8%, transparent);
+  background: var(--blue-soft);
 }
 
 .review-footer {

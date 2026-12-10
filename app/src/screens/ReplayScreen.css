@@ -25,15 +25,18 @@
 
 .replay-player {
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: var(--r-card);
   overflow: hidden;
 }
 
-.road-scene {
-  width: 100%;
-  height: auto;
+.replay-player__frame {
   display: block;
+  width: 100%;
+  background: var(--bg);
+}
+
+.replay-player__frame .det-photo {
+  border-radius: 0;
 }
 
 .replay-controls {
@@ -41,8 +44,9 @@
   align-items: center;
   gap: var(--s2);
   padding: var(--s2) var(--s3);
-  background: var(--ink);
-  color: var(--on-sign);
+  background: var(--surface);
+  color: var(--ink);
+  border-top: 1px solid var(--line);
 }
 
 .replay-controls .icon-btn {
@@ -53,20 +57,23 @@
   font: var(--t-cap);
   font-variant-numeric: tabular-nums;
   min-width: 3.2em;
+  color: var(--muted);
 }
 
 .replay-scrub {
   flex: 1;
   min-width: 0;
-  accent-color: var(--warn);
+  accent-color: var(--accent);
   height: 44px;
 }
 
 .replay-imu-block {
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
   border-radius: var(--r-card);
   padding: var(--s3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
 }
 
 .replay-imu {
@@ -90,7 +97,7 @@
 }
 
 .replay-imu__playhead {
-  stroke: var(--warn);
+  stroke: var(--accent);
   stroke-width: 2;
 }
 
@@ -109,10 +116,13 @@
   display: flex;
   justify-content: space-between;
   gap: var(--s3);
-  margin-top: var(--s2);
   font: var(--t-cap);
-  font-family: ui-monospace, monospace;
   color: var(--muted);
+}
+
+.replay-params-btn {
+  display: none;
+  align-self: flex-start;
 }
 
 .replay-aside {
@@ -176,6 +186,10 @@
 }
 
 @media (max-width: 899px) {
+  .replay-params-btn {
+    display: inline-flex;
+  }
+
   .replay-aside {
     display: block;
     position: fixed;
@@ -240,7 +254,6 @@
     flex: none;
     width: 300px;
     align-self: stretch;
-    border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
     border-radius: var(--r-card);
     overflow-y: auto;
     height: fit-content;

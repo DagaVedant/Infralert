@@ -10,16 +10,28 @@ import { Segmented } from '../components/Segmented';
 import { SignPanel } from '../components/SignPanel';
 import { Skeleton } from '../components/Skeleton';
 import { getTrip, TRIP_CLIP_DURATION_S } from '../data/mock';
+import { photos } from '../data/photos';
 import type { EventShape, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
 import './TripReviewScreen.css';
 
+const EVENT_PHOTOS = [photos.overpass, photos.dirtRoad, photos.lane] as const;
+const DETECTION_AT_S = 9;
+
 function shapeName(shape: EventShape): string {
   if (shape === 'pothole') return strings.category.pothole;
   if (shape === 'bump') return 'Bump';
   return 'Spike';
+}
+
+function eventPhotoLabel(event: TripEvent): string {
+  if (event.model_class && event.model_conf != null) {
+    return `${event.model_class} ${event.model_conf.toFixed(2)}`;
+  }
+  if (event.shape === 'pothole') return 'pothole 0.82';
+  return event.shape;
 }
 
 function sensorsFor(event: TripEvent): string {
@@ -143,10 +155,13 @@ export function TripReviewScreen() {
           <ClipPlayer
             samples={active.imu_samples}
             shape={active.shape}
-            photoLabel={
-              active.model_class && active.model_conf != null
-                ? `${active.model_class} ${active.model_conf.toFixed(2)}`
-                : null
+            photo={
+              EVENT_PHOTOS[
+                Math.max(0, events.findIndex((e) => e.id === active.id)) % EVENT_PHOTOS.length
+              ]
+            }
+            label={
+              Math.abs(timeS - DETECTION_AT_S) <= 0.5 ? eventPhotoLabel(active) : undefined
             }
             durationS={TRIP_CLIP_DURATION_S}
             timeS={timeS}

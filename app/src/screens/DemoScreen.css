@@ -1,6 +1,8 @@
 .demo-screen {
   position: relative;
   min-height: 0;
+  flex: 1;
+  height: 100%;
 }
 
 .demo-sim-label {
@@ -24,15 +26,17 @@
 
 .demo-map-pane {
   flex: 1;
-  min-height: 220px;
+  min-height: 0;
   position: relative;
   display: flex;
   flex-direction: column;
 }
 
 .demo-map {
-  flex: 1;
-  min-height: 200px;
+  flex: 1 1 auto;
+  min-height: 240px;
+  height: 100%;
+  width: 100%;
   background: var(--surface);
 }
 
@@ -54,9 +58,20 @@
   color: var(--muted);
 }
 
+.demo-field--speed {
+  grid-column: 1 / -1;
+}
+
+.demo-field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
 .demo-field input[type='number'] {
   min-height: 44px;
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
   padding: 0 var(--s3);
   background: var(--bg);
@@ -241,7 +256,6 @@
   }
 
   .demo-map-pane {
-    border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
     border-radius: var(--r-card);
     overflow: hidden;
   }
@@ -250,7 +264,6 @@
     display: block;
     flex: none;
     width: min(360px, 34vw);
-    border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
     border-radius: var(--r-card);
     overflow: hidden;
   }
