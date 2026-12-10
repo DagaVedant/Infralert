@@ -368,7 +368,7 @@ export const ORIGIN = PA;
 
 export type PermissionStatus = 'allowed' | 'not_asked' | 'off';
 
-export type SettingsSnapshot = {
+type SettingsSnapshot = {
   permissions: {
     camera: PermissionStatus;
     motion: PermissionStatus;
@@ -493,13 +493,13 @@ export const activeDevices: ActiveDevice[] = [
 
 // --- Task 2C: Replay, Recorder, Bench, Crowd demo ---
 
-export type ReplayFrameBox = {
+type ReplayFrameBox = {
   t: number;
   label: string;
   box: { x: number; y: number; w: number; h: number };
 };
 
-export type ReplayRun = {
+type ReplayRun = {
   id: string;
   title: string;
   vehicle: Vehicle;
@@ -560,7 +560,7 @@ const REPLAY_HZ = 60;
 const REPLAY_COUNT = 360;
 const replaySeries = buildReplaySeries(101, REPLAY_COUNT, REPLAY_HZ);
 
-export const replayRuns: ReplayRun[] = [
+const replayRuns: ReplayRun[] = [
   {
     id: 'run001',
     title: 'Run 001, passenger car',
@@ -652,7 +652,7 @@ export const REPORT_DEMO_PIN = {
 
 export const SUCCESS_REPORT_ID = 'RW-7K3Q';
 
-export type DriveOutboxItem = {
+type DriveOutboxItem = {
   id: string;
   event_id: string;
   trip_id: string;

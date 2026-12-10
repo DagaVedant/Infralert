@@ -1,6 +1,5 @@
 export const strings = {
   app: {
-    name: 'RoadWatch',
     communityNote: 'Community reported. May be incomplete.',
   },
 
@@ -14,17 +13,13 @@ export const strings = {
 
   common: {
     back: 'Go back',
-    share: 'Share',
     retry: 'Try again',
     showList: 'Show list',
-    loading: 'Loading',
     offline: 'You are offline',
-    error: 'Something went wrong',
     emptyAction: 'Open the map',
   },
 
   map: {
-    title: 'Map',
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
@@ -88,11 +83,9 @@ export const strings = {
   },
 
   drive: {
-    title: 'Drive',
     readyTitle: 'Ready to watch the road',
     readyBody: 'Start only while the vehicle is stopped.',
     start: 'Start drive',
-    startDisabled: 'Start is available when you are stopped.',
     calibrating: 'Hold still',
     calibratingBody: 'Calibrating gravity for 2 seconds.',
     watching: 'Watching the road',
@@ -103,8 +96,6 @@ export const strings = {
     speed: 'speed',
     traceTitle: 'vertical acceleration, live',
     ahead: (category: string, distance: string) => `${category} ahead, ${distance}`,
-    aheadMeta: (severity: string, trips: number) =>
-      `${severity}, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
     aheadConfirmedBy: (trips: number) =>
       `, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
     holdToStop: 'Hold to stop',
@@ -143,7 +134,6 @@ export const strings = {
     photoHeading: 'Photo and notes',
     addCamera: 'Camera',
     addLibrary: 'Library',
-    photoAdded: 'Photo added',
     photoPrivacy:
       'Faces and plates are blurred. Only one photo is kept with the report.',
     notesLabel: 'Notes',
@@ -184,9 +174,6 @@ export const strings = {
 
   reports: {
     title: 'My reports',
-    outboxSize: (kb: number) => `Outbox ${kb} KB`,
-    lastSync: (when: string) => `Last sync ${when}`,
-    lastSyncNever: 'Last sync never',
     filterAll: 'All',
     filterDrafts: 'Drafts',
     filterQueued: 'Queued',
@@ -225,7 +212,6 @@ export const strings = {
     location: 'Location',
     wakeLock: 'Wake lock',
     statusAllowed: 'Allowed',
-    statusNotAsked: 'Not asked',
     statusOff: 'Off',
     actionAskInContext: 'Asked in context',
     actionOpenSystem: 'Open system settings',
@@ -273,8 +259,6 @@ export const strings = {
   },
 
   onboarding: {
-    title: 'Welcome',
-    brand: 'RoadWatch',
     skip: 'Skip',
     next: 'Next',
     back: 'Back',
@@ -365,14 +349,6 @@ export const strings = {
     offlineBody: 'Uploading will wait until you are online.',
   },
 
-  replay: {
-    title: 'Replay',
-  },
-
-  demo: {
-    title: 'Crowd demo',
-  },
-
   notFound: {
     title: 'Page not found',
     roadClosed: 'Road closed',
@@ -422,8 +398,6 @@ export const strings = {
     openParams: 'Detector parameters',
     closeParams: 'Close parameters',
     imuLabel: 'Vertical deviation, with threshold and shape markers',
-    videoLabel: 'Road scene with detection boxes',
-    marker: (shape: string) => shape,
     emptyTitle: 'Replay not found',
     emptyBody: 'Open a saved run from trip review or recorder export.',
     errorTitle: 'Replay could not load',
@@ -439,7 +413,6 @@ export const strings = {
     stop: 'Stop recording',
     recording: 'Recording',
     idle: 'Ready to record',
-    elapsed: 'Elapsed',
     sampleRate: 'Sample rate',
     gpsAccuracy: 'GPS accuracy',
     mark: 'Mark',

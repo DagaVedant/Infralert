@@ -297,13 +297,6 @@
   margin-top: 2px;
 }
 
-.row__sub-parts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s2);
-}
-
 .row__date,
 .row__trailing {
   white-space: nowrap;
@@ -723,11 +716,6 @@ button.row:hover {
   color: var(--ink);
 }
 
-.map-marker.small {
-  width: 28px;
-  height: 28px;
-}
-
 .map-marker__label {
   position: absolute;
   left: 50%;
@@ -884,12 +872,6 @@ button.row:hover {
 .drive-ready__actions {
   margin-top: auto;
   padding-top: var(--s5);
-}
-
-.drive-ready__hint {
-  font: var(--t-foot);
-  color: color-mix(in srgb, var(--on-sign) 85%, transparent);
-  margin-bottom: var(--s2);
 }
 
 .drive-stats {

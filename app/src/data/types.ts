@@ -22,7 +22,7 @@ export type ReportState = 'draft' | 'queued' | 'submitted' | 'failed';
 
 export type Vehicle = 'car' | 'bike' | 'walk' | 'bench';
 
-export interface ScoreParts {
+interface ScoreParts {
   model: number;
   crowd: number;
   shape: number;

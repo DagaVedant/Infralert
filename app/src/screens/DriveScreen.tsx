@@ -26,7 +26,6 @@ function phaseFromDemo(state: DemoState): Phase | null {
   if (state === 'ready' || state === 'calibrating' || state === 'watching' || state === 'paused' || state === 'summary') {
     return state;
   }
-  if (state === 'default') return null;
   return null;
 }
 
@@ -45,7 +44,6 @@ export function DriveScreen() {
   const holdTimer = useRef<number | null>(null);
   const holdStart = useRef<number | null>(null);
   const raf = useRef<number | null>(null);
-  const stopped = useRef(true);
 
   useEffect(() => {
     if (forced) setPhase(forced);
@@ -194,7 +192,6 @@ export function DriveScreen() {
   }
 
   const trip = trips[0];
-  const canStart = stopped.current;
 
   return (
     <div className="screen drive-screen">
@@ -230,10 +227,8 @@ export function DriveScreen() {
               <Row title="Mount check" trailing="Phone level: OK" />
             </Group>
             <div className="drive-ready__actions">
-              {!canStart ? <p className="drive-ready__hint">{strings.drive.startDisabled}</p> : null}
               <Button
                 variant="secondary"
-                disabled={!canStart}
                 onClick={() => {
                   setPhase('calibrating');
                   setLiveAnnounce(strings.drive.calibrating);
