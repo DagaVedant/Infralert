@@ -1,6 +1,6 @@
 // Real road photos from the RDD2022 dataset (CC BY-SA 4.0), with their
 // hand-labeled YOLO pothole boxes, normalized 0-1 (x, y = top-left corner).
-// Attribution: public/photos/ATTRIBUTION.md.
+// Attribution: Settings > About > Photo credits (RDD2022, CC BY-SA 4.0).
 type Box = { x: number; y: number; w: number; h: number };
 export type RoadPhoto = { src: string; source: string; box: Box; alt: string };
 

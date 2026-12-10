@@ -1,7 +1,7 @@
 task: detect
 mode: train
-model: C:\Users\DagaV\Desktop\Coding Projects\roadwatch\model\runs\rdd_y11n\weights\last.pt
-data: C:\Users\DagaV\Desktop\Coding Projects\roadwatch\model\data\yolo\rdd.yaml
+model: model\runs\rdd_y11n\weights\last.pt
+data: model\data\yolo\rdd.yaml
 epochs: 100
 time: null
 patience: 20
@@ -12,7 +12,7 @@ save_period: -1
 cache: disk
 device: "0"
 workers: 12
-project: C:\Users\DagaV\Desktop\Coding Projects\roadwatch\model\runs
+project: model\runs
 name: rdd_y11n
 exist_ok: false
 pretrained: true
@@ -25,7 +25,7 @@ single_cls: false
 rect: false
 cos_lr: true
 close_mosaic: 10
-resume: C:\Users\DagaV\Desktop\Coding Projects\roadwatch\model\runs\rdd_y11n\weights\last.pt
+resume: model\runs\rdd_y11n\weights\last.pt
 amp: true
 fraction: 1.0
 profile: false
@@ -113,4 +113,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: ultralytics-tracker.yaml
-save_dir: C:\Users\DagaV\Desktop\Coding Projects\roadwatch\model\runs\rdd_y11n
+save_dir: model\runs\rdd_y11n

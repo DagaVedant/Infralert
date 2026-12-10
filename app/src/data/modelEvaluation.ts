@@ -7,8 +7,7 @@ export const modelEvaluation = {
   usCrackPrecision: '~80%',
   usTestImages: 481,
   sources: [
-    'model/reports/CLAIMS.md',
-    'model/reports/rdd_y11n_onnx_fp32/metrics.md',
-    'model/reports/rdd_y11n_us/metrics.md',
+    'model/reports/rdd_y11n_onnx_fp32/metrics.json',
+    'model/reports/rdd_y11n_us/metrics.json',
   ],
 } as const;

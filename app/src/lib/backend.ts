@@ -197,7 +197,7 @@ export async function downloadCommunityExport(): Promise<void> {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'roadwatch-hazards.geojson';
+  link.download = 'infralert-hazards.geojson';
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }

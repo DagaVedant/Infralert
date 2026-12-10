@@ -1,4 +1,4 @@
-project_id = "roadwatch"
+project_id = "infralert"
 
 [api]
 enabled = true

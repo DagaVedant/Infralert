@@ -1,10 +1,10 @@
 {
-  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\artifacts\\roadwatch_y11n_fp32.onnx",
+  "weights": "model\\artifacts\\infralert_y11n_fp32.onnx",
   "imgsz": 640,
   "conf_op": 0.4,
   "splits": {
     "random_test": {
-      "data": "C:\\Users\\DagaV\\AppData\\Local\\Temp\\claude\\s\\717983436703\\scratchpad\\rdd_us.yaml",
+      "data": "rdd_us.yaml",
       "split": "test",
       "conf_op": 0.4,
       "overall": {
@@ -33,7 +33,7 @@
       ]
     },
     "czech_test": {
-      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo\\rdd_czech.yaml",
+      "data": "model\\data\\yolo\\rdd_czech.yaml",
       "split": "test",
       "conf_op": 0.4,
       "overall": {

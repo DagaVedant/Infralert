@@ -1,5 +1,5 @@
 {
-  "name": "roadwatch-backend",
+  "name": "infralert-backend",
   "private": true,
   "type": "module",
   "scripts": {

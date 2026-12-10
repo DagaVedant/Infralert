@@ -1,4 +1,4 @@
-"""Phone-through-windshield augmentations for RDD training (spec.md 9.1).
+"""Phone-through-windshield augmentations for RDD training.
 
 Monkeypatches ultralytics.data.augment.Albumentations so its default Compose
 matches phone dashcam footage: motion blur, JPEG, brightness/contrast, slight

@@ -18,4 +18,7 @@ __pycache__/
 *.pt
 *.onnx
 model/reports/*/_ultralytics/
-!model/artifacts/roadwatch_y11n_fp32.onnx
+!model/artifacts/infralert_y11n_fp32.onnx
+
+# No markdown in this repo (evaluate.py still writes metrics.md locally)
+*.md

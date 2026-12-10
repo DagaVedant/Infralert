@@ -1,4 +1,4 @@
-"""Export RoadWatch YOLO weights to ONNX (FP32 / FP16 / dynamic INT8) and report."""
+"""Export Infralert YOLO weights to ONNX (FP32 / FP16 / dynamic INT8) and report."""
 
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_WEIGHTS = MODEL_DIR / "runs" / "rdd_y11n" / "weights" / "best.pt"
 DEFAULT_OUT = MODEL_DIR / "artifacts"
-STEM = "roadwatch_y11n"
+STEM = "infralert_y11n"
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Export RoadWatch YOLO to ONNX variants")
+    p = argparse.ArgumentParser(description="Export Infralert YOLO to ONNX variants")
     p.add_argument("--weights", default=str(DEFAULT_WEIGHTS), help="Trained .pt weights")
     p.add_argument("--imgsz", type=int, default=640)
     p.add_argument("--opset", type=int, default=17)

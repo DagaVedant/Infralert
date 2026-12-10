@@ -1,4 +1,4 @@
-"""Evaluate a RoadWatch YOLO detector on random-test and Czech held-out splits."""
+"""Evaluate a Infralert YOLO detector on random-test and Czech held-out splits."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ DEFAULT_WORKERS = 4
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Evaluate RoadWatch detector on test splits")
+    p = argparse.ArgumentParser(description="Evaluate Infralert detector on test splits")
     p.add_argument("--weights", required=True, help="Path to .pt or .onnx weights")
     p.add_argument(
         "--data-random",

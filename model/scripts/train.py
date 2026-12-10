@@ -1,4 +1,4 @@
-"""Train RoadWatch pothole/crack YOLO detector on the converted RDD dataset."""
+"""Train Infralert pothole/crack YOLO detector on the converted RDD dataset."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Train RoadWatch RDD YOLO detector")
+    p = argparse.ArgumentParser(description="Train Infralert RDD YOLO detector")
     p.add_argument("--model", default="yolo11n.pt", help="Ultralytics model weights or yaml")
     p.add_argument("--data", default=str(DEFAULT_DATA), help="Dataset yaml path")
     p.add_argument("--epochs", type=int, default=100)

@@ -65,7 +65,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       severity === null || row.severity === severity
     );
     const notice = "Community-reported data; may be incomplete and is not an official record.";
-    const filename = `roadwatch-hazards.${format}`;
+    const filename = `infralert-hazards.${format}`;
     if (format === "csv") {
       const fields = [
         "id", "category", "status", "severity", "severity_score", "lat", "lon",
@@ -117,7 +117,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     }));
     return new Response(JSON.stringify({
       type: "FeatureCollection",
-      name: "RoadWatch hazards",
+      name: "Infralert hazards",
       notice,
       features
     }), {
