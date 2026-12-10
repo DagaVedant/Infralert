@@ -1,0 +1,65 @@
+{
+  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\runs\\rdd_y11n\\weights\\best.pt",
+  "imgsz": 640,
+  "conf_op": 0.4,
+  "splits": {
+    "random_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo\\rdd.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.5292200082588037,
+        "mAP50-95": 0.26254276544186567,
+        "precision": 0.8276307061690675,
+        "recall": 0.3269138626338981
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.467521572842276,
+          "mAP50-95": 0.21955609408269122,
+          "precision": 0.8300085909969867,
+          "recall": 0.2589862052894772
+        },
+        "crack": {
+          "mAP50": 0.5909184436753313,
+          "mAP50-95": 0.3055294368010399,
+          "precision": 0.8252528213411483,
+          "recall": 0.394841519978319
+        }
+      },
+      "confusion_matrix_plots": [
+        "random_test_confusion_matrix.png",
+        "random_test_confusion_matrix_normalized.png"
+      ]
+    },
+    "czech_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo\\rdd_czech.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.1989364716551861,
+        "mAP50-95": 0.06858572260614514,
+        "precision": 0.5215972619743421,
+        "recall": 0.06829181914768032
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.09818363562122863,
+          "mAP50-95": 0.03559141393587376,
+          "precision": 0.36673116089836777,
+          "recall": 0.02030456852791878
+        },
+        "crack": {
+          "mAP50": 0.2996893076891436,
+          "mAP50-95": 0.10158003127641653,
+          "precision": 0.6764633630503163,
+          "recall": 0.11627906976744186
+        }
+      },
+      "confusion_matrix_plots": [
+        "czech_test_confusion_matrix.png",
+        "czech_test_confusion_matrix_normalized.png"
+      ]
+    }
+  }
+}
