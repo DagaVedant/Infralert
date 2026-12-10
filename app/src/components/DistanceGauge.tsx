@@ -19,18 +19,18 @@ export function DistanceGauge({ metres, animate = true }: DistanceGaugeProps) {
       <path
         d="M 28 106 A 82 82 0 0 1 192 106"
         fill="none"
-        stroke="rgba(255,255,255,0.28)"
+        stroke="var(--line)"
         strokeWidth={6}
         strokeLinecap="round"
       />
-      <g stroke="rgba(255,255,255,0.7)" strokeWidth={2}>
+      <g stroke="var(--on-sign)" strokeWidth={2}>
         <line x1={36} y1={106} x2={20} y2={106} />
         <line x1={57.7} y1={53.7} x2={46.4} y2={42.4} />
         <line x1={110} y1={32} x2={110} y2={16} />
         <line x1={162.3} y1={53.7} x2={173.6} y2={42.4} />
         <line x1={184} y1={106} x2={200} y2={106} />
       </g>
-      <g fill="#FFFFFF" fontSize={12} fontFamily="Overpass, sans-serif" textAnchor="middle">
+      <g fill="var(--on-sign)" fontSize={12} fontFamily="Overpass, sans-serif" textAnchor="middle">
         <text x={18} y={124}>
           200
         </text>

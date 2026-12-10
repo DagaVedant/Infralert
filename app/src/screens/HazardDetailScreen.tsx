@@ -4,16 +4,26 @@ import { AppBar } from '../components/AppBar';
 import { ArcGauge } from '../components/ArcGauge';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { SignPanel } from '../components/SignPanel';
 import { Skeleton } from '../components/Skeleton';
-import { getHazard } from '../data/mock';
+import { getHazard, hazards } from '../data/mock';
+import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { strings } from '../strings';
+
+const PHOTO_LIST = Object.values(photos);
+
+function photoForHazardId(id: string) {
+  const index = hazards.findIndex((h) => h.id === id);
+  const safe = index >= 0 ? index : 0;
+  return PHOTO_LIST[safe % PHOTO_LIST.length];
+}
 
 export function HazardDetailScreen() {
   const { id = '' } = useParams();
@@ -79,6 +89,9 @@ export function HazardDetailScreen() {
       ? strings.status.candidate
       : strings.status[hazard.status];
 
+  const photo = photoForHazardId(hazard.id);
+  const photoLabel = `pothole ${hazard.score_parts.model.toFixed(2)}`;
+
   return (
     <div className="screen">
       <AppBar
@@ -108,56 +121,7 @@ export function HazardDetailScreen() {
         />
 
         <div className="photo-frame">
-          <svg
-            viewBox="0 0 330 118"
-            role="img"
-            aria-label={`Photo of the road surface. Detection labelled ${hazard.photo_label ?? 'none'}.`}
-          >
-            <rect width="330" height="118" fill="#5B6460" />
-            <rect x="0" y="0" width="330" height="118" fill="#14191A" opacity="0.18" />
-            <path
-              d="M96 78 L112 52 L148 42 L186 48 L206 70 L198 98 L162 114 L118 106 Z"
-              fill="#14191A"
-            />
-            <path
-              d="M120 66 L150 82 M150 82 L138 100 M150 82 L176 78"
-              stroke="#5B6460"
-              strokeWidth="3"
-              fill="none"
-            />
-            {hazard.detection_box ? (
-              <>
-                <rect
-                  x={hazard.detection_box.x}
-                  y={hazard.detection_box.y}
-                  width={hazard.detection_box.w}
-                  height={hazard.detection_box.h}
-                  fill="none"
-                  stroke="var(--warn)"
-                  strokeWidth="2.5"
-                  strokeDasharray="7 5"
-                />
-                <rect
-                  x={hazard.detection_box.x}
-                  y={hazard.detection_box.y - 22}
-                  width="96"
-                  height="20"
-                  rx="4"
-                  fill="var(--warn)"
-                />
-                <text
-                  x={hazard.detection_box.x + 8}
-                  y={hazard.detection_box.y - 8}
-                  fontFamily="ui-monospace, monospace"
-                  fontSize="12"
-                  fontWeight="600"
-                  fill="var(--ink)"
-                >
-                  {hazard.photo_label ?? 'pothole'}
-                </text>
-              </>
-            ) : null}
-          </svg>
+          <DetectionPhoto photo={photo} label={photoLabel} />
         </div>
 
         <div className="score-block">

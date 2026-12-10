@@ -4,52 +4,41 @@ import { strings } from '../strings';
 type HazardGlyphProps = {
   status: HazardStatus;
   severity: Severity;
+  /** Fixed square box size in px. Diamond is one size, centered. Default 24 (rows). */
   size?: number;
   labeled?: boolean;
 };
 
-function sizeForSeverity(severity: Severity, base: number): number {
-  if (severity === 'low') return Math.round(base * 0.7);
-  if (severity === 'high') return base;
-  return Math.round(base * 0.85);
-}
-
-export function HazardGlyph({ status, severity, size = 36, labeled = false }: HazardGlyphProps) {
-  const px = sizeForSeverity(severity, size);
-  const points =
-    status === 'possibly_fixed'
-      ? '9,3 15,9 9,15 3,9'
-      : status === 'candidate'
-        ? '9,2 16,9 9,16 2,9'
-        : '9,1 17,9 9,17 1,9';
-
-  const filled = status === 'confirmed';
+export function HazardGlyph({ status, severity, size = 24, labeled = false }: HazardGlyphProps) {
+  const outlined = status === 'possibly_fixed';
   const dashed = status === 'candidate';
   const label = `${strings.severity[severity]}, ${
     status === 'candidate' ? strings.status.candidate : strings.status[status]
   }`;
 
   return (
-    <svg
+    <span
       className="hazard-glyph"
-      width={px}
-      height={px}
-      viewBox="0 0 18 18"
+      style={{ width: size, height: size }}
       role="img"
       aria-label={label}
     >
-      <polygon
-        points={points}
-        fill={filled ? 'var(--warn)' : 'var(--surface)'}
-        stroke="var(--ink)"
-        strokeWidth={1.5}
-        strokeDasharray={dashed ? '3 2' : undefined}
-      />
+      <svg width="100%" height="100%" viewBox="0 0 18 18" aria-hidden="true">
+        <polygon
+          points="9,1.5 16.5,9 9,16.5 1.5,9"
+          fill={outlined ? 'none' : 'var(--warn)'}
+          fillOpacity={dashed ? 0.4 : 1}
+          stroke={outlined || dashed ? 'var(--warn)' : 'var(--ink)'}
+          strokeWidth={dashed ? 2 : 1.5}
+          strokeDasharray={dashed ? '3 2' : undefined}
+          strokeLinejoin="round"
+        />
+      </svg>
       {labeled ? (
         <title>
           {strings.severity[severity]} {strings.status[status === 'candidate' ? 'candidate' : status]}
         </title>
       ) : null}
-    </svg>
+    </span>
   );
 }

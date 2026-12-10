@@ -17,7 +17,7 @@ export function ArcGauge({ value, label, explanation }: ArcGaugeProps) {
         <path
           d="M 8 40 A 28 28 0 0 1 64 40"
           fill="none"
-          stroke="var(--bg)"
+          stroke="var(--line)"
           strokeWidth={7}
           strokeLinecap="round"
         />
@@ -25,7 +25,7 @@ export function ArcGauge({ value, label, explanation }: ArcGaugeProps) {
           d="M 8 40 A 28 28 0 0 1 64 40"
           pathLength={100}
           fill="none"
-          stroke="var(--sign)"
+          stroke="var(--accent)"
           strokeWidth={7}
           strokeLinecap="round"
           strokeDasharray={100}

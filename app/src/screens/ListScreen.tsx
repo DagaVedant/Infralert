@@ -152,9 +152,15 @@ export function ListScreen() {
                 key={h.id}
                 to={`/hazard/${h.id}`}
                 chevron
-                leading={<HazardGlyph status={h.status} severity={h.severity} size={22} />}
+                leading={<HazardGlyph status={h.status} severity={h.severity} size={24} />}
                 title={`${strings.category[h.category]}, ${strings.severity[h.severity]}`}
-                subtitle={`${statusLabel(h.status, h.mine)} | last seen ${formatRelativeDate(h.last_seen)}`}
+                subtitle={
+                  <>
+                    {statusLabel(h.status, h.mine)}
+                    {' - '}
+                    <span className="row__date">last seen {formatRelativeDate(h.last_seen)}</span>
+                  </>
+                }
                 trailing={formatDistance(h.distance_m)}
               />
             ))}

@@ -25,6 +25,20 @@ function markerLabel(h: Hazard): string {
   return `${strings.category[h.category]}, ${strings.severity[h.severity]}`;
 }
 
+function paintMarkerDiamond(h: Hazard, svg: SVGSVGElement) {
+  const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  const outlined = h.status === 'possibly_fixed';
+  const dashed = h.status === 'candidate';
+  poly.setAttribute('points', '9,1.5 16.5,9 9,16.5 1.5,9');
+  poly.setAttribute('fill', outlined ? 'none' : 'var(--warn)');
+  if (dashed) poly.setAttribute('fill-opacity', '0.4');
+  poly.setAttribute('stroke', outlined || dashed ? 'var(--warn)' : 'var(--ink)');
+  poly.setAttribute('stroke-width', dashed ? '2' : '1.5');
+  poly.setAttribute('stroke-linejoin', 'round');
+  if (dashed) poly.setAttribute('stroke-dasharray', '3 2');
+  svg.appendChild(poly);
+}
+
 export function MapScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
@@ -43,10 +57,7 @@ export function MapScreen() {
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
-    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const style = dark
-      ? 'https://tiles.openfreemap.org/styles/dark'
-      : 'https://tiles.openfreemap.org/styles/liberty';
+    const style = 'https://tiles.openfreemap.org/styles/liberty';
 
     let cancelled = false;
     try {
@@ -69,7 +80,7 @@ export function MapScreen() {
         markersRef.current = data.map((h) => {
           const el = document.createElement('button');
           el.type = 'button';
-          el.className = `map-marker${h.severity === 'low' ? ' small' : ''}`;
+          el.className = 'map-marker';
           el.setAttribute('aria-label', markerLabel(h));
           el.addEventListener('click', () => navigate(`/hazard/${h.id}`));
 
@@ -77,21 +88,7 @@ export function MapScreen() {
           svg.setAttribute('width', '100%');
           svg.setAttribute('height', '100%');
           svg.setAttribute('viewBox', '0 0 18 18');
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          const filled = h.status === 'confirmed';
-          const dashed = h.status === 'candidate';
-          const points =
-            h.status === 'possibly_fixed'
-              ? '9,3 15,9 9,15 3,9'
-              : dashed
-                ? '9,2 16,9 9,16 2,9'
-                : '9,1 17,9 9,17 1,9';
-          poly.setAttribute('points', points);
-          poly.setAttribute('fill', filled ? '#F2B705' : '#FFFFFF');
-          poly.setAttribute('stroke', '#14191A');
-          poly.setAttribute('stroke-width', '1.5');
-          if (dashed) poly.setAttribute('stroke-dasharray', '3 2');
-          svg.appendChild(poly);
+          paintMarkerDiamond(h, svg);
           el.appendChild(svg);
 
           const label = document.createElement('span');
@@ -160,7 +157,7 @@ export function MapScreen() {
       <div ref={mapRef} className="map-canvas" role="application" aria-label="Interactive street map" />
 
       {(mapFailed || offline) && (
-        <div style={{ position: 'absolute', top: 12, left: 16, right: 16, zIndex: 6 }}>
+        <div className="map-banner-slot">
           <Banner
             variant={offline ? 'offline' : 'error'}
             action={
@@ -184,7 +181,7 @@ export function MapScreen() {
             </button>
           </div>
 
-          <div className="map-top-controls" style={{ top: 76 }}>
+          <div className="map-top-controls map-top-controls--below-search">
             <Segmented
               label="View"
               value="map"
@@ -215,7 +212,7 @@ export function MapScreen() {
           <Row
             key={h.id}
             to={`/hazard/${h.id}`}
-            leading={<HazardGlyph status={h.status} severity={h.severity} size={18} />}
+            leading={<HazardGlyph status={h.status} severity={h.severity} size={24} />}
             title={`${strings.category[h.category]}, ${strings.severity[h.severity]}, ${statusLabel(h)}, ${formatDistance(h.distance_m)}`}
           />
         ))}
@@ -225,9 +222,9 @@ export function MapScreen() {
             {strings.map.offlineTitle}. {strings.map.offlineBody}
           </p>
         ) : null}
-        <p className="map-sheet__note">
-          <Link to="/list">{strings.map.segmentList}</Link>
-        </p>
+        <Link to="/list" className="map-sheet__list-btn">
+          Show all as list
+        </Link>
       </div>
     </div>
   );

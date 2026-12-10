@@ -137,3 +137,18 @@ ol {
 .screen-pad {
   padding: var(--s2) var(--s4) var(--s5);
 }
+
+/* Section spacing between major blocks */
+.screen-scroll > .sign-panel,
+.screen-scroll > .group,
+.screen-scroll > .photo-frame,
+.screen-scroll > .score-block,
+.screen-scroll > .banner {
+  margin-top: 0;
+}
+
+.screen-scroll > * + .group,
+.screen-scroll > * + .score-block,
+.screen-scroll > * + .photo-frame {
+  margin-top: var(--s2);
+}

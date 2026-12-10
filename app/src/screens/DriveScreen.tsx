@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { DistanceGauge } from '../components/DistanceGauge';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
+import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
@@ -151,6 +152,14 @@ export function DriveScreen() {
     return (
       <div className="screen drive-screen">
         <div className="drive-body">
+          <button
+            type="button"
+            className="icon-btn drive-close"
+            aria-label="Close drive mode"
+            onClick={() => navigate('/map')}
+          >
+            <Icon name="close" />
+          </button>
           <EmptyState
             icon="error"
             title={strings.drive.errorTitle}
@@ -165,6 +174,14 @@ export function DriveScreen() {
     return (
       <div className="screen drive-screen">
         <div className="drive-body">
+          <button
+            type="button"
+            className="icon-btn drive-close"
+            aria-label="Close drive mode"
+            onClick={() => navigate('/map')}
+          >
+            <Icon name="close" />
+          </button>
           <EmptyState
             icon="directions_car"
             title={strings.drive.emptyTitle}
@@ -185,6 +202,15 @@ export function DriveScreen() {
           {liveAnnounce}
         </div>
 
+        <button
+          type="button"
+          className="icon-btn drive-close"
+          aria-label="Close drive mode"
+          onClick={() => navigate('/map')}
+        >
+          <Icon name="close" />
+        </button>
+
         {isOffline(demo) ? (
           <Banner variant="offline">
             <strong>{strings.drive.offlineTitle}</strong>
@@ -195,13 +221,15 @@ export function DriveScreen() {
         {phase === 'ready' ? (
           <>
             <h2 className="drive-status">{strings.drive.readyTitle}</h2>
-            <p style={{ marginTop: 12, color: 'rgba(255,255,255,0.9)' }}>{strings.drive.readyBody}</p>
-            <div style={{ marginTop: 'auto' }}>
-              {!canStart ? (
-                <p className="vote-note" style={{ color: 'rgba(255,255,255,0.85)' }}>
-                  {strings.drive.startDisabled}
-                </p>
-              ) : null}
+            <p className="drive-ready__body">{strings.drive.readyBody}</p>
+            <Group className="drive-checklist">
+              <Row title="Camera" trailing="Ready" />
+              <Row title="Motion sensors" trailing="Ready" />
+              <Row title="Location" trailing="Ready" />
+              <Row title="Mount check" trailing="Phone level: OK" />
+            </Group>
+            <div className="drive-ready__actions">
+              {!canStart ? <p className="drive-ready__hint">{strings.drive.startDisabled}</p> : null}
               <Button
                 variant="secondary"
                 disabled={!canStart}
@@ -219,10 +247,14 @@ export function DriveScreen() {
         {phase === 'calibrating' ? (
           <>
             <h2 className="drive-status">{strings.drive.calibrating}</h2>
-            <p style={{ marginTop: 12, color: 'rgba(255,255,255,0.9)' }}>
-              {strings.drive.calibratingBody}
-            </p>
-            <div className="calibrate-bar" role="progressbar" aria-valuenow={Math.round(calibratePct)} aria-valuemin={0} aria-valuemax={100}>
+            <p className="drive-calibrate__body">{strings.drive.calibratingBody}</p>
+            <div
+              className="calibrate-bar"
+              role="progressbar"
+              aria-valuenow={Math.round(calibratePct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
               <div className="calibrate-bar__fill" style={{ width: `${calibratePct}%` }} />
             </div>
           </>
