@@ -99,7 +99,7 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
     score: detail?.score ?? 0,
     score_parts: detail?.scoreParts ?? emptyScoreParts,
     severity: row.severity,
-    severity_score: row.severityScore ?? 0,
+    severity_score: row.severityScore ?? null,
     trips: row.trips,
     devices: row.devices,
     hits: 0,

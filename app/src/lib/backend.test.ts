@@ -41,6 +41,7 @@ describe('backend API client', () => {
       id: '17',
       title: 'Pothole #17',
       severity: null,
+      severity_score: null,
       score_parts: { model: 0, crowd: 0, shape: 0, recency: 0 },
     });
   });

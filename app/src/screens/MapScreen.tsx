@@ -43,7 +43,10 @@ export function MapScreen() {
     if (!backendConfigured || state !== 'default') return;
     let active = true;
     fetchHazards().then((items) => {
-      if (active) setRemoteHazards(items);
+      if (active) {
+        setRemoteHazards(items);
+        setRemoteError(false);
+      }
     }).catch(() => {
       if (active) setRemoteError(true);
     });

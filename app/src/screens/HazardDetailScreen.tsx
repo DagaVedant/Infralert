@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { ArcGauge } from '../components/ArcGauge';
@@ -38,6 +38,8 @@ export function HazardDetailScreen() {
   const [voted, setVoted] = useState(false);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [votePending, setVotePending] = useState(false);
+  const activeId = useRef(id);
+  activeId.current = id;
 
   useEffect(() => {
     if (!backendConfigured || state !== 'default') return;
@@ -46,6 +48,7 @@ export function HazardDetailScreen() {
     setRemoteError(false);
     setVoted(false);
     setVoteError(null);
+    setVotePending(false);
     fetchHazard(id).then((item) => {
       if (active) setRemoteHazard(item);
     }).catch(() => {
@@ -117,15 +120,18 @@ export function HazardDetailScreen() {
   const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
 
   const vote = async (choice: 'still_there' | 'fixed' | 'not_pothole') => {
+    const voteId = id;
     setVotePending(true);
     setVoteError(null);
     try {
       if (backendConfigured && state === 'default') await submitVote(Number(hazard.id), choice);
-      setVoted(true);
+      if (activeId.current === voteId) setVoted(true);
     } catch (error) {
-      setVoteError(error instanceof Error ? error.message : strings.hazard.voteError);
+      if (activeId.current === voteId) {
+        setVoteError(error instanceof Error ? error.message : strings.hazard.voteError);
+      }
     } finally {
-      setVotePending(false);
+      if (activeId.current === voteId) setVotePending(false);
     }
   };
 

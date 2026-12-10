@@ -70,7 +70,10 @@ export function ReportsScreen() {
     if (!backendConfigured || demo !== 'default') return;
     let active = true;
     fetchMyReports().then((items) => {
-      if (active) setRemoteReports(items);
+      if (active) {
+        setRemoteReports(items);
+        setRemoteError(false);
+      }
     }).catch(() => {
       if (active) setRemoteError(true);
     });
