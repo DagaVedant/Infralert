@@ -1,4 +1,4 @@
-# RoadWatch -- Backend Spec Sheet
+# Infralert -- Backend Spec Sheet
 
 You own the backend. Your teammate owns the frontend (the PWA) and model
 training. `spec.md` is the full product spec and wins if anything here
@@ -184,7 +184,7 @@ type IngestResponse = {
 
 | Function | Method | Request | Response |
 |---|---|---|---|
-| `report` | POST | `{ clientId, category, lat, lon, approxLocation, notes?, hasPhoto, sameAsHazardId?, recurrenceOf? }` | `{ reportId: "RW-XXXX", hazardId, uploadUrl?, nearby: HazardSummary[] }` |
+| `report` | POST | `{ clientId, category, lat, lon, approxLocation, notes?, hasPhoto, sameAsHazardId?, recurrenceOf? }` | `{ reportId: "IL-XXXX", hazardId, uploadUrl?, nearby: HazardSummary[] }` |
 | `vote` | POST | `{ hazardId, vote: "still_there" \| "fixed" \| "not_pothole", reason? }` | `HazardSummary` |
 | `hazards` | GET | `bbox=w,s,e,n&category=&status=&since=` | `HazardSummary[]` |
 | `hazard` | GET | `id` | `HazardDetail` |

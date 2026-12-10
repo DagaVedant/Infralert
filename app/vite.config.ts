@@ -8,8 +8,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'RoadWatch',
-        short_name: 'RoadWatch',
+        name: 'Infralert',
+        short_name: 'Infralert',
         description: 'Community road hazard map built from phone sensors.',
         theme_color: '#00603F',
         background_color: '#E9ECE6',

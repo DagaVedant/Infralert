@@ -1,4 +1,4 @@
-# RoadWatch app: design system
+# Infralert app: design system
 
 The source of truth for every screen in `app/`. Read it before touching UI.
 

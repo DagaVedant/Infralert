@@ -266,8 +266,8 @@ export const strings = {
     stepProgress: (current: number, total: number) => `Step ${current} of ${total}`,
     steps: [
       {
-        title: 'What RoadWatch does',
-        body: 'RoadWatch watches the road from a phone mount. It marks potholes and other surface hazards so the next trip can warn you before you hit them.',
+        title: 'What Infralert does',
+        body: 'Infralert watches the road from a phone mount. It marks potholes and other surface hazards so the next trip can warn you before you hit them.',
       },
       {
         title: 'How verification works',

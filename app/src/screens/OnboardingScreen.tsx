@@ -43,7 +43,7 @@ function OnboardingArt({ step }: { step: number }) {
           fontSize="18"
           fontWeight="800"
         >
-          RoadWatch
+          Infralert
         </text>
         <text
           x="48"

@@ -324,7 +324,7 @@ export const manualReports: ManualReport[] = [
   },
   {
     id: 'r3',
-    report_id: 'RW-7K3Q',
+    report_id: 'IL-7K3Q',
     category: 'crack',
     state: 'submitted',
     lat: PA.lat - 0.002,
@@ -650,7 +650,7 @@ export const REPORT_DEMO_PIN = {
   lon: PA.lon - 0.0008,
 };
 
-export const SUCCESS_REPORT_ID = 'RW-7K3Q';
+export const SUCCESS_REPORT_ID = 'IL-7K3Q';
 
 type DriveOutboxItem = {
   id: string;

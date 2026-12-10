@@ -1,4 +1,4 @@
-# RoadWatch (phone-only) -- Spec
+# Infralert (phone-only) -- Spec
 
 Presidential AI Challenge, Trailblazer track.
 
@@ -234,7 +234,7 @@ All values live in `params.ts`. Starting values come from Bus. Mark every
 value as **to retune on phone recordings**: a phone in a mount is not a rigid
 box bolted to a bus.
 
-| Param | Bus value | RoadWatch start | Meaning |
+| Param | Bus value | Infralert start | Meaning |
 |---|---|---|---|
 | `sampleHz` | 200 | measured (~60) | Detector sample rate |
 | `gravityTauS` | 2.0 | 2.0 | Gravity low-pass time constant |
@@ -428,7 +428,7 @@ For each incoming event, in one transaction:
 6. Recompute every touched hazard (11.2), then run the twin merge (11.3).
 
 Concurrency: Bus used one global advisory lock (`pg_advisory_xact_lock(4242)`).
-RoadWatch locks per grid cell instead: `pg_advisory_xact_lock(hash of a ~50 m
+Infralert locks per grid cell instead: `pg_advisory_xact_lock(hash of a ~50 m
 geohash cell)` on the event's cell and its 8 neighbours. This stops two phones
 creating twin candidates for the same spot at the same moment without
 serializing the whole city.
@@ -470,7 +470,7 @@ it.
 
 ### 11.4 Feature zones (speed bumps, rail crossings, manholes)
 
-Bus used an admin "dismiss" button. RoadWatch has no admin, so zones come from
+Bus used an admin "dismiss" button. Infralert has no admin, so zones come from
 three sources:
 
 1. **Automatic:** 3 or more distinct trips with bump-shaped events within 15 m
@@ -559,7 +559,7 @@ terms with their values in text.
 ### 11.7 Passes and "possibly fixed" (privacy-adapted port of `ingestTrack`)
 
 Bus uploaded GPS breadcrumbs every 8 m and worked out passes on the server.
-RoadWatch never uploads a track. Instead, the **phone** works out passes:
+Infralert never uploads a track. Instead, the **phone** works out passes:
 
 1. When drive mode starts, the phone downloads confirmed and possibly_fixed
    hazards within 10 km (the same cache the alerts use, 14.1).
@@ -593,7 +593,7 @@ never shown publicly, and deleted with the user's data.
      and notes (500 characters max).
   4. Review: category, location, photo, notes, and the destination line:
      "Community map only. This is not filed with any city or agency."
-  5. Submit and get a report ID (short, human readable, e.g. `RW-7K3Q`).
+  5. Submit and get a report ID (short, human readable, e.g. `IL-7K3Q`).
 - **States:** draft, queued, submitted, failed. Drafts are saved to IndexedDB
   on every field change, survive app restarts and offline periods, and retry
   automatically with backoff (5 s, 30 s, 2 min, 10 min, then every 10 min)
@@ -617,7 +617,7 @@ never shown publicly, and deleted with the user's data.
 
 ## 13. Screens
 
-13.1 **Onboarding.** Three short cards: what RoadWatch does, how verification
+13.1 **Onboarding.** Three short cards: what Infralert does, how verification
 works, and what leaves the phone. Each permission is explained just before it
 is requested, in context, not up front. Every permission is optional unless
 the user turns on a feature that needs it.
@@ -754,7 +754,7 @@ simulated crowd driving through the real production code.
   - Rock: `p2p` 1.0-2.5 g, duration 0.02-0.06 s (spike).
   - Bump: `p2p` 0.8-1.4 g, duration 0.35-0.6 s, peak-then-trough.
 
-  RoadWatch generates full synthetic `dev` waveforms, not just features, so
+  Infralert generates full synthetic `dev` waveforms, not just features, so
   DTW has real signals to compare.
 - **Camera:** each pothole is "seen" with probability 0.7 per pass, with
   confidence drawn from N(0.62, 0.10). A crack is seen with probability 0.6,
@@ -1234,7 +1234,7 @@ mitigations are:
 ## 23. Repository layout
 
 ```
-roadwatch/
+infralert/
   app/                 Vite + React PWA (screens, workers, sensors, outbox)
   packages/core/       shared TS: detector, gravity, dtw, cluster, score,
                        ahead, geo, validate, params (+ Vitest tests)
