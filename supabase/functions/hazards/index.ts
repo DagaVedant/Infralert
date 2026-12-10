@@ -77,6 +77,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       category: row.category,
       status: row.status,
       severity: row.severity,
+      severityScore: row.severityScore,
       lat: row.lat,
       lon: row.lon,
       heading: row.heading,

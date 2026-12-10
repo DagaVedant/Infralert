@@ -1,0 +1,360 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AppBar } from '../components/AppBar';
+import { Banner } from '../components/Banner';
+import { Button } from '../components/Button';
+import { EmptyState } from '../components/EmptyState';
+import { Group } from '../components/Group';
+import { Icon } from '../components/Icon';
+import { Row } from '../components/Row';
+import { Segmented } from '../components/Segmented';
+import { Skeleton } from '../components/Skeleton';
+import { Toggle } from '../components/Toggle';
+import { outboxStats, settingsSnapshot, type PermissionStatus } from '../data/mock';
+import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
+import { formatNumber, formatRelativeDate } from '../lib/format';
+import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { strings } from '../strings';
+import './SettingsScreen.css';
+
+function permissionStatusText(status: PermissionStatus): string {
+  if (status === 'allowed') return strings.settings.statusAllowed;
+  if (status === 'off') return strings.settings.statusOff;
+  return strings.settings.actionAskInContext;
+}
+
+export function SettingsScreen() {
+  const state = useDemoState();
+  const navigate = useNavigate();
+  const snap = settingsSnapshot;
+  const [spoken, setSpoken] = useState(snap.spoken_alerts);
+  const [unit, setUnit] = useState(snap.distance_unit);
+  const [uploadPhotos, setUploadPhotos] = useState(snap.upload_photos);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
+
+  const loading = isLoading(state);
+  const empty = isEmpty(state);
+  const error = isError(state);
+  const offline = isOffline(state);
+
+  if (loading) {
+    return (
+      <div className="screen settings-screen">
+        <AppBar title={strings.settings.title} centerTitle />
+        <div className="screen-scroll">
+          <Skeleton rows={8} />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="screen settings-screen">
+        <AppBar title={strings.settings.title} centerTitle />
+        <div className="screen-scroll">
+          <Banner variant="error">
+            <strong>{strings.settings.errorTitle}</strong>
+            <div>{strings.settings.errorBody}</div>
+          </Banner>
+          <EmptyState
+            icon="error"
+            title={strings.settings.errorTitle}
+            body={strings.settings.errorBody}
+            actionLabel={strings.common.retry}
+            onAction={() => navigate(0)}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (empty) {
+    return (
+      <div className="screen settings-screen">
+        <AppBar title={strings.settings.title} centerTitle />
+        <div className="screen-scroll">
+          <EmptyState
+            icon="settings"
+            title={strings.settings.emptyTitle}
+            body={strings.settings.emptyBody}
+            actionLabel={strings.common.emptyAction}
+            onAction={() => navigate('/map')}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const perms: { key: keyof typeof snap.permissions; label: string }[] = [
+    { key: 'camera', label: strings.settings.camera },
+    { key: 'motion', label: strings.settings.motion },
+    { key: 'location', label: strings.settings.location },
+    { key: 'wake_lock', label: strings.settings.wakeLock },
+  ];
+
+  return (
+    <div className="screen settings-screen">
+      <AppBar title={strings.settings.title} centerTitle />
+      <div className="screen-scroll">
+        {settingsError ? <Banner variant="error">{settingsError}</Banner> : null}
+        {offline ? (
+          <Banner variant="offline">
+            <strong>{strings.settings.offlineTitle}</strong>
+            <div>{strings.settings.offlineBody}</div>
+          </Banner>
+        ) : null}
+
+        {toast ? (
+          <div className="settings-toast" role="status">
+            <span>{toast}</span>
+            <Button
+              variant="plain"
+              size="sm"
+              onClick={() => {
+                setToast(null);
+              }}
+            >
+              {strings.settings.deleteUndo}
+            </Button>
+          </div>
+        ) : null}
+
+        <Group heading={strings.settings.groupPermissions}>
+          {perms.map(({ key, label }) => {
+            const status = snap.permissions[key];
+            return (
+              <Row
+                key={key}
+                title={label}
+                subtitle={
+                  <span className="settings-status">{permissionStatusText(status)}</span>
+                }
+                trailing={
+                  status === 'off' ? (
+                    <Button
+                      variant="plain"
+                      size="sm"
+                      className="settings-perm-action"
+                      onClick={() => undefined}
+                    >
+                      {strings.settings.actionOpenSystem}
+                    </Button>
+                  ) : undefined
+                }
+              />
+            );
+          })}
+        </Group>
+
+        <Group heading={strings.settings.groupDrive}>
+          <Row
+            title={strings.settings.spokenAlerts}
+            trailing={
+              <Toggle
+                label={strings.settings.spokenAlerts}
+                checked={spoken}
+                onChange={setSpoken}
+              />
+            }
+          />
+          <Row
+            title={strings.settings.distanceUnit}
+            trailing={
+              <Segmented
+                label={strings.settings.distanceUnit}
+                value={unit}
+                options={[
+                  { value: 'metric', label: strings.settings.unitMetric },
+                  { value: 'imperial', label: strings.settings.unitImperial },
+                ]}
+                onChange={(v) => setUnit(v as 'metric' | 'imperial')}
+              />
+            }
+          />
+          <Row
+            title={strings.settings.mountHeight}
+            trailing={strings.settings.mountHeightValue(formatNumber(snap.mount_height_cm, 0))}
+          />
+          <Row
+            title={strings.settings.cameraFov}
+            trailing={strings.settings.cameraFovValue(formatNumber(snap.camera_fov_deg, 0))}
+          />
+          <Row
+            title={strings.settings.uploadPhotos}
+            trailing={
+              <Toggle
+                label={strings.settings.uploadPhotos}
+                checked={uploadPhotos}
+                onChange={setUploadPhotos}
+              />
+            }
+          />
+        </Group>
+
+        <Group heading={strings.settings.groupStorage}>
+          <Row
+            title={strings.settings.replayCap}
+            trailing={strings.settings.replayCapValue(formatNumber(snap.replay_cap_mb, 0))}
+          />
+          {!backendConfigured ? (
+            <>
+              <Row
+                title={strings.settings.outboxSize}
+                trailing={strings.settings.outboxSizeValue(
+                  formatNumber(outboxStats.size_kb, 0),
+                  outboxStats.pending,
+                )}
+              />
+              <Row
+                title={strings.settings.lastSync}
+                trailing={
+                  outboxStats.last_sync ? formatRelativeDate(outboxStats.last_sync) : strings.common.offline
+                }
+              />
+            </>
+          ) : null}
+        </Group>
+
+        <Group heading={strings.settings.groupYourData}>
+          <Row
+            title={backendConfigured
+              ? exporting ? strings.settings.exporting : strings.settings.exportCommunityData
+              : strings.settings.exportData}
+            chevron
+            onClick={() => {
+              if (!backendConfigured) {
+                setToast(strings.settings.exportStarted);
+                return;
+              }
+              setExporting(true);
+              setSettingsError(null);
+              downloadCommunityExport().then(() => {
+                setToast(strings.settings.exportFinished);
+              }).catch((error: unknown) => {
+                setSettingsError(error instanceof Error ? error.message : strings.settings.exportError);
+              }).finally(() => setExporting(false));
+            }}
+          />
+          <Row
+            title={<span className="settings-danger">{strings.settings.deleteMyData}</span>}
+            chevron
+            onClick={() => setConfirmDelete(true)}
+          />
+        </Group>
+
+        <Group heading={strings.settings.groupDeveloper}>
+          <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
+          <Row title={strings.settings.bench} chevron to="/settings/bench" />
+          <Row title={strings.settings.crowdDemo} chevron to="/demo" />
+          {!backendConfigured && snap.is_team_account ? (
+            <Row
+              title={strings.settings.moderator}
+              subtitle={strings.settings.teamAccount}
+              chevron
+              to="/settings/moderator"
+            />
+          ) : null}
+        </Group>
+
+        <Group heading={strings.settings.groupAbout}>
+          <Row title={strings.settings.privacyPolicy} chevron onClick={() => undefined} />
+          <Row title={strings.settings.licenses} chevron onClick={() => undefined} />
+          <Row title={strings.settings.version} trailing={snap.version} />
+          <button
+            type="button"
+            className="row"
+            role="listitem"
+            aria-expanded={photoCreditsOpen}
+            onClick={() => setPhotoCreditsOpen((open) => !open)}
+          >
+            <span className="row__body">
+              <span className="row__title">{strings.settings.photoCredits}</span>
+            </span>
+            <span className="row__chevron" aria-hidden="true">
+              <Icon name={photoCreditsOpen ? 'expand_less' : 'expand_more'} size={20} />
+            </span>
+          </button>
+          {photoCreditsOpen ? (
+            <div
+              role="listitem"
+              style={{
+                padding: '0 var(--s4) var(--s3)',
+                font: 'var(--t-foot)',
+                color: 'var(--muted)',
+              }}
+            >
+              {strings.settings.photoCreditsBody}{' '}
+              <a
+                href="https://github.com/sekilab/RoadDamageDetector"
+                target="_blank"
+                rel="noopener"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
+                {strings.settings.photoCreditsDataset}
+              </a>
+              {' · '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noopener"
+                style={{ color: 'var(--accent)', textDecoration: 'underline' }}
+              >
+                {strings.settings.photoCreditsLicense}
+              </a>
+            </div>
+          ) : null}
+        </Group>
+      </div>
+
+      {confirmDelete ? (
+        <div
+          className="settings-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-delete-title"
+        >
+          <div className="settings-sheet__panel">
+            <h2 id="settings-delete-title" className="settings-sheet__title">
+              {strings.settings.deleteConfirmTitle}
+            </h2>
+            <p className="settings-sheet__body">{strings.settings.deleteConfirmBody}</p>
+            {deleteError ? <Banner variant="error">{deleteError}</Banner> : null}
+            <div className="settings-sheet__actions">
+              <Button
+                variant="destructive"
+                loading={deleting}
+                onClick={() => {
+                  if (!backendConfigured) {
+                    setConfirmDelete(false);
+                    setToast(strings.settings.deleteSuccess);
+                    return;
+                  }
+                  setDeleting(true);
+                  setDeleteError(null);
+                  deleteMyData().then(() => {
+                    setConfirmDelete(false);
+                    setToast(strings.settings.deleteSuccess);
+                  }).catch((error: unknown) => {
+                    setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
+                  }).finally(() => setDeleting(false));
+                }}
+              >
+                {strings.settings.deleteConfirmAction}
+              </Button>
+              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+                {strings.settings.deleteCancel}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

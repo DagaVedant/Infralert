@@ -1,0 +1,21 @@
+.reports-filters {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: var(--s1);
+}
+
+.reports-filters .segmented {
+  min-width: max-content;
+}
+
+.reports-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  color: var(--muted);
+  font: var(--t-sub);
+}
+
+.reports-retry {
+  margin-left: var(--s2);
+}
