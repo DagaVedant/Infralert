@@ -13,7 +13,16 @@ export const PARAMS = {
   dtwPoints: 64,
   dtwBand: 6,
   dtwScale: 8,
+  dtwHalfRangeM: 3,
   flatWindowStdDevG: 0.02,
+  severityMedium: 0.8,
+  severityHigh: 1.5,
+  laneMinDevices: 2,
+  photo: {
+    maxBytes: 400 * 1024,
+    maxPx: 640,
+    mimeTypes: ["image/jpeg", "image/webp"]
+  },
   lowAccuracyM: 25,
   youngDeviceAgeMs: 24 * 60 * 60 * 1000,
   confirmationScore: 0.7,
@@ -52,3 +61,25 @@ export const PARAMS = {
     segmentUploadsPerHour: 60
   }
 } as const;
+
+// Vehicle profiles (spec 30.2). Starting guesses, untuned: no real drive recordings yet.
+// forceFactor converts a measured severity to the common (sedan) scale.
+// alertsFrom is the lowest common severity that alerts this vehicle.
+// reportFromG is the peak g over 1 g that creates an incident report.
+export const VEHICLE_TYPES = ["sedan", "sports", "suv", "truck", "motorcycle"] as const;
+export type VehicleType = typeof VEHICLE_TYPES[number];
+
+export const VEHICLE_PROFILES: Record<VehicleType, {
+  forceFactor: number;
+  alertsFrom: "low" | "medium" | "high";
+  reportFromG: number;
+}> = {
+  sedan: { forceFactor: 1.0, alertsFrom: "medium", reportFromG: 2.0 },
+  sports: { forceFactor: 0.85, alertsFrom: "low", reportFromG: 1.7 },
+  suv: { forceFactor: 1.15, alertsFrom: "medium", reportFromG: 2.3 },
+  truck: { forceFactor: 1.3, alertsFrom: "high", reportFromG: 2.6 },
+  motorcycle: { forceFactor: 0.9, alertsFrom: "low", reportFromG: 1.6 }
+};
+
+export const LANES = ["left", "middle", "right", "unknown"] as const;
+export type Lane = typeof LANES[number];

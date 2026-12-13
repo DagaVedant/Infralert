@@ -1,6 +1,13 @@
 import { PARAMS } from "./params.ts";
 
-function resample(values: readonly number[], count: number): number[] {
+// Spec section 10. Two pothole-shaped jolts are compared by shape:
+// 1. resample each trace onto the same distance grid (+-3 m around the trigger),
+//    so a hole hit at 20 km/h and at 50 km/h line up;
+// 2. z-normalize (a flat trace gets similarity 0);
+// 3. banded DTW with squared-error cost;
+// 4. similarity = exp(-cost / k).
+
+function resampleByIndex(values: readonly number[], count: number): number[] {
   if (values.length === count) return [...values];
   if (values.length === 1) return Array(count).fill(values[0]) as number[];
   return Array.from({ length: count }, (_, i) => {
@@ -11,6 +18,49 @@ function resample(values: readonly number[], count: number): number[] {
   });
 }
 
+/**
+ * Time to distance (spec 10, step 1). `dev` and `speedKmh` are the raw +-1 s window,
+ * sampled at `sampleHz`, with the trigger at `triggerIndex` (the middle by default).
+ * Returns `points` values evenly spaced from -halfRangeM to +halfRangeM of travel
+ * around the trigger. Outside the recorded window the edge value is held.
+ * Returns undefined when the vehicle did not move (no distance to resample on).
+ */
+export function resampleByDistance(
+  dev: readonly number[],
+  speedKmh: readonly number[],
+  sampleHz: number,
+  options: { triggerIndex?: number; points?: number; halfRangeM?: number } = {}
+): number[] | undefined {
+  const points = options.points ?? PARAMS.dtwPoints;
+  const halfRange = options.halfRangeM ?? PARAMS.dtwHalfRangeM;
+  if (dev.length < 2 || dev.length !== speedKmh.length || !(sampleHz > 0)) return;
+  const trigger = options.triggerIndex ?? Math.floor(dev.length / 2);
+
+  // Distance travelled at each sample, measured from the trigger (negative before it).
+  const distance: number[] = [0];
+  for (let i = 1; i < dev.length; i++) {
+    const metresPerSample = Math.max(0, (speedKmh[i - 1] + speedKmh[i]) / 2) / 3.6 / sampleHz;
+    distance.push(distance[i - 1] + metresPerSample);
+  }
+  const offset = distance[trigger];
+  for (let i = 0; i < distance.length; i++) distance[i] -= offset;
+  if (distance[distance.length - 1] - distance[0] <= 0) return;
+
+  // Linear interpolation of dev at each target distance (distance never decreases).
+  const out: number[] = [];
+  let j = 0;
+  for (let k = 0; k < points; k++) {
+    const target = -halfRange + (2 * halfRange * k) / (points - 1);
+    if (target <= distance[0]) { out.push(dev[0]); continue; }
+    if (target >= distance[distance.length - 1]) { out.push(dev[dev.length - 1]); continue; }
+    while (distance[j + 1] < target) j++;
+    const span = distance[j + 1] - distance[j];
+    const fraction = span > 0 ? (target - distance[j]) / span : 0;
+    out.push(dev[j] * (1 - fraction) + dev[j + 1] * fraction);
+  }
+  return out;
+}
+
 function normalize(values: readonly number[]): number[] | undefined {
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
   const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;
@@ -19,6 +69,11 @@ function normalize(values: readonly number[]): number[] | undefined {
   return values.map((value) => (value - mean) / standardDeviation);
 }
 
+/**
+ * Similarity of two traces in 0..1. Traces of any length are first brought to
+ * `points` samples (they should already be on the distance grid; see
+ * resampleByDistance). Flat traces (standard deviation under 0.02 g) give 0.
+ */
 export function dtwSimilarity(
   first: readonly number[],
   second: readonly number[],
@@ -29,26 +84,20 @@ export function dtwSimilarity(
   const points = options.points ?? PARAMS.dtwPoints;
   const band = options.band ?? PARAMS.dtwBand;
   const scale = options.scale ?? PARAMS.dtwScale;
-  const a = normalize(resample(first, points));
-  const b = normalize(resample(second, points));
+  const a = normalize(resampleByIndex(first, points));
+  const b = normalize(resampleByIndex(second, points));
   if (!a || !b) return 0;
 
+  // costs[i][j] = cheapest total squared error aligning a[0..i) with b[0..j),
+  // only inside the Sakoe-Chiba band |i - j| <= band.
   const costs = Array.from({ length: points + 1 }, () => Array(points + 1).fill(Infinity) as number[]);
-  const lengths = Array.from({ length: points + 1 }, () => Array(points + 1).fill(0) as number[]);
   costs[0][0] = 0;
   for (let i = 1; i <= points; i++) {
     for (let j = Math.max(1, i - band); j <= Math.min(points, i + band); j++) {
-      const candidates = [
-        { cost: costs[i - 1][j - 1], length: lengths[i - 1][j - 1] },
-        { cost: costs[i - 1][j], length: lengths[i - 1][j] },
-        { cost: costs[i][j - 1], length: lengths[i][j - 1] }
-      ];
-      let best = candidates[0];
-      for (const candidate of candidates) if (candidate.cost < best.cost) best = candidate;
-      costs[i][j] = best.cost + (a[i - 1] - b[j - 1]) ** 2;
-      lengths[i][j] = best.length + 1;
+      const best = Math.min(costs[i - 1][j - 1], costs[i - 1][j], costs[i][j - 1]);
+      costs[i][j] = best + (a[i - 1] - b[j - 1]) ** 2;
     }
   }
-  const distance = Math.sqrt(costs[points][points] / lengths[points][points]);
-  return Number.isFinite(distance) ? Math.exp(-distance / scale) : 0;
+  const cost = costs[points][points];
+  return Number.isFinite(cost) ? Math.exp(-cost / scale) : 0;
 }
