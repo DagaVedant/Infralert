@@ -12,7 +12,7 @@ import { Skeleton } from '../components/Skeleton';
 import { driveOutboxItems, manualReports, outboxStats } from '../data/mock';
 import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports } from '../lib/backend';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatRelativeDate } from '../lib/format';
 import { strings } from '../strings';
 import './ReportsScreen.css';
@@ -55,11 +55,12 @@ function shapeTitle(shape: string, severity: string): string {
 
 export function ReportsScreen() {
   const demo = useDemoState();
+  const live = isLive(demo);
   const navigate = useNavigate();
   const [remoteReports, setRemoteReports] = useState<Awaited<ReturnType<typeof fetchMyReports>> | null>(null);
   const [remoteError, setRemoteError] = useState(false);
   const loading = isLoading(demo) ||
-    (backendConfigured && demo === 'default' && remoteReports === null && !remoteError);
+    (backendConfigured && live && remoteReports === null && !remoteError);
   const empty = isEmpty(demo);
   const error = isError(demo) || remoteError;
   const offline = isOffline(demo);
@@ -67,7 +68,7 @@ export function ReportsScreen() {
   const [retrying, setRetrying] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!backendConfigured || demo !== 'default') return;
+    if (!backendConfigured || !live) return;
     let active = true;
     fetchMyReports().then((items) => {
       if (active) {
@@ -80,11 +81,11 @@ export function ReportsScreen() {
     return () => {
       active = false;
     };
-  }, [demo]);
+  }, [live]);
 
   const items = useMemo<ListItem[]>(() => {
     if (empty) return [];
-    const manualSource = backendConfigured && demo === 'default' ? remoteReports ?? [] : manualReports;
+    const manualSource = backendConfigured && live ? remoteReports ?? [] : manualReports;
     const manuals: ListItem[] = manualSource.map((r) => {
       if ('createdAt' in r) {
         return {
@@ -106,7 +107,7 @@ export function ReportsScreen() {
         error: r.error,
       };
     });
-    const driveSource = backendConfigured && demo === 'default' ? [] : driveOutboxItems;
+    const driveSource = backendConfigured && live ? [] : driveOutboxItems;
     const drives: ListItem[] = driveSource.map((d) => ({
       id: d.id,
       kind: 'drive',
@@ -119,7 +120,7 @@ export function ReportsScreen() {
     return [...manuals, ...drives].sort(
       (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
     );
-  }, [empty, demo, remoteReports]);
+  }, [empty, live, remoteReports]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return items;

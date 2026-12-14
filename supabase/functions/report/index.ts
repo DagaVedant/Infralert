@@ -8,15 +8,14 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse,
+  serve,
   readJson
 } from "../_shared/http.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
 
   try {
@@ -75,7 +74,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
       p_window_seconds: PARAMS.manualCommunityWindowMs / 1000,
       p_min_devices: PARAMS.manualOtherConfirmDevices
     });
-    if (error || !data || typeof data !== "object") throw new Error("manual report transaction failed");
+    if (error) {
+      if (error.message.includes("device blocked")) return errorResponse("device blocked", 403);
+      throw new Error("manual report transaction failed");
+    }
+    if (!data || typeof data !== "object") throw new Error("manual report transaction failed");
 
     const result = data as Record<string, unknown>;
     const response: Record<string, unknown> = {

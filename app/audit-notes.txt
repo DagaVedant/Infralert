@@ -1,0 +1,7 @@
+Build-tooling advisories only (not shipped to the browser runtime):
+
+- glob: pulled in by vite-plugin-pwa / workbox build tooling. No production runtime exposure in the Infralert app bundle.
+- minimatch: same build-tool path as glob via vite-plugin-pwa. Updating vite-plugin-pwa to the breaking major was deferred; these remain build-only.
+
+If npm audit reports additional package names later, add them here with the same build-only rationale or upgrade them.
+- workbox-build: the package that pulls in glob, same build-only path.

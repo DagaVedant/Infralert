@@ -13,7 +13,7 @@ import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { backendConfigured, fetchHazards } from '../lib/backend';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
 import { severityLabel, strings } from '../strings';
 
@@ -30,6 +30,7 @@ function markerLabel(h: Hazard): string {
 
 export function MapScreen() {
   const state = useDemoState();
+  const live = isLive(state);
   const navigate = useNavigate();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
@@ -40,7 +41,7 @@ export function MapScreen() {
   const [remoteError, setRemoteError] = useState(false);
 
   useEffect(() => {
-    if (!backendConfigured || state !== 'default') return;
+    if (!backendConfigured || !live) return;
     let active = true;
     fetchHazards().then((items) => {
       if (active) {
@@ -53,15 +54,15 @@ export function MapScreen() {
     return () => {
       active = false;
     };
-  }, [state]);
+  }, [live]);
 
   const loading = isLoading(state) ||
-    (backendConfigured && state === 'default' && remoteHazards === null && !remoteError);
+    (backendConfigured && live && remoteHazards === null && !remoteError);
   const empty = isEmpty(state) ||
-    (backendConfigured && state === 'default' && remoteHazards !== null && remoteHazards.length === 0);
+    (backendConfigured && live && remoteHazards !== null && remoteHazards.length === 0);
   const error = isError(state) || remoteError;
   const offline = isOffline(state);
-  const data = empty ? [] : backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards;
+  const data = empty ? [] : backendConfigured && live ? remoteHazards ?? [] : hazards;
   const nearest = [...data].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, 3);
 
   const showMyLocation = () => {
@@ -236,7 +237,7 @@ export function MapScreen() {
       <div className="map-sheet">
         <div className="map-sheet__grab" aria-hidden="true" />
         <h2 className="map-sheet__title">
-          {backendConfigured && state === 'default' ? strings.map.communityHazards : strings.map.nearest}
+          {backendConfigured && live ? strings.map.communityHazards : strings.map.nearest}
         </h2>
         {nearest.map((h) => (
           <Row

@@ -9,8 +9,14 @@ import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
 import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, useDemoState } from '../lib/demoState';
+import { markOnboardingFinished } from '../lib/onboarding';
 import { strings } from '../strings';
 import './OnboardingScreen.css';
+
+function finishAndGo(navigate: (path: string) => void) {
+  markOnboardingFinished();
+  navigate('/map');
+}
 
 const STEPS = strings.onboarding.steps;
 const VERIFY_TRACE = [0.08, 0.05, 0.02, -0.55, 0.42, 0.1, 0.04];
@@ -130,7 +136,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
-        optional blurred photo
+        passes and votes
       </text>
       <text
         x="48"
@@ -139,7 +145,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
-        passes and votes
+        no report photos
       </text>
       <polyline
         points="248,48 268,52 280,90 292,46 308,50"
@@ -242,7 +248,7 @@ export function OnboardingScreen() {
                 <Button variant="primary" onClick={() => setStep(1)}>
                   {strings.onboarding.next}
                 </Button>
-                <Button variant="plain" onClick={() => navigate('/map')}>
+                <Button variant="plain" onClick={() => finishAndGo(navigate)}>
                   {strings.onboarding.skip}
                 </Button>
               </>
@@ -251,7 +257,7 @@ export function OnboardingScreen() {
                 <Button
                   variant="primary"
                   onClick={() => {
-                    if (last) navigate('/map');
+                    if (last) finishAndGo(navigate);
                     else setStep((s) => s + 1);
                   }}
                 >
@@ -261,7 +267,7 @@ export function OnboardingScreen() {
                   <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>
                     {strings.onboarding.back}
                   </Button>
-                  <Button variant="plain" onClick={() => navigate('/map')}>
+                  <Button variant="plain" onClick={() => finishAndGo(navigate)}>
                     {strings.onboarding.skip}
                   </Button>
                 </div>

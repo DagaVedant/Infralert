@@ -8,12 +8,11 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse,
+  serve,
   readJson
 } from "../_shared/http.ts";
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
 
   try {
@@ -31,7 +30,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       "Retry-After": String(PARAMS.rateWindowsSeconds.day)
     });
 
-    const { error } = await context.db.rpc("apply_vote", {
+    const { data: voteResult, error } = await context.db.rpc("apply_vote", {
       p_device_id: context.userId,
       p_hazard_id: validated.value.hazardId,
       p_vote: validated.value.vote,
@@ -43,29 +42,37 @@ Deno.serve(async (request: Request): Promise<Response> => {
       if (error.message.includes("duplicate key")) return errorResponse("vote already submitted today", 400);
       if (error.message.includes("hazard not found")) return errorResponse("hazard not found", 404);
       if (error.message.includes("not votable")) return errorResponse("hazard is not votable", 403);
+      if (error.message.includes("device blocked")) return errorResponse("device blocked", 403);
       throw new Error("vote transaction failed");
     }
+    const applied = voteResult as { hazardId?: number; status?: string } | null;
     const { data, error: detailError } = await context.db.rpc("hazard_details", {
       p_hazard_id: validated.value.hazardId,
       p_device_id: context.userId
     });
+    if (data && typeof data === "object") {
+      const detail = data as Record<string, unknown>;
+      return jsonResponse({
+        id: detail.id,
+        category: detail.category,
+        status: detail.status,
+        severity: detail.severity,
+        lat: detail.lat,
+        lon: detail.lon,
+        heading: detail.heading,
+        trips: detail.trips,
+        devices: detail.devices,
+        firstSeen: detail.firstSeen,
+        lastSeen: detail.lastSeen,
+        aiVerified: detail.aiVerified,
+        mine: detail.mine
+      });
+    }
+    if (applied?.hazardId != null && applied.status) {
+      return jsonResponse({ id: applied.hazardId, status: applied.status });
+    }
     if (detailError || !data) return errorResponse("hazard not found", 404);
-    const detail = data as Record<string, unknown>;
-    return jsonResponse({
-      id: detail.id,
-      category: detail.category,
-      status: detail.status,
-      severity: detail.severity,
-      lat: detail.lat,
-      lon: detail.lon,
-      heading: detail.heading,
-      trips: detail.trips,
-      devices: detail.devices,
-      firstSeen: detail.firstSeen,
-      lastSeen: detail.lastSeen,
-      aiVerified: detail.aiVerified,
-      mine: detail.mine
-    });
+    return errorResponse("hazard not found", 404);
   } catch (error) {
     return failureResponse(error);
   }

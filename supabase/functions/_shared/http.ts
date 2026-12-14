@@ -1,10 +1,28 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-housekeeping-secret",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
-};
+const DEFAULT_ALLOWED_ORIGINS = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:4173",
+  "http://127.0.0.1:4173"
+];
+
+function allowedOrigins(): string[] {
+  const fromEnv = Deno.env.get("ALLOWED_ORIGINS")?.split(",").map((value) => value.trim()).filter(Boolean) ?? [];
+  return [...new Set([...DEFAULT_ALLOWED_ORIGINS, ...fromEnv])];
+}
+
+export function corsHeadersFor(requestOrigin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-housekeeping-secret",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
+  };
+  if (requestOrigin && allowedOrigins().includes(requestOrigin)) {
+    headers["Access-Control-Allow-Origin"] = requestOrigin;
+    headers["Vary"] = "Origin";
+  }
+  return headers;
+}
 
 export interface RequestContext {
   userId: string;
@@ -19,7 +37,6 @@ export function jsonResponse(
   return new Response(JSON.stringify(body), {
     status,
     headers: {
-      ...corsHeaders,
       "Content-Type": "application/json; charset=utf-8",
       ...headers
     }
@@ -30,8 +47,17 @@ export function errorResponse(message: string, status: number, headers: Record<s
   return jsonResponse({ error: message }, status, headers);
 }
 
-export function optionsResponse(): Response {
-  return new Response(null, { status: 204, headers: corsHeaders });
+/** Deno.serve that answers preflights and adds CORS headers to every response. */
+export function serve(handler: (request: Request) => Promise<Response>): void {
+  Deno.serve(async (request: Request): Promise<Response> => {
+    const response = request.method === "OPTIONS"
+      ? new Response(null, { status: 204 })
+      : await handler(request);
+    for (const [name, value] of Object.entries(corsHeadersFor(request.headers.get("Origin")))) {
+      response.headers.set(name, value);
+    }
+    return response;
+  });
 }
 
 export function methodNotAllowed(allowed: string): Response {

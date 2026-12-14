@@ -30,7 +30,7 @@ function phaseFromDemo(state: DemoState): Phase | null {
 }
 
 export function DriveScreen() {
-  const demo = useDemoState('ready');
+  const demo = useDemoState();
   const navigate = useNavigate();
   const forced = phaseFromDemo(demo);
 

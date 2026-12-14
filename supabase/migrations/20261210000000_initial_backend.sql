@@ -241,112 +241,6 @@ $$;
 revoke all on function public.consume_rate_limit(uuid, text, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.consume_rate_limit(uuid, text, integer, integer, integer) to service_role;
 
-create or replace function public.recompute_hazard(p_hazard_id bigint)
-returns void
-language plpgsql
-security definer
-set search_path = public, extensions, pg_temp
-as $$
-declare
-  hazard_category text;
-  weighted_count integer;
-  device_count integer;
-  hit_count integer;
-  center_lon double precision;
-  center_lat double precision;
-  heading_value double precision;
-  latest_hit timestamptz;
-  earliest_hit timestamptz;
-  confidence_value real;
-  trip_weight double precision;
-  shape_value double precision;
-  recency_value double precision;
-  score_value double precision;
-begin
-  select category into hazard_category from public.hazards where id = p_hazard_id;
-  if not found then return; end if;
-
-  select
-    sum(st_x(geom::geometry) * weight) / nullif(sum(weight), 0),
-    sum(st_y(geom::geometry) * weight) / nullif(sum(weight), 0),
-    degrees(atan2(avg(sin(radians(heading))), avg(cos(radians(heading))))),
-    min(recorded_at),
-    max(recorded_at),
-    count(*),
-    max(model_conf)
-  into center_lon, center_lat, heading_value, earliest_hit, latest_hit, hit_count, confidence_value
-  from (
-    select e.*,
-      case when e.kind in ('paired', 'imu') then 2.0 else 1.0 end as weight
-    from public.events e where e.hazard_id = p_hazard_id
-  ) source;
-
-  with qualifying as (
-    select e.device_id, e.trip_id,
-      bool_or(e.kind in ('camera', 'manual') or e.low_accuracy or d.created_at > now() - interval '24 hours') as half_weight
-    from public.events e
-    join public.devices d on d.id = e.device_id
-    where e.hazard_id = p_hazard_id
-      and e.recorded_at >= now() - interval '30 days'
-      and not d.blocked
-      and (
-        (hazard_category = 'pothole' and (e.kind = 'paired' or (e.kind = 'imu' and e.shape = 'pothole')))
-        or (hazard_category = 'crack' and e.kind = 'camera' and e.model_class = 'crack' and e.model_conf >= 0.4)
-        or (e.kind = 'manual')
-      )
-    group by e.device_id, e.trip_id
-  )
-  select count(*), count(distinct device_id), coalesce(sum(case when half_weight then 0.5 else 1 end), 0)
-  into weighted_count, device_count, trip_weight
-  from qualifying;
-
-  select coalesce(avg((e.shape = 'pothole')::int), 0)
-  into shape_value
-  from public.events e
-  where e.hazard_id = p_hazard_id and e.kind in ('paired', 'imu');
-
-  recency_value := case
-    when latest_hit >= now() - interval '7 days' then 1
-    when latest_hit <= now() - interval '30 days' then 0
-    when latest_hit is null then 0
-    else extract(epoch from (latest_hit - (now() - interval '30 days'))) /
-      extract(epoch from interval '23 days')
-  end;
-  score_value := 0.4 * coalesce(confidence_value, 0)
-    + 0.25 * (1 - exp(-0.5 * greatest(0, trip_weight - 1)))
-    + 0.25 * coalesce(shape_value, 0)
-    + 0.1 * coalesce(recency_value, 0);
-
-  update public.hazards h set
-    geom = case when center_lon is null or center_lat is null then h.geom
-      else st_setsrid(st_makepoint(center_lon, center_lat), 4326)::extensions.geography end,
-    heading = heading_value,
-    trips = weighted_count,
-    devices = device_count,
-    hits = hit_count,
-    first_seen = coalesce(earliest_hit, h.first_seen),
-    last_seen = coalesce(latest_hit, h.last_seen),
-    severity_score = (
-      select avg(e.severity_score) from public.events e
-      where e.hazard_id = p_hazard_id and e.shape = 'pothole' and e.severity_score is not null
-    ),
-    score = least(1, greatest(0, score_value)),
-    score_parts = jsonb_build_object(
-      'model', coalesce(confidence_value, 0),
-      'crowd', 1 - exp(-0.5 * greatest(0, trip_weight - 1)),
-      'shape', coalesce(shape_value, 0),
-      'recency', coalesce(recency_value, 0)
-    ),
-    ai_verified = exists (
-      select 1 from public.events e
-      where e.hazard_id = p_hazard_id and e.model_class = hazard_category and e.model_conf >= 0.4
-    )
-  where h.id = p_hazard_id;
-end;
-$$;
-revoke all on function public.recompute_hazard(bigint) from public, anon, authenticated;
-grant execute on function public.recompute_hazard(bigint) to service_role;
-
 create or replace function public.ingest_batch(
   p_device_id uuid,
   p_trip jsonb,
@@ -369,6 +263,7 @@ declare
   gone_value bigint;
   hazard_category_value text;
   clean_pass_count integer;
+  clean_pass_devices integer;
   clean_passes boolean;
   event_outcome text;
   photo_path_value text;
@@ -403,7 +298,7 @@ begin
     paused_s = excluded.paused_s;
 
   for lock_id in
-    select distinct hashtextextended(p_device_id::text || ':' || event_row.value->>'clientId', 0)
+    select distinct hashtextextended(p_device_id::text || ':' || (event_row.value->>'clientId'), 0)
     from jsonb_array_elements(p_events) as event_row(value)
     order by 1
   loop
@@ -501,7 +396,7 @@ begin
 
     photo_path_value := case when event_outcome = 'clustered'
       and coalesce((event_value->>'hasPhoto')::boolean, false)
-      then p_device_id::text || '/' || event_value->>'clientId' else null end;
+      then p_device_id::text || '/' || (event_value->>'clientId') else null end;
     insert into public.events (
       client_id, device_id, trip_id, kind, category, recorded_at, geom, accuracy_m,
       low_accuracy, projected, heading, speed_kmh, peak_g, trough_g, p2p_g, duration_s,
@@ -572,20 +467,22 @@ begin
     end if;
   end loop;
 
-  for pass_value in select value from jsonb_array_elements(p_passes)
-  loop
-    insert into public.passes (hazard_id, device_id, trip_id, passed_at, hit, imu_active, camera_active)
-    values (
-      (pass_value->>'hazardId')::bigint, p_device_id, p_trip->>'id',
-      date_trunc('minute', (pass_value->>'passedAt')::timestamptz),
-      (pass_value->>'hit')::boolean, (pass_value->>'imuActive')::boolean,
-      (pass_value->>'cameraActive')::boolean
-    )
-    on conflict (hazard_id, device_id, trip_id) do update set
-      passed_at = excluded.passed_at, hit = excluded.hit,
-      imu_active = excluded.imu_active, camera_active = excluded.camera_active;
-    pass_count := pass_count + 1;
-  end loop;
+  if not (select blocked from public.devices where id = p_device_id) then
+    for pass_value in select value from jsonb_array_elements(p_passes)
+    loop
+      insert into public.passes (hazard_id, device_id, trip_id, passed_at, hit, imu_active, camera_active)
+      values (
+        (pass_value->>'hazardId')::bigint, p_device_id, p_trip->>'id',
+        date_trunc('minute', (pass_value->>'passedAt')::timestamptz),
+        (pass_value->>'hit')::boolean, (pass_value->>'imuActive')::boolean,
+        (pass_value->>'cameraActive')::boolean
+      )
+      on conflict (hazard_id, device_id, trip_id) do update set
+        passed_at = excluded.passed_at, hit = excluded.hit,
+        imu_active = excluded.imu_active, camera_active = excluded.camera_active;
+      pass_count := pass_count + 1;
+    end loop;
+  end if;
 
   for hazard_value in
     select distinct e.hazard_id
@@ -594,17 +491,17 @@ begin
   loop
     select category into hazard_category_value from public.hazards where id = hazard_value;
     if found then
-      select count(*), coalesce(bool_and(not recent.hit), false)
-      into clean_pass_count, clean_passes
+      select count(*), count(distinct recent.device_id), coalesce(bool_and(not recent.hit), false)
+      into clean_pass_count, clean_pass_devices, clean_passes
       from (
-        select p.hit
+        select p.hit, p.device_id
         from public.passes p
         where p.hazard_id = hazard_value and p.imu_active
           and (hazard_category_value <> 'crack' or p.camera_active)
         order by p.passed_at desc, p.trip_id, p.device_id
         limit 5
       ) recent;
-      if clean_pass_count = 5 and clean_passes then
+      if clean_pass_count = 5 and clean_pass_devices = 5 and clean_passes then
         update public.hazards set status = 'possibly_fixed',
           status_changed_at = now(), status_note = 'clean_passes'
         where id = hazard_value and status = 'confirmed';
@@ -692,26 +589,6 @@ $$;
 revoke all on function public.ingest_batch(uuid, jsonb, jsonb, jsonb) from public, anon, authenticated;
 grant execute on function public.ingest_batch(uuid, jsonb, jsonb, jsonb) to service_role;
 
-create or replace function public.housekeeping()
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions, pg_temp
-as $$
-declare
-  affected integer := 0;
-begin
-  update public.hazards set status = 'expired', status_changed_at = now()
-  where status = 'candidate' and last_seen < now() - interval '30 days';
-  get diagnostics affected = row_count;
-  update public.hazards set status = 'archived', status_changed_at = now(), status_note = 'possibly_fixed_expired'
-  where status = 'possibly_fixed' and last_seen < now() - interval '14 days';
-  return jsonb_build_object('expiredCandidates', affected, 'ranAt', now());
-end;
-$$;
-revoke all on function public.housekeeping() from public, anon, authenticated;
-grant execute on function public.housekeeping() to service_role;
-
 create or replace function public.list_hazards(
   p_west double precision default null,
   p_south double precision default null,
@@ -721,15 +598,16 @@ create or replace function public.list_hazards(
   p_status text default null,
   p_since date default null,
   p_device_id uuid default null,
-  p_limit integer default 1000
+  p_limit integer default 1000,
+  p_severity text default null
 ) returns jsonb
 language sql
 security definer
 set search_path = public, extensions, pg_temp
 as $$
-  select coalesce(jsonb_agg(result.item order by result.id), '[]'::jsonb)
+  select coalesce(jsonb_agg(result.item order by result.last_seen desc, result.id desc), '[]'::jsonb)
   from (
-    select h.id, jsonb_build_object(
+    select h.id, h.last_seen, jsonb_build_object(
       'id', h.id,
       'category', h.category,
       'status', h.status,
@@ -768,6 +646,7 @@ as $$
         or p_status = 'all'
         or h.status = p_status)
       and (p_category is null or h.category = p_category)
+      and (p_severity is null or h.severity = p_severity)
       and (p_since is null or h.last_seen::date >= p_since)
       and (
         p_west is null or (
@@ -778,12 +657,12 @@ as $$
           )
         )
       )
-    order by h.id
+    order by h.last_seen desc, h.id desc
     limit greatest(1, least(p_limit, 1000))
   ) result;
 $$;
-revoke all on function public.list_hazards(double precision, double precision, double precision, double precision, text, text, date, uuid, integer) from public, anon, authenticated;
-grant execute on function public.list_hazards(double precision, double precision, double precision, double precision, text, text, date, uuid, integer) to service_role;
+revoke all on function public.list_hazards(double precision, double precision, double precision, double precision, text, text, date, uuid, integer, text) from public, anon, authenticated;
+grant execute on function public.list_hazards(double precision, double precision, double precision, double precision, text, text, date, uuid, integer, text) to service_role;
 
 create or replace function public.hazard_details(p_hazard_id bigint, p_device_id uuid default null)
 returns jsonb
@@ -862,6 +741,7 @@ declare
   photo_path_value text;
   report_code_value text;
   nearby_value jsonb;
+  _report_attempt integer;
 begin
   insert into public.devices (id) values (p_device_id) on conflict (id) do nothing;
   if exists (select 1 from public.devices where id = p_device_id and blocked) then
@@ -901,18 +781,28 @@ begin
     p_client_id, p_device_id, manual_trip, 'manual', p_category, now(), point_value,
     null, true, p_approx_location, p_notes, photo_path_value, target_hazard, 'clustered'
   );
-  report_code_value := 'RW-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4));
-  insert into public.reports (
-    report_code, client_id, device_id, category, geom, approx_location, notes,
-    photo_path, same_as_hazard_id, recurrence_of, hazard_id
-  ) values (
-    report_code_value, p_client_id, p_device_id, p_category, point_value, p_approx_location,
-    p_notes, photo_path_value, p_same_as_hazard_id, p_recurrence_of, target_hazard
-  );
+  for _report_attempt in 1..8 loop
+    begin
+      report_code_value := 'IA-' || upper(substr(md5(random()::text || clock_timestamp()::text || p_client_id::text), 1, 8));
+      insert into public.reports (
+        report_code, client_id, device_id, category, geom, approx_location, notes,
+        photo_path, same_as_hazard_id, recurrence_of, hazard_id
+      ) values (
+        report_code_value, p_client_id, p_device_id, p_category, point_value, p_approx_location,
+        p_notes, photo_path_value, p_same_as_hazard_id, p_recurrence_of, target_hazard
+      );
+      exit;
+    exception when unique_violation then
+      if _report_attempt = 8 then raise; end if;
+    end;
+  end loop;
   perform public.recompute_hazard(target_hazard);
   if p_category not in ('pothole', 'crack') and (
-    select count(distinct device_id) from public.reports
-    where hazard_id = target_hazard and created_at >= now() - make_interval(secs => p_window_seconds)
+    select count(distinct r.device_id) from public.reports r
+    join public.devices d on d.id = r.device_id
+    where r.hazard_id = target_hazard
+      and r.created_at >= now() - make_interval(secs => p_window_seconds)
+      and d.created_at <= now() - interval '24 hours'
   ) >= p_min_devices then
     update public.hazards set status = 'confirmed', confirmed_at = coalesce(confirmed_at, now()),
       status_changed_at = now(), ai_verified = false
@@ -979,15 +869,21 @@ begin
     where id = p_hazard_id;
     delete from public.passes where hazard_id = p_hazard_id;
   elsif p_vote = 'fixed' then
-    select count(distinct device_id) into vote_count
-    from public.votes where hazard_id = p_hazard_id and vote = 'fixed';
-    if current_status = 'possibly_fixed' or vote_count >= p_fixed_votes_to_archive then
+    select count(distinct v.device_id) into vote_count
+    from public.votes v
+    join public.devices d on d.id = v.device_id
+    where v.hazard_id = p_hazard_id and v.vote = 'fixed'
+      and d.created_at <= now() - interval '24 hours';
+    if vote_count >= p_fixed_votes_to_archive then
       update public.hazards set status = 'archived', status_changed_at = now(), status_note = 'fixed_vote'
       where id = p_hazard_id;
     end if;
   elsif p_vote = 'not_pothole' then
-    select count(distinct device_id) into vote_count
-    from public.votes where hazard_id = p_hazard_id and vote = 'not_pothole';
+    select count(distinct v.device_id) into vote_count
+    from public.votes v
+    join public.devices d on d.id = v.device_id
+    where v.hazard_id = p_hazard_id and v.vote = 'not_pothole'
+      and d.created_at <= now() - interval '24 hours';
     if vote_count >= p_not_pothole_votes_to_dismiss then
       update public.hazards set status = 'dismissed', status_changed_at = now(), status_note = 'community_vote'
       where id = p_hazard_id;
@@ -1208,7 +1104,7 @@ begin
         when e.kind in ('camera', 'manual') or e.low_accuracy or d.created_at > now() - interval '24 hours'
           then 0.5
         else 1.0
-      end) as trip_weight
+      end) as weight
     from public.events e
     join public.devices d on d.id = e.device_id
     where e.hazard_id = p_hazard_id
@@ -1222,7 +1118,7 @@ begin
       )
     group by e.device_id, e.trip_id
   )
-  select count(*), count(distinct device_id), coalesce(sum(trip_weight), 0)
+  select count(*), count(distinct device_id), coalesce(sum(weight), 0)
   into actual_trips, device_count, trip_weight
   from qualifying;
 
@@ -1240,18 +1136,22 @@ begin
   where e.hazard_id = p_hazard_id and not d.blocked and e.kind in ('paired', 'imu');
 
   if hazard_category = 'pothole' then
+    with recent as (
+      select e.id, e.imu_window, e.geom, e.heading
+      from public.events e
+      join public.devices d on d.id = e.device_id and not d.blocked
+      where e.hazard_id = p_hazard_id
+        and e.shape = 'pothole'
+        and e.imu_window is not null
+        and e.recorded_at >= now() - interval '30 days'
+      order by e.recorded_at desc, e.id desc
+      limit 100
+    )
     select coalesce(avg(public.dtw_similarity(a.imu_window, b.imu_window)), 0)
     into shape_similarity
-    from public.events a
-    join public.events b on a.id < b.id
-    join public.devices da on da.id = a.device_id and not da.blocked
-    join public.devices db on db.id = b.device_id and not db.blocked
-    where a.hazard_id = p_hazard_id and b.hazard_id = p_hazard_id
-      and a.shape = 'pothole' and b.shape = 'pothole'
-      and a.imu_window is not null and b.imu_window is not null
-      and a.recorded_at >= now() - interval '30 days'
-      and b.recorded_at >= now() - interval '30 days'
-      and st_dwithin(a.geom, b.geom, 15)
+    from recent a
+    join recent b on a.id < b.id
+    where st_dwithin(a.geom, b.geom, 15)
       and (
         a.heading is null or b.heading is null
         or least(abs(a.heading - b.heading), 360 - abs(a.heading - b.heading)) <= 45

@@ -15,7 +15,7 @@ import { getHazard, hazards } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { photos } from '../data/photos';
 import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { severityLabel, strings } from '../strings';
 
@@ -31,6 +31,7 @@ export function HazardDetailScreen() {
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const state = useDemoState();
+  const live = isLive(state);
   const driving = params.get('mode') === 'driving' || state === 'driving';
   const navigate = useNavigate();
   const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
@@ -42,7 +43,7 @@ export function HazardDetailScreen() {
   activeId.current = id;
 
   useEffect(() => {
-    if (!backendConfigured || state !== 'default') return;
+    if (!backendConfigured || !live) return;
     let active = true;
     setRemoteHazard(null);
     setRemoteError(false);
@@ -57,12 +58,12 @@ export function HazardDetailScreen() {
     return () => {
       active = false;
     };
-  }, [id, state]);
+  }, [id, live]);
 
   const loading = isLoading(state) ||
-    (backendConfigured && state === 'default' && remoteHazard === null && !remoteError);
+    (backendConfigured && live && remoteHazard === null && !remoteError);
   const error = isError(state) || remoteError;
-  const hazard = backendConfigured && state === 'default' ? remoteHazard : getHazard(id);
+  const hazard = backendConfigured && live ? remoteHazard : getHazard(id);
   const empty = isEmpty(state) || (!loading && !hazard);
   const offline = isOffline(state);
 
@@ -116,7 +117,7 @@ export function HazardDetailScreen() {
       ? strings.status.candidate
       : strings.status[hazard.status];
 
-  const photo = backendConfigured && state === 'default' ? null : photoForHazardId(hazard.id);
+  const photo = backendConfigured && live ? null : photoForHazardId(hazard.id);
   const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
 
   const vote = async (choice: 'still_there' | 'fixed' | 'not_pothole') => {
@@ -124,7 +125,7 @@ export function HazardDetailScreen() {
     setVotePending(true);
     setVoteError(null);
     try {
-      if (backendConfigured && state === 'default') await submitVote(Number(hazard.id), choice);
+      if (backendConfigured && live) await submitVote(Number(hazard.id), choice);
       if (activeId.current === voteId) setVoted(true);
     } catch (error) {
       if (activeId.current === voteId) {
@@ -140,7 +141,25 @@ export function HazardDetailScreen() {
       <AppBar
         showBack
         trailing={
-          <button type="button" className="icon-btn" aria-label={strings.hazard.share}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={strings.hazard.share}
+            onClick={() => {
+              const url = window.location.href;
+              const title = hazard.title;
+              const share = async () => {
+                if (navigator.share) {
+                  await navigator.share({ title, url });
+                  return;
+                }
+                await navigator.clipboard.writeText(url);
+              };
+              void share().catch(() => {
+                void navigator.clipboard?.writeText(url);
+              });
+            }}
+          >
             <Icon name="share" />
           </button>
         }

@@ -1,4 +1,4 @@
-import { PARAMS } from "./params.js";
+import { PARAMS } from "./params.ts";
 import type {
   EventKind,
   EventShape,
@@ -8,7 +8,7 @@ import type {
   IngestRequest,
   Vehicle,
   VoteType
-} from "./api.js";
+} from "./api.ts";
 
 export interface ValidationResult<T> {
   value?: T;
@@ -130,7 +130,7 @@ function validateEvent(value: unknown, index: number, now: number): ValidationRe
   return { value: value as unknown as IngestEvent };
 }
 
-function validatePass(value: unknown, index: number): ValidationResult<IngestPass> {
+function validatePass(value: unknown, index: number, now: number): ValidationResult<IngestPass> {
   const label = `passes[${index}]: `;
   if (!isRecord(value)) return { error: `${label}must be an object` };
   const unknownError = rejectUnknown(value, passKeys, label);
@@ -140,6 +140,13 @@ function validatePass(value: unknown, index: number): ValidationResult<IngestPas
   }
   if (!validDate(value.passedAt) || typeof value.passedAt !== "string") {
     return { error: `${label}passedAt must be an ISO date` };
+  }
+  const passedMs = Date.parse(value.passedAt);
+  if (passedMs > now + PARAMS.eventFutureToleranceMs) {
+    return { error: `${label}passedAt must not be more than 5 minutes in the future` };
+  }
+  if (passedMs < now - PARAMS.eventMaxAgeMs) {
+    return { error: `${label}passedAt must not be older than 90 days` };
   }
   if (![value.hit, value.imuActive, value.cameraActive].every((item) => typeof item === "boolean")) {
     return { error: `${label}hit, imuActive and cameraActive must be booleans` };
@@ -191,7 +198,7 @@ export function validateIngestRequest(input: unknown, now = Date.now()): Validat
   }
   const passes: IngestPass[] = [];
   for (let i = 0; i < input.passes.length; i++) {
-    const result = validatePass(input.passes[i], i);
+    const result = validatePass(input.passes[i], i, now);
     if (result.error) return { error: result.error };
     passes.push(result.value!);
   }

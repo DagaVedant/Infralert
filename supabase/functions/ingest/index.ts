@@ -8,12 +8,11 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse,
+  serve,
   readJson
 } from "../_shared/http.ts";
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
 
   try {

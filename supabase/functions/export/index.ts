@@ -5,7 +5,7 @@ import {
   failureResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse
+  serve
 } from "../_shared/http.ts";
 
 type ExportRow = Record<string, unknown> & {
@@ -21,8 +21,7 @@ const csvCell = (value: unknown): string => {
   return `"${text.replaceAll('"', '""')}"`;
 };
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "GET") return methodNotAllowed("GET, OPTIONS");
 
   try {
@@ -58,12 +57,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
       p_status: status,
       p_since: since,
       p_device_id: null,
-      p_limit: 1000
+      p_limit: 1000,
+      p_severity: severity
     });
     if (error || !Array.isArray(data)) throw new Error("export query failed");
-    const rows = (data as ExportRow[]).filter((row) =>
-      severity === null || row.severity === severity
-    );
+    const rows = data as ExportRow[];
     const notice = "Community-reported data; may be incomplete and is not an official record.";
     const filename = `infralert-hazards.${format}`;
     if (format === "csv") {
@@ -90,8 +88,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": `attachment; filename="${filename}"`,
-          "X-Data-Notice": notice,
-          "Access-Control-Allow-Origin": "*"
+          "X-Data-Notice": notice
         }
       });
     }
@@ -124,8 +121,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       headers: {
         "Content-Type": "application/geo+json; charset=utf-8",
         "Content-Disposition": `attachment; filename="${filename}"`,
-        "X-Data-Notice": notice,
-        "Access-Control-Allow-Origin": "*"
+        "X-Data-Notice": notice
       }
     });
   } catch (error) {

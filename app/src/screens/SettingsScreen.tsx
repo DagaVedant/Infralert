@@ -14,6 +14,7 @@ import { outboxStats, settingsSnapshot, type PermissionStatus } from '../data/mo
 import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { clearReportStorage } from '../lib/reportQueue';
 import { strings } from '../strings';
 import './SettingsScreen.css';
 
@@ -133,18 +134,6 @@ export function SettingsScreen() {
                 subtitle={
                   <span className="settings-status">{permissionStatusText(status)}</span>
                 }
-                trailing={
-                  status === 'off' ? (
-                    <Button
-                      variant="plain"
-                      size="sm"
-                      className="settings-perm-action"
-                      onClick={() => undefined}
-                    >
-                      {strings.settings.actionOpenSystem}
-                    </Button>
-                  ) : undefined
-                }
               />
             );
           })}
@@ -246,23 +235,35 @@ export function SettingsScreen() {
           />
         </Group>
 
-        <Group heading={strings.settings.groupDeveloper}>
-          <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
-          <Row title={strings.settings.bench} chevron to="/settings/bench" />
-          <Row title={strings.settings.crowdDemo} chevron to="/demo" />
-          {backendConfigured || snap.is_team_account ? (
+        {import.meta.env.DEV ? (
+          <Group heading={strings.settings.groupDeveloper}>
+            <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
+            <Row title={strings.settings.bench} chevron to="/settings/bench" />
+            <Row title={strings.settings.crowdDemo} chevron to="/demo" />
+            {backendConfigured || snap.is_team_account ? (
+              <Row
+                title={strings.settings.moderator}
+                subtitle={backendConfigured ? strings.settings.moderatorAccessRequired : strings.settings.teamAccount}
+                chevron
+                to="/settings/moderator"
+              />
+            ) : null}
+          </Group>
+        ) : backendConfigured || snap.is_team_account ? (
+          <Group heading={strings.settings.groupDeveloper}>
             <Row
               title={strings.settings.moderator}
               subtitle={backendConfigured ? strings.settings.moderatorAccessRequired : strings.settings.teamAccount}
               chevron
               to="/settings/moderator"
             />
-          ) : null}
-        </Group>
+          </Group>
+        ) : null}
 
         <Group heading={strings.settings.groupAbout}>
-          <Row title={strings.settings.privacyPolicy} chevron onClick={() => undefined} />
-          <Row title={strings.settings.licenses} chevron onClick={() => undefined} />
+          <Row title={strings.settings.privacyPolicy} chevron to="/settings/privacy" />
+          <Row title={strings.settings.licenses} chevron to="/settings/licenses" />
+          <Row title={strings.settings.termsOfUse} chevron to="/settings/terms" />
           <Row title={strings.settings.version} trailing={snap.version} />
           <button
             type="button"
@@ -336,6 +337,7 @@ export function SettingsScreen() {
                   setDeleting(true);
                   setDeleteError(null);
                   deleteMyData().then(() => {
+                    clearReportStorage();
                     setConfirmDelete(false);
                     setToast(strings.settings.deleteSuccess);
                   }).catch((error: unknown) => {

@@ -11,7 +11,7 @@ import { Skeleton } from '../components/Skeleton';
 import { hazards } from '../data/mock';
 import type { HazardCategory, HazardStatus, Severity } from '../data/types';
 import { backendConfigured, fetchHazards } from '../lib/backend';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance, formatRelativeDate } from '../lib/format';
 import { severityLabel, strings } from '../strings';
 
@@ -37,13 +37,14 @@ function statusLabel(status: HazardStatus, mine?: boolean): string {
 
 export function ListScreen() {
   const state = useDemoState();
+  const live = isLive(state);
   const navigate = useNavigate();
   const [filters, setFilters] = useState<Filters>(INITIAL);
   const [remoteHazards, setRemoteHazards] = useState<typeof hazards | null>(null);
   const [remoteError, setRemoteError] = useState(false);
 
   useEffect(() => {
-    if (!backendConfigured || state !== 'default') return;
+    if (!backendConfigured || !live) return;
     let active = true;
     fetchHazards().then((items) => {
       if (active) {
@@ -56,14 +57,14 @@ export function ListScreen() {
     return () => {
       active = false;
     };
-  }, [state]);
+  }, [live]);
 
   const loading = isLoading(state) ||
-    (backendConfigured && state === 'default' && remoteHazards === null && !remoteError);
+    (backendConfigured && live && remoteHazards === null && !remoteError);
   const empty = isEmpty(state);
   const error = isError(state) || remoteError;
   const offline = isOffline(state);
-  const data = backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards;
+  const data = backendConfigured && live ? remoteHazards ?? [] : hazards;
 
   const rows = useMemo(() => {
     if (empty) return [];

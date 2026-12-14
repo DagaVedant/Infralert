@@ -7,7 +7,7 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse
+  serve
 } from "../_shared/http.ts";
 
 function parseCoordinate(value: string | null, label: string, min: number, max: number): number | undefined {
@@ -17,8 +17,7 @@ function parseCoordinate(value: string | null, label: string, min: number, max: 
   return parsed;
 }
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "GET") return methodNotAllowed("GET, OPTIONS");
 
   try {

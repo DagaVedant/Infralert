@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
-import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { CategoryIcon } from '../components/HazardGlyph';
@@ -11,11 +10,17 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
-import { photos } from '../data/photos';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
 import { backendConfigured, fetchHazards, submitReport } from '../lib/backend';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
+import {
+  clearReportDraft,
+  enqueueReport,
+  loadReportDraft,
+  saveReportDraft,
+  type ReportPayload,
+} from '../lib/reportQueue';
 import { strings } from '../strings';
 import { LocationPicker } from './report/LocationPicker';
 import './ReportScreen.css';
@@ -69,6 +74,7 @@ function findDuplicate(
 
 export function ReportScreen() {
   const state = useDemoState();
+  const live = isLive(state);
   const navigate = useNavigate();
   const loading = isLoading(state);
   const empty = isEmpty(state);
@@ -76,14 +82,14 @@ export function ReportScreen() {
   const offline = isOffline(state);
 
   const [step, setStep] = useState(1);
-  const [category, setCategory] = useState<HazardCategory | null>(null);
-  const [lat, setLat] = useState(REPORT_DEMO_PIN.lat);
-  const [lon, setLon] = useState(REPORT_DEMO_PIN.lon);
-  const [approx, setApprox] = useState(false);
+  const [draft] = useState(loadReportDraft);
+  const [category, setCategory] = useState<HazardCategory | null>(draft?.category ?? null);
+  const [lat, setLat] = useState(draft?.lat ?? REPORT_DEMO_PIN.lat);
+  const [lon, setLon] = useState(draft?.lon ?? REPORT_DEMO_PIN.lon);
+  const [approx, setApprox] = useState(draft?.approx ?? false);
   const [locationConfirmed, setLocationConfirmed] = useState(!backendConfigured);
   const [locationError, setLocationError] = useState(false);
-  const [hasPhoto, setHasPhoto] = useState(false);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(draft?.notes ?? '');
   const [draftSaved, setDraftSaved] = useState(false);
   const [dupChoice, setDupChoice] = useState<DupChoice>(null);
   const [phase, setPhase] = useState<'form' | 'success' | 'queued'>('form');
@@ -96,7 +102,7 @@ export function ReportScreen() {
   const draftReady = useRef(false);
 
   useEffect(() => {
-    if (!backendConfigured || state !== 'default') return;
+    if (!backendConfigured || !live) return;
     let active = true;
     setRemoteHazardError(false);
     fetchHazards().then((items) => {
@@ -107,16 +113,16 @@ export function ReportScreen() {
     return () => {
       active = false;
     };
-  }, [state, hazardRefresh]);
+  }, [live, hazardRefresh]);
 
   const duplicate = useMemo(
     () => findDuplicate(
-      backendConfigured && state === 'default' ? remoteHazards ?? [] : hazards,
+      backendConfigured && live ? remoteHazards ?? [] : hazards,
       category,
       lat,
       lon,
     ),
-    [category, lat, lon, remoteHazards, state],
+    [category, lat, lon, remoteHazards, live],
   );
 
   useEffect(() => {
@@ -126,9 +132,12 @@ export function ReportScreen() {
       return;
     }
     setDraftSaved(false);
-    const t = window.setTimeout(() => setDraftSaved(true), 400);
+    const t = window.setTimeout(() => {
+      saveReportDraft({ category, lat, lon, approx, notes });
+      setDraftSaved(true);
+    }, 400);
     return () => window.clearTimeout(t);
-  }, [category, lat, lon, hasPhoto, notes, phase]);
+  }, [category, lat, lon, approx, notes, phase]);
 
   if (loading) {
     return (
@@ -207,24 +216,34 @@ export function ReportScreen() {
     step === 3 ||
     (step === 4 && (!duplicate || dupChoice !== null));
 
+  const buildPayload = (): ReportPayload | null => {
+    if (!category) return null;
+    return {
+      category,
+      lat,
+      lon,
+      approxLocation: approx,
+      notes: notes.trim(),
+      ...(duplicate && dupChoice === 'same' ? { sameAsHazardId: Number(duplicate.id) } : {}),
+      ...(duplicate && dupChoice === 'new' ? { recurrenceOf: Number(duplicate.id) } : {}),
+    };
+  };
+
   const submit = async () => {
     setSubmitError(null);
+    const payload = buildPayload();
+    if (!payload) return;
     if (offline) {
+      enqueueReport(payload);
+      clearReportDraft();
       setPhase('queued');
       return;
     }
-    if (backendConfigured && category) {
+    if (backendConfigured) {
       setSubmitting(true);
       try {
-        const result = await submitReport({
-          category,
-          lat,
-          lon,
-          approxLocation: approx,
-          notes: notes.trim(),
-          ...(duplicate && dupChoice === 'same' ? { sameAsHazardId: Number(duplicate.id) } : {}),
-          ...(duplicate && dupChoice === 'new' ? { recurrenceOf: Number(duplicate.id) } : {}),
-        });
+        const result = await submitReport(payload);
+        clearReportDraft();
         setReportId(result.reportId);
         setPhase('success');
       } catch (error) {
@@ -234,11 +253,12 @@ export function ReportScreen() {
       }
       return;
     }
+    clearReportDraft();
     setPhase('success');
   };
 
   const useMyLocation = () => {
-    if (!backendConfigured || state !== 'default') {
+    if (!backendConfigured || !live) {
       setLat(ORIGIN.lat);
       setLon(ORIGIN.lon);
       setApprox(false);
@@ -336,30 +356,7 @@ export function ReportScreen() {
 
         {step === 3 ? (
           <>
-            <h2 className="report-step-heading">{strings.report.photoHeading}</h2>
-            {backendConfigured ? (
-              <p className="report-privacy">{strings.report.livePhotoUnavailable}</p>
-            ) : (
-              <>
-                <div className="report-photo-row">
-                  <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
-                    {strings.report.addCamera}
-                  </Button>
-                  <Button variant="secondary" size="sm" onClick={() => setHasPhoto(true)}>
-                    {strings.report.addLibrary}
-                  </Button>
-                </div>
-                {hasPhoto ? (
-                  <div className="report-photo-preview">
-                    <DetectionPhoto photo={photos.patch} />
-                    <Button variant="plain" size="sm" onClick={() => setHasPhoto(false)}>
-                      Remove photo
-                    </Button>
-                  </div>
-                ) : null}
-              </>
-            )}
-            {!backendConfigured ? <p className="report-privacy">{strings.report.photoPrivacy}</p> : null}
+            <h2 className="report-step-heading">{strings.report.notesHeading}</h2>
             <div className="report-notes">
               <label htmlFor="report-notes">{strings.report.notesLabel}</label>
               <textarea
@@ -395,12 +392,6 @@ export function ReportScreen() {
                 }
               />
               <Row
-                title={strings.report.reviewPhoto}
-                trailing={
-                  hasPhoto ? strings.report.reviewPhotoYes : strings.report.reviewPhotoNo
-                }
-              />
-              <Row
                 title={strings.report.reviewNotes}
                 trailing={notes.trim() ? notes.trim() : strings.report.reviewNotesEmpty}
               />
@@ -423,7 +414,7 @@ export function ReportScreen() {
                 />
               </div>
             ) : null}
-            {backendConfigured && state === 'default' && remoteHazardError ? (
+            {backendConfigured && live && remoteHazardError ? (
               <Banner
                 variant="error"
                 action={
@@ -443,7 +434,7 @@ export function ReportScreen() {
                 <div>{strings.report.duplicateCheckFailedBody}</div>
               </Banner>
             ) : null}
-            {backendConfigured && state === 'default' && remoteHazards === null && !remoteHazardError ? (
+            {backendConfigured && live && remoteHazards === null && !remoteHazardError ? (
               <p role="status">{strings.report.duplicateCheckLoading}</p>
             ) : null}
           </>

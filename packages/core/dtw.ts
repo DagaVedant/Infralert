@@ -1,4 +1,4 @@
-import { PARAMS } from "./params.js";
+import { PARAMS } from "./params.ts";
 
 function resample(values: readonly number[], count: number): number[] {
   if (values.length === count) return [...values];

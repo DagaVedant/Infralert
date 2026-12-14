@@ -1,4 +1,3 @@
-import { PARAMS } from "../../../packages/core/params.ts";
 import {
   authenticate,
   createServiceClient,
@@ -7,11 +6,10 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse
+  serve
 } from "../_shared/http.ts";
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "GET") return methodNotAllowed("GET, OPTIONS");
 
   try {
@@ -36,17 +34,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     if (!data || typeof data !== "object") return errorResponse("hazard not found", 404);
 
     const detail = data as Record<string, unknown>;
-    const photoPath = detail.photoPath;
     delete detail.photoPath;
     detail.photoUrl = null;
-    if ((detail.status === "confirmed" || detail.status === "possibly_fixed") &&
-        typeof photoPath === "string") {
-      const { data: signed, error: signingError } = await db.storage
-        .from("photos")
-        .createSignedUrl(photoPath, PARAMS.signedPhotoReadSeconds);
-      if (signingError || !signed) throw new Error("photo URL creation failed");
-      detail.photoUrl = signed.signedUrl;
-    }
     return jsonResponse(detail);
   } catch (error) {
     return failureResponse(error);

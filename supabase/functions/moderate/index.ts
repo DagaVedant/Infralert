@@ -5,7 +5,7 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse,
+  serve,
   readJson
 } from "../_shared/http.ts";
 
@@ -14,8 +14,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const zoneReasons = ["speed bump", "rail crossing", "manhole or drain", "other"] as const;
 
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "GET" && request.method !== "POST") {
     return methodNotAllowed("GET, POST, OPTIONS");
   }

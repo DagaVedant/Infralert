@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
+import { hasFinishedOnboarding } from './lib/onboarding';
+import { startReportQueueListener } from './lib/reportQueue';
 import { BenchScreen } from './screens/BenchScreen';
 import { DemoScreen } from './screens/DemoScreen';
 import { DriveScreen } from './screens/DriveScreen';
@@ -15,8 +18,14 @@ import { ReportScreen } from './screens/ReportScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TripReviewScreen } from './screens/TripReviewScreen';
+import { LicensesScreen } from './screens/legal/LicensesScreen';
+import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
+import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
+
+startReportQueueListener();
 
 const TAB_PREFIXES = ['/map', '/list', '/hazard', '/report', '/reports', '/settings'];
+const showDeveloperTools = import.meta.env.DEV;
 
 function showsTabBar(pathname: string): boolean {
   if (pathname.startsWith('/drive')) return false;
@@ -24,6 +33,9 @@ function showsTabBar(pathname: string): boolean {
   if (pathname.startsWith('/trip/')) return false;
   if (pathname.startsWith('/replay/')) return false;
   if (pathname.startsWith('/demo')) return false;
+  if (pathname.startsWith('/settings/privacy')) return false;
+  if (pathname.startsWith('/settings/licenses')) return false;
+  if (pathname.startsWith('/settings/terms')) return false;
   return TAB_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
@@ -43,11 +55,20 @@ function AppLayout() {
   );
 }
 
+function HomeRedirect() {
+  return <Navigate to={hasFinishedOnboarding() ? '/map' : '/onboarding'} replace />;
+}
+
+function DevOnly({ children }: { children: ReactNode }) {
+  if (!showDeveloperTools) return <NotFoundScreen />;
+  return children;
+}
+
 export function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route path="/" element={<Navigate to="/map" replace />} />
+        <Route path="/" element={<HomeRedirect />} />
         <Route path="/onboarding" element={<OnboardingScreen />} />
         <Route path="/map" element={<MapScreen />} />
         <Route path="/list" element={<ListScreen />} />
@@ -58,10 +79,22 @@ export function App() {
         <Route path="/report" element={<ReportScreen />} />
         <Route path="/reports" element={<ReportsScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/settings/recorder" element={<RecorderScreen />} />
-        <Route path="/settings/bench" element={<BenchScreen />} />
+        <Route path="/settings/privacy" element={<PrivacyPolicyScreen />} />
+        <Route path="/settings/licenses" element={<LicensesScreen />} />
+        <Route path="/settings/terms" element={<TermsOfUseScreen />} />
+        <Route
+          path="/settings/recorder"
+          element={<DevOnly><RecorderScreen /></DevOnly>}
+        />
+        <Route
+          path="/settings/bench"
+          element={<DevOnly><BenchScreen /></DevOnly>}
+        />
         <Route path="/settings/moderator" element={<ModeratorScreen />} />
-        <Route path="/demo" element={<DemoScreen />} />
+        <Route
+          path="/demo"
+          element={<DevOnly><DemoScreen /></DevOnly>}
+        />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>
     </Routes>

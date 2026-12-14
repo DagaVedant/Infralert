@@ -29,6 +29,8 @@ async function authHeaders(required: boolean): Promise<HeadersInit> {
   return headers;
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
 async function request<T>(
   path: string,
   init: RequestInit = {},
@@ -36,24 +38,47 @@ async function request<T>(
 ): Promise<T> {
   const headers = new Headers(await authHeaders(authenticated));
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
-  const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/${path}`, {
-    ...init,
-    headers,
-  });
-  let body: unknown;
+  const controller = new AbortController();
+  const timeout = globalThis.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  if (init.signal) {
+    if (init.signal.aborted) controller.abort(init.signal.reason);
+    else {
+      init.signal.addEventListener('abort', () => controller.abort(init.signal?.reason), {
+        once: true,
+      });
+    }
+  }
   try {
-    body = await response.json();
-  } catch {
-    throw new Error(response.ok ? 'Backend returned invalid JSON' : `Request failed (${response.status})`);
+    const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/functions/v1/${path}`, {
+      ...init,
+      headers,
+      signal: controller.signal,
+    });
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      throw new Error(response.ok ? 'Backend returned invalid JSON' : `Request failed (${response.status})`);
+    }
+    if (!response.ok) {
+      const message =
+        typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
+          ? body.error
+          : `Request failed (${response.status})`;
+      throw new Error(message);
+    }
+    return body as T;
+  } catch (error) {
+    if (
+      (error instanceof DOMException && error.name === 'AbortError') ||
+      (error instanceof Error && error.name === 'AbortError')
+    ) {
+      throw new Error('Request timed out');
+    }
+    throw error;
+  } finally {
+    globalThis.clearTimeout(timeout);
   }
-  if (!response.ok) {
-    const message =
-      typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
-        ? body.error
-        : `Request failed (${response.status})`;
-    throw new Error(message);
-  }
-  return body as T;
 }
 
 type HazardSummary = {
