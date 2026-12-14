@@ -14,6 +14,7 @@ import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatRelativeDate } from '../lib/format';
+import { pendingReports, QUEUE_CHANGED } from '../lib/reportQueue';
 import { strings } from '../strings';
 import './ReportsScreen.css';
 
@@ -62,10 +63,23 @@ export function ReportsScreen() {
   const loading = isLoading(demo) ||
     (backendConfigured && live && remoteReports === null && !remoteError);
   const empty = isEmpty(demo);
-  const error = isError(demo) || remoteError;
+  const [queued, setQueued] = useState(pendingReports);
+  // queued reports live on this phone, so a failed server fetch must not hide them
+  const error = isError(demo) || (remoteError && queued.length === 0);
   const offline = isOffline(demo);
   const [filter, setFilter] = useState<Filter>('all');
   const [retrying, setRetrying] = useState<string | null>(null);
+
+  const [sent, setSent] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => {
+      setQueued(pendingReports());
+      setSent((n) => n + 1);
+    };
+    window.addEventListener(QUEUE_CHANGED, refresh);
+    return () => window.removeEventListener(QUEUE_CHANGED, refresh);
+  }, []);
 
   useEffect(() => {
     if (!backendConfigured || !live) return;
@@ -81,7 +95,7 @@ export function ReportsScreen() {
     return () => {
       active = false;
     };
-  }, [live]);
+  }, [live, sent]);
 
   const items = useMemo<ListItem[]>(() => {
     if (empty) return [];
@@ -117,10 +131,18 @@ export function ReportsScreen() {
       updated_at: d.updated_at,
       error: d.error,
     }));
-    return [...manuals, ...drives].sort(
+    const waiting: ListItem[] = queued.map((q) => ({
+      id: `queued-${q.queuedAt}`,
+      kind: 'manual',
+      title: strings.report.categoryLabels[q.category],
+      subtitle: `${strings.reports.kindManual} - ${formatRelativeDate(q.queuedAt)}`,
+      state: 'queued',
+      updated_at: q.queuedAt,
+    }));
+    return [...waiting, ...manuals, ...drives].sort(
       (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
     );
-  }, [empty, live, remoteReports]);
+  }, [empty, live, queued, remoteReports]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return items;

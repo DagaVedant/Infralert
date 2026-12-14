@@ -224,7 +224,6 @@ export const strings = {
     mountHeightValue: (cm: string) => `${cm} cm`,
     cameraFov: 'Camera field of view',
     cameraFovValue: (deg: string) => `${deg} deg`,
-    uploadPhotos: 'Upload photos',
     replayCap: 'Replay storage cap',
     replayCapValue: (mb: string) => `${mb} MB`,
     outboxSize: 'Outbox size',

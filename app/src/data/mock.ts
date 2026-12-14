@@ -379,7 +379,6 @@ type SettingsSnapshot = {
   distance_unit: 'metric' | 'imperial';
   mount_height_cm: number;
   camera_fov_deg: number;
-  upload_photos: boolean;
   replay_cap_mb: number;
   version: string;
   is_team_account: boolean;
@@ -420,7 +419,6 @@ export const settingsSnapshot: SettingsSnapshot = {
   distance_unit: 'metric',
   mount_height_cm: 120,
   camera_fov_deg: 70,
-  upload_photos: true,
   replay_cap_mb: 200,
   version: '0.1.0',
   is_team_account: true,

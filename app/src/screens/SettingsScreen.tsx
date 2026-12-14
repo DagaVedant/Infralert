@@ -30,7 +30,6 @@ export function SettingsScreen() {
   const snap = settingsSnapshot;
   const [spoken, setSpoken] = useState(snap.spoken_alerts);
   const [unit, setUnit] = useState(snap.distance_unit);
-  const [uploadPhotos, setUploadPhotos] = useState(snap.upload_photos);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -171,16 +170,6 @@ export function SettingsScreen() {
           <Row
             title={strings.settings.cameraFov}
             trailing={strings.settings.cameraFovValue(formatNumber(snap.camera_fov_deg, 0))}
-          />
-          <Row
-            title={strings.settings.uploadPhotos}
-            trailing={
-              <Toggle
-                label={strings.settings.uploadPhotos}
-                checked={uploadPhotos}
-                onChange={setUploadPhotos}
-              />
-            }
           />
         </Group>
 

@@ -49,14 +49,18 @@ export function clearReportStorage(): void {
   localStorage.removeItem(QUEUE_KEY);
 }
 
+export type QueuedReport = ReportPayload & { queuedAt: string };
+
+export const QUEUE_CHANGED = 'infralert:queue';
+
 export function enqueueReport(payload: ReportPayload): void {
-  const queue = readJson<ReportPayload[]>(QUEUE_KEY, []);
-  queue.push(payload);
+  const queue = pendingReports();
+  queue.push({ ...payload, queuedAt: new Date().toISOString() });
   localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
 }
 
-export function pendingReports(): ReportPayload[] {
-  return readJson<ReportPayload[]>(QUEUE_KEY, []);
+export function pendingReports(): QueuedReport[] {
+  return readJson<QueuedReport[]>(QUEUE_KEY, []);
 }
 
 let flushing = false;
@@ -66,10 +70,11 @@ export async function flushReportQueue(): Promise<void> {
   const queue = pendingReports();
   if (queue.length === 0) return;
   flushing = true;
-  const remaining: ReportPayload[] = [];
+  const remaining: QueuedReport[] = [];
   for (const item of queue) {
+    const { queuedAt: _queuedAt, ...payload } = item;
     try {
-      await submitReport(item);
+      await submitReport(payload);
     } catch {
       remaining.push(item);
     }
@@ -79,6 +84,7 @@ export async function flushReportQueue(): Promise<void> {
   flushing = false;
   if (remaining.length) localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
   else localStorage.removeItem(QUEUE_KEY);
+  window.dispatchEvent(new Event(QUEUE_CHANGED));
 }
 
 let listening = false;
