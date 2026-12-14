@@ -1,0 +1,69 @@
+import type { CameraDetection } from './modelPostprocess';
+
+type WorkerResponse =
+  | { type: 'ready' }
+  | { type: 'detections'; sequence: number; detections: CameraDetection[] }
+  | { type: 'error'; message: string };
+
+export type CameraDetector = {
+  ready: Promise<void>;
+  sendFrame(bitmap: ImageBitmap): boolean;
+  dispose(): void;
+};
+
+export function createCameraDetector(
+  onDetections: (detections: CameraDetection[], sequence: number) => void,
+  onError: (message: string) => void,
+): CameraDetector {
+  const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' });
+  let frameInFlight = false;
+  let disposed = false;
+  let sequence = 0;
+  let resolveReady: (() => void) | undefined;
+  let rejectReady: ((error: Error) => void) | undefined;
+  const ready = new Promise<void>((resolve, reject) => {
+    resolveReady = resolve;
+    rejectReady = reject;
+  });
+
+  worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+    const response = event.data;
+    if (response.type === 'ready') {
+      resolveReady?.();
+    } else if (response.type === 'detections') {
+      frameInFlight = false;
+      onDetections(response.detections, response.sequence);
+    } else {
+      frameInFlight = false;
+      const error = new Error(response.message);
+      rejectReady?.(error);
+      rejectReady = undefined;
+      onError(response.message);
+    }
+  };
+  worker.onerror = (event) => {
+    frameInFlight = false;
+    const message = event.message || 'Camera model worker failed';
+    rejectReady?.(new Error(message));
+    rejectReady = undefined;
+    onError(message);
+  };
+  worker.postMessage({ type: 'initialize' });
+
+  return {
+    ready,
+    sendFrame(bitmap) {
+      if (disposed || frameInFlight) {
+        bitmap.close();
+        return false;
+      }
+      frameInFlight = true;
+      worker.postMessage({ type: 'frame', sequence: ++sequence, bitmap }, [bitmap]);
+      return true;
+    },
+    dispose() {
+      disposed = true;
+      worker.terminate();
+    },
+  };
+}

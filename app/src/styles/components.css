@@ -835,6 +835,34 @@ button.row:hover {
   min-height: 0;
 }
 
+.drive-camera-frame {
+  display: none;
+}
+
+.drive-camera-frame.is-active {
+  display: block;
+  position: relative;
+  width: 100%;
+  margin-bottom: var(--s3);
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: #101820;
+}
+
+.drive-camera-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.drive-detection-box {
+  position: absolute;
+  border: 3px solid var(--warn);
+  box-shadow: 0 0 0 1px var(--ink);
+  pointer-events: none;
+}
+
 .drive-close {
   color: var(--on-sign);
   margin: 0 0 var(--s2) -10px;

@@ -25,7 +25,7 @@ import {
   type ModeratorQueue,
 } from '../lib/backend';
 import { formatRelativeDate } from '../lib/format';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { severityLabel, strings } from '../strings';
 import './ModeratorScreen.css';
 
@@ -69,9 +69,10 @@ function deviceLabel(id: string): string {
 
 export function ModeratorScreen() {
   const demoState = useDemoState();
+  const live = isLive(demoState);
   const navigate = useNavigate();
   const [queue, setQueue] = useState<ModeratorQueue | null>(() =>
-    backendConfigured ? null : demoQueue(),
+    backendConfigured ? null : live ? null : demoQueue(),
   );
   const [loading, setLoading] = useState(backendConfigured);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -98,10 +99,11 @@ export function ModeratorScreen() {
     if (backendConfigured) void loadQueue();
   }, []);
 
-  const demoLoading = !backendConfigured && isLoading(demoState);
-  const demoEmpty = !backendConfigured && isEmpty(demoState);
-  const demoError = !backendConfigured && isError(demoState);
-  const demoOffline = !backendConfigured && isOffline(demoState);
+  const demoLoading = !live && isLoading(demoState);
+  const demoEmpty = !live && isEmpty(demoState);
+  const demoError = !live && isError(demoState);
+  const demoOffline = !live && isOffline(demoState);
+  const backendUnavailable = live && !backendConfigured;
   const openHazards = (queue?.hazards ?? []).filter((hazard) =>
     dismissibleStatuses.includes(hazard.status),
   );
@@ -218,19 +220,21 @@ export function ModeratorScreen() {
     );
   }
 
-  if (demoError || (backendConfigured && loadError && !queue)) {
-    const message = backendConfigured ? loadError : strings.moderator.errorBody;
+  if (demoError || backendUnavailable || (backendConfigured && loadError && !queue)) {
+    const message = backendUnavailable
+      ? strings.common.backendUnavailableBody
+      : backendConfigured ? loadError : strings.moderator.errorBody;
     return (
       <div className="screen moderator-screen">
         <AppBar title={strings.moderator.title} showBack />
         <div className="screen-scroll">
           <Banner variant="error">
-            <strong>Moderator data unavailable</strong>
+            <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : 'Moderator data unavailable'}</strong>
             <div>{message}</div>
           </Banner>
           <EmptyState
             icon="error"
-            title="Could not load moderator data"
+            title={backendUnavailable ? strings.common.backendUnavailableTitle : 'Could not load moderator data'}
             body={message ?? 'Check your connection, then try again.'}
             actionLabel={backendConfigured ? 'Retry' : strings.common.retry}
             onAction={() => backendConfigured ? void loadQueue() : navigate(0)}

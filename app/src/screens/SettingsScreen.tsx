@@ -10,13 +10,20 @@ import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
-import { outboxStats, settingsSnapshot, type PermissionStatus } from '../data/mock';
+import { settingsSnapshot, type PermissionStatus } from '../data/mock';
 import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
-import { formatNumber, formatRelativeDate } from '../lib/format';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { formatNumber } from '../lib/format';
+import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
+import { clearAllTripClips } from '../lib/tripClips';
 import { strings } from '../strings';
 import './SettingsScreen.css';
+
+async function clearLocalDriveData(): Promise<void> {
+  clearLocalTrips();
+  await clearAllTripClips();
+}
 
 function permissionStatusText(status: PermissionStatus): string {
   if (status === 'allowed') return strings.settings.statusAllowed;
@@ -178,23 +185,6 @@ export function SettingsScreen() {
             title={strings.settings.replayCap}
             trailing={strings.settings.replayCapValue(formatNumber(snap.replay_cap_mb, 0))}
           />
-          {!backendConfigured ? (
-            <>
-              <Row
-                title={strings.settings.outboxSize}
-                trailing={strings.settings.outboxSizeValue(
-                  formatNumber(outboxStats.size_kb, 0),
-                  outboxStats.pending,
-                )}
-              />
-              <Row
-                title={strings.settings.lastSync}
-                trailing={
-                  outboxStats.last_sync ? formatRelativeDate(outboxStats.last_sync) : strings.common.offline
-                }
-              />
-            </>
-          ) : null}
         </Group>
 
         <Group heading={strings.settings.groupYourData}>
@@ -205,7 +195,7 @@ export function SettingsScreen() {
             chevron
             onClick={() => {
               if (!backendConfigured) {
-                setToast(strings.settings.exportStarted);
+                setSettingsError(strings.common.backendUnavailableBody);
                 return;
               }
               setExporting(true);
@@ -229,7 +219,7 @@ export function SettingsScreen() {
             <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
             <Row title={strings.settings.bench} chevron to="/settings/bench" />
             <Row title={strings.settings.crowdDemo} chevron to="/demo" />
-            {backendConfigured || snap.is_team_account ? (
+            {backendConfigured || (!isLive(state) && snap.is_team_account) ? (
               <Row
                 title={strings.settings.moderator}
                 subtitle={backendConfigured ? strings.settings.moderatorAccessRequired : strings.settings.teamAccount}
@@ -238,7 +228,7 @@ export function SettingsScreen() {
               />
             ) : null}
           </Group>
-        ) : backendConfigured || snap.is_team_account ? (
+        ) : backendConfigured || (!isLive(state) && snap.is_team_account) ? (
           <Group heading={strings.settings.groupDeveloper}>
             <Row
               title={strings.settings.moderator}
@@ -318,15 +308,19 @@ export function SettingsScreen() {
                 variant="destructive"
                 loading={deleting}
                 onClick={() => {
-                  if (!backendConfigured) {
-                    setConfirmDelete(false);
-                    setToast(strings.settings.deleteSuccess);
-                    return;
-                  }
                   setDeleting(true);
                   setDeleteError(null);
-                  deleteMyData().then(() => {
+                  if (!backendConfigured) {
+                    clearLocalDriveData().then(() => {
+                      setDeleteError(strings.common.backendUnavailableBody);
+                    }).catch((error: unknown) => {
+                      setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
+                    }).finally(() => setDeleting(false));
+                    return;
+                  }
+                  deleteMyData().then(async () => {
                     clearReportStorage();
+                    await clearLocalDriveData();
                     setConfirmDelete(false);
                     setToast(strings.settings.deleteSuccess);
                   }).catch((error: unknown) => {

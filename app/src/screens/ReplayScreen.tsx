@@ -9,7 +9,7 @@ import { Skeleton } from '../components/Skeleton';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { getReplayRun } from '../data/mock';
 import { photos } from '../data/photos';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDuration, formatNumber } from '../lib/format';
 import { strings } from '../strings';
 import {
@@ -24,7 +24,7 @@ export function ReplayScreen() {
   const { id = '' } = useParams();
   const state = useDemoState();
   const navigate = useNavigate();
-  const run = getReplayRun(id);
+  const run = isLive(state) ? undefined : getReplayRun(id);
 
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);

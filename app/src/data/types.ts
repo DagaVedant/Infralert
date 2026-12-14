@@ -59,12 +59,14 @@ export interface Hazard {
 
 export interface TripEvent {
   id: string;
+  category?: HazardCategory;
   shape: EventShape;
   severity: Severity;
   severity_score: number;
   recorded_at: string;
   lat: number;
   lon: number;
+  location_known?: boolean;
   imu_samples: number[];
   model_class: string | null;
   model_conf: number | null;

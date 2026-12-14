@@ -75,10 +75,11 @@ function findDuplicate(
 export function ReportScreen() {
   const state = useDemoState();
   const live = isLive(state);
+  const backendUnavailable = live && !backendConfigured;
   const navigate = useNavigate();
   const loading = isLoading(state);
   const empty = isEmpty(state);
-  const error = isError(state);
+  const error = isError(state) || backendUnavailable;
   const offline = isOffline(state);
 
   const [step, setStep] = useState(1);
@@ -157,8 +158,8 @@ export function ReportScreen() {
         <div className="screen-scroll">
           <EmptyState
             icon="error"
-            title={strings.report.errorTitle}
-            body={strings.report.errorBody}
+            title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.report.errorTitle}
+            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.report.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />

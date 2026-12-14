@@ -12,6 +12,14 @@
   color: var(--ink);
 }
 
+.demo-sim-disclaimer {
+  flex: none;
+  margin: 0;
+  padding: 0 var(--s4) var(--s2);
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
 .demo-banner-wrap {
   padding: 0 var(--s4) var(--s2);
 }

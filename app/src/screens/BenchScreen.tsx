@@ -50,6 +50,11 @@ function ModelEvaluation() {
         model misses many instances of damage in a single frame.
       </p>
       <p className="bench-model-evaluation__caveat">
+        On the separate Czech test split, precision is {modelEvaluation.czechPrecision} and recall is{' '}
+        {modelEvaluation.czechRecall}, so the multi-country random split does not establish
+        cross-region performance.
+      </p>
+      <p className="bench-model-evaluation__caveat">
         These are tests on road-damage photos, not phone-through-windshield driving results. This
         bench simulator is separate: it does not load the model or perform inference.
       </p>

@@ -31,6 +31,7 @@ function markerLabel(h: Hazard): string {
 export function MapScreen() {
   const state = useDemoState();
   const live = isLive(state);
+  const backendUnavailable = live && !backendConfigured;
   const navigate = useNavigate();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
@@ -60,9 +61,9 @@ export function MapScreen() {
     (backendConfigured && live && remoteHazards === null && !remoteError);
   const empty = isEmpty(state) ||
     (backendConfigured && live && remoteHazards !== null && remoteHazards.length === 0);
-  const error = isError(state) || remoteError;
+  const error = isError(state) || remoteError || backendUnavailable;
   const offline = isOffline(state);
-  const data = empty ? [] : backendConfigured && live ? remoteHazards ?? [] : hazards;
+  const data = empty ? [] : live ? remoteHazards ?? [] : hazards;
   const nearest = [...data].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, 3);
 
   const showMyLocation = () => {
@@ -151,13 +152,13 @@ export function MapScreen() {
     return (
       <div className="screen screen-pad">
         <Banner variant="error">
-          <strong>{strings.map.errorTitle}</strong>
-          <div>{strings.map.errorBody}</div>
+          <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : strings.map.errorTitle}</strong>
+          <div>{backendUnavailable ? strings.common.backendUnavailableBody : strings.map.errorBody}</div>
         </Banner>
         <EmptyState
           icon="error"
-          title={strings.map.errorTitle}
-          body={strings.map.errorBody}
+          title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.map.errorTitle}
+          body={backendUnavailable ? strings.common.backendUnavailableBody : strings.map.errorBody}
           actionLabel={strings.common.showList}
           onAction={() => navigate('/list')}
         />

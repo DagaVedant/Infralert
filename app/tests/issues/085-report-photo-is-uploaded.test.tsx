@@ -28,7 +28,7 @@ describe('the photo on a report', () => {
   });
 
   it('has no camera button that attaches nothing in the demo build', async () => {
-    await open('/report');
+    await open('/report?state=ready');
     await reportUpToStep3();
     if (screen.queryAllByRole('button', { name: /camera|library/i }).length) {
       expect(document.querySelector('input[type="file"]')).not.toBeNull();

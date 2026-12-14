@@ -14,8 +14,49 @@
   background: var(--bg);
 }
 
+.review-no-clip {
+  margin: 0;
+  padding: var(--s5);
+  color: var(--muted);
+  text-align: center;
+  font: var(--t-sub);
+}
+
 .review-player__frame .det-photo {
   border-radius: 0;
+}
+
+.review-player__video {
+  display: block;
+  width: 100%;
+  max-height: min(60vh, 480px);
+  background: #000;
+}
+
+.review-clip-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s2) var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.review-clip-delete {
+  min-height: 44px;
+  color: var(--danger, #a32626);
+  background: transparent;
+  border: 0;
+  font: var(--t-sub);
+  text-decoration: underline;
+}
+
+.review-clip-delete:disabled {
+  opacity: 0.6;
+}
+
+.review-clip-error {
+  color: var(--danger, #a32626);
+  font: var(--t-sub);
+  padding: 0 var(--s2);
 }
 
 .review-player__controls {

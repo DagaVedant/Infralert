@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -11,8 +11,10 @@ import { SignPanel } from '../components/SignPanel';
 import { Skeleton } from '../components/Skeleton';
 import { getTrip, TRIP_CLIP_DURATION_S } from '../data/mock';
 import { photos } from '../data/photos';
-import type { EventShape, TripEvent } from '../data/types';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import type { EventShape, Trip, TripEvent } from '../data/types';
+import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
+import { getLocalTrip } from '../lib/localDriveTrips';
+import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
 import './TripReviewScreen.css';
@@ -34,6 +36,10 @@ function eventPhotoLabel(event: TripEvent): string {
   return event.shape;
 }
 
+function eventName(event: TripEvent): string {
+  return event.category ? strings.category[event.category] : shapeName(event.shape);
+}
+
 function sensorsFor(event: TripEvent): string {
   const cam = event.model_class !== null;
   const motion = event.imu_samples.length > 0;
@@ -46,11 +52,34 @@ export function TripReviewScreen() {
   const { id = 't1' } = useParams();
   const demo = useDemoState();
   const navigate = useNavigate();
-  const trip = getTrip(id) ?? getTrip('t1');
+  const demoMode = !isLive(demo);
+  const [localTrip, setLocalTrip] = useState<Trip | null>(null);
+  const [localTripLoading, setLocalTripLoading] = useState(!demoMode);
+  const [localTripError, setLocalTripError] = useState(false);
 
-  const loading = isLoading(demo);
+  useEffect(() => {
+    if (demoMode) {
+      setLocalTripLoading(false);
+      setLocalTripError(false);
+      return;
+    }
+    setLocalTripLoading(true);
+    setLocalTripError(false);
+    try {
+      setLocalTrip(getLocalTrip(id));
+    } catch {
+      setLocalTrip(null);
+      setLocalTripError(true);
+    } finally {
+      setLocalTripLoading(false);
+    }
+  }, [demoMode, id]);
+
+  const trip = demoMode ? getTrip(id) ?? getTrip('t1') : localTrip;
+
+  const loading = isLoading(demo) || (!demoMode && localTripLoading);
   const empty = isEmpty(demo) || (!loading && !trip);
-  const error = isError(demo);
+  const error = isError(demo) || localTripError;
   const offline = isOffline(demo);
 
   const [keeps, setKeeps] = useState<Record<string, boolean>>(() => {
@@ -65,6 +94,13 @@ export function TripReviewScreen() {
   const [playing, setPlaying] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
+  const [storedClip, setStoredClip] = useState<Blob | null>(null);
+  const [clipError, setClipError] = useState<string | null>(null);
+  const [deletingClip, setDeletingClip] = useState(false);
+  const handleClipError = useCallback(
+    () => setClipError(strings.tripReview.clipPlaybackError),
+    [],
+  );
 
   const events = trip?.events ?? [];
   const active = events.find((e) => e.id === activeId) ?? events[0];
@@ -73,6 +109,41 @@ export function TripReviewScreen() {
     [events, keeps],
   );
   const minutes = trip ? Math.max(1, Math.round(trip.duration_s / 60)) : 0;
+
+  useEffect(() => {
+    if (!trip) {
+      setKeeps({});
+      setActiveId('');
+      return;
+    }
+    const initial: Record<string, boolean> = {};
+    trip.events.forEach((event) => {
+      initial[event.id] = event.keep;
+    });
+    setKeeps(initial);
+    setActiveId(trip.events[0]?.id ?? '');
+    setTimeS(9);
+  }, [trip?.id]);
+
+  useEffect(() => {
+    if (!active) {
+      setStoredClip(null);
+      return;
+    }
+    let current = true;
+    setStoredClip(null);
+    setClipError(null);
+    getTripClip(active.id)
+      .then((clip) => {
+        if (current) setStoredClip(clip);
+      })
+      .catch(() => {
+        if (current) setClipError(strings.tripReview.clipLoadError);
+      });
+    return () => {
+      current = false;
+    };
+  }, [active?.id]);
 
   if (loading) {
     return (
@@ -93,7 +164,7 @@ export function TripReviewScreen() {
           <EmptyState
             icon="error"
             title={strings.tripReview.errorTitle}
-            body={strings.tripReview.errorBody}
+            body={localTripError ? strings.tripReview.localTripError : strings.tripReview.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />
@@ -155,6 +226,8 @@ export function TripReviewScreen() {
           <ClipPlayer
             samples={active.imu_samples}
             shape={active.shape}
+            clip={storedClip}
+            illustrativePreview={demoMode}
             photo={
               EVENT_PHOTOS[
                 Math.max(0, events.findIndex((e) => e.id === active.id)) % EVENT_PHOTOS.length
@@ -166,9 +239,29 @@ export function TripReviewScreen() {
             durationS={TRIP_CLIP_DURATION_S}
             timeS={timeS}
             playing={playing}
+            deletingClip={deletingClip}
             onTogglePlay={() => setPlaying((p) => !p)}
             onSeek={setTimeS}
+            onDeleteClip={async () => {
+              if (!active || deletingClip) return;
+              setDeletingClip(true);
+              setClipError(null);
+              try {
+                await deleteTripClip(active.id);
+                setStoredClip(null);
+              } catch {
+                setClipError(strings.tripReview.clipDeleteError);
+              } finally {
+                setDeletingClip(false);
+              }
+            }}
+            onClipError={handleClipError}
           />
+        ) : null}
+        {clipError ? (
+          <p className="review-clip-error" role="alert">
+            {clipError}
+          </p>
         ) : null}
 
         <Group heading={strings.tripReview.eventsHeading}>
@@ -191,14 +284,14 @@ export function TripReviewScreen() {
                   }}
                 >
                   {strings.tripReview.eventMeta(
-                    shapeName(event.shape),
+                      eventName(event),
                     strings.severity[event.severity],
                     sensorsFor(event),
                   )}
                 </button>
                 <Segmented
                   label={strings.tripReview.eventMeta(
-                    shapeName(event.shape),
+                    eventName(event),
                     strings.severity[event.severity],
                     sensorsFor(event),
                   )}
@@ -218,20 +311,22 @@ export function TripReviewScreen() {
         </Group>
 
         <Button
-          variant="secondary"
-          onClick={() => {
-            const next: Record<string, boolean> = {};
-            events.forEach((e) => {
-              next[e.id] = true;
-            });
-            setKeeps(next);
-          }}
+        variant="secondary"
+        onClick={() => {
+          const next: Record<string, boolean> = {};
+          events.forEach((e) => {
+            next[e.id] = true;
+          });
+          setKeeps(next);
+        }}
         >
-          {strings.tripReview.keepAll}
+        {strings.tripReview.keepAll}
         </Button>
 
         <div className="review-footer">
-          {uploaded ? (
+        {!demoMode ? (
+          <p className="review-privacy">{strings.tripReview.localOnly}</p>
+        ) : uploaded ? (
             <p className="review-success" role="status">
               {strings.tripReview.uploaded(keptCount)}
             </p>

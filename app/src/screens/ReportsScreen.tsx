@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
-import { driveOutboxItems, manualReports, outboxStats } from '../data/mock';
+import { driveOutboxItems, manualReports } from '../data/mock';
 import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
@@ -57,6 +57,7 @@ function shapeTitle(shape: string, severity: string): string {
 export function ReportsScreen() {
   const demo = useDemoState();
   const live = isLive(demo);
+  const backendUnavailable = live && !backendConfigured;
   const navigate = useNavigate();
   const [remoteReports, setRemoteReports] = useState<Awaited<ReturnType<typeof fetchMyReports>> | null>(null);
   const [remoteError, setRemoteError] = useState(false);
@@ -65,7 +66,7 @@ export function ReportsScreen() {
   const empty = isEmpty(demo);
   const [queued, setQueued] = useState(pendingReports);
   // queued reports live on this phone, so a failed server fetch must not hide them
-  const error = isError(demo) || (remoteError && queued.length === 0);
+  const error = isError(demo) || ((remoteError || backendUnavailable) && queued.length === 0);
   const offline = isOffline(demo);
   const [filter, setFilter] = useState<Filter>('all');
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -99,7 +100,7 @@ export function ReportsScreen() {
 
   const items = useMemo<ListItem[]>(() => {
     if (empty) return [];
-    const manualSource = backendConfigured && live ? remoteReports ?? [] : manualReports;
+    const manualSource = live ? remoteReports ?? [] : manualReports;
     const manuals: ListItem[] = manualSource.map((r) => {
       if ('createdAt' in r) {
         return {
@@ -121,7 +122,7 @@ export function ReportsScreen() {
         error: r.error,
       };
     });
-    const driveSource = backendConfigured && live ? [] : driveOutboxItems;
+    const driveSource = live ? [] : driveOutboxItems;
     const drives: ListItem[] = driveSource.map((d) => ({
       id: d.id,
       kind: 'drive',
@@ -167,8 +168,8 @@ export function ReportsScreen() {
         <div className="screen-scroll">
           <EmptyState
             icon="error"
-            title={strings.reports.errorTitle}
-            body={strings.reports.errorBody}
+            title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.reports.errorTitle}
+            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.reports.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />
@@ -203,16 +204,6 @@ export function ReportsScreen() {
             <strong>{strings.reports.offlineTitle}</strong>
             <div>{strings.reports.offlineBody}</div>
           </Banner>
-        ) : null}
-
-        {!backendConfigured ? (
-          <Group>
-            <Row title="Outbox" trailing={`${outboxStats.size_kb} KB`} />
-            <Row
-              title="Last sync"
-              trailing={outboxStats.last_sync ? formatRelativeDate(outboxStats.last_sync) : 'Never'}
-            />
-          </Group>
         ) : null}
 
         <div className="reports-filters">

@@ -230,7 +230,7 @@ export function OnboardingScreen() {
         <div className="onboarding-controls">
           <div
             className="onboarding-dots"
-            role="tablist"
+            role="group"
             aria-label={strings.onboarding.stepProgress(step + 1, total)}
           >
             {STEPS.map((_, i) => (

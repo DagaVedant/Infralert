@@ -367,6 +367,7 @@ export function DemoScreen() {
       <p className="demo-sim-label" role="status">
         {strings.crowdDemo.simulated}
       </p>
+      <p className="demo-sim-disclaimer">{strings.crowdDemo.simulatedDisclaimer}</p>
 
       {(offline || mapFailed) && (
         <div className="demo-banner-wrap">

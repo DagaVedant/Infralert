@@ -32,6 +32,7 @@ export function HazardDetailScreen() {
   const [params] = useSearchParams();
   const state = useDemoState();
   const live = isLive(state);
+  const backendUnavailable = live && !backendConfigured;
   const driving = params.get('mode') === 'driving' || state === 'driving';
   const navigate = useNavigate();
   const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
@@ -62,8 +63,8 @@ export function HazardDetailScreen() {
 
   const loading = isLoading(state) ||
     (backendConfigured && live && remoteHazard === null && !remoteError);
-  const error = isError(state) || remoteError;
-  const hazard = backendConfigured && live ? remoteHazard : getHazard(id);
+  const error = isError(state) || remoteError || backendUnavailable;
+  const hazard = live ? remoteHazard : getHazard(id);
   const empty = isEmpty(state) || (!loading && !hazard);
   const offline = isOffline(state);
 
@@ -86,7 +87,7 @@ export function HazardDetailScreen() {
           <EmptyState
             icon="error"
             title={strings.hazard.errorTitle}
-            body={strings.hazard.errorBody}
+            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.hazard.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />
@@ -117,7 +118,7 @@ export function HazardDetailScreen() {
       ? strings.status.candidate
       : strings.status[hazard.status];
 
-  const photo = backendConfigured && live ? null : photoForHazardId(hazard.id);
+  const photo = live ? null : photoForHazardId(hazard.id);
   const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
 
   const vote = async (choice: 'still_there' | 'fixed' | 'not_pothole') => {
