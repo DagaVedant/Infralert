@@ -19,6 +19,8 @@ import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
 import { clearIncidents } from '../lib/incidentReports';
+import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings } from '../lib/settings';
+import { usePermissionStates } from '../lib/permissions';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
 import type { VehicleType } from '../data/types';
 import { strings } from '../strings';
@@ -36,12 +38,51 @@ function permissionStatusText(status: PermissionStatus): string {
   return strings.settings.actionAskInContext;
 }
 
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <span className="settings-stepper" role="group" aria-label={label}>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={strings.settings.decrease(label)}
+        disabled={value <= min}
+        onClick={() => onChange(Math.max(min, value - step))}
+      >
+        <Icon name="remove" size={20} />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={strings.settings.increase(label)}
+        disabled={value >= max}
+        onClick={() => onChange(Math.min(max, value + step))}
+      >
+        <Icon name="add" size={20} />
+      </button>
+    </span>
+  );
+}
+
 export function SettingsScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
   const snap = settingsSnapshot;
-  const [spoken, setSpoken] = useState(snap.spoken_alerts);
-  const [unit, setUnit] = useState(snap.distance_unit);
+  const [settings, updateSettings] = useSettings();
+  const realPermissions = usePermissionStates(isLive(state));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -139,7 +180,7 @@ export function SettingsScreen() {
 
         <Group heading={strings.settings.groupPermissions}>
           {perms.map(({ key, label }) => {
-            const status = snap.permissions[key];
+            const status = isLive(state) && realPermissions ? realPermissions[key] : snap.permissions[key];
             return (
               <Row
                 key={key}
@@ -165,8 +206,8 @@ export function SettingsScreen() {
             trailing={
               <Toggle
                 label={strings.settings.spokenAlerts}
-                checked={spoken}
-                onChange={setSpoken}
+                checked={settings.spokenAlerts}
+                onChange={(spokenAlerts) => updateSettings({ spokenAlerts })}
               />
             }
           />
@@ -175,29 +216,55 @@ export function SettingsScreen() {
             trailing={
               <Segmented
                 label={strings.settings.distanceUnit}
-                value={unit}
+                value={settings.distanceUnit}
                 options={[
                   { value: 'metric', label: strings.settings.unitMetric },
                   { value: 'imperial', label: strings.settings.unitImperial },
                 ]}
-                onChange={(v) => setUnit(v as 'metric' | 'imperial')}
+                onChange={(v) => updateSettings({ distanceUnit: v as 'metric' | 'imperial' })}
               />
             }
           />
           <Row
             title={strings.settings.mountHeight}
-            trailing={strings.settings.mountHeightValue(formatNumber(snap.mount_height_cm, 0))}
+            subtitle={strings.settings.mountHeightValue(formatNumber(settings.mountHeightCm, 0))}
+            trailing={
+              <Stepper
+                label={strings.settings.mountHeight}
+                value={settings.mountHeightCm}
+                {...SETTING_LIMITS.mountHeightCm}
+                onChange={(mountHeightCm) => updateSettings({ mountHeightCm })}
+              />
+            }
           />
           <Row
             title={strings.settings.cameraFov}
-            trailing={strings.settings.cameraFovValue(formatNumber(snap.camera_fov_deg, 0))}
+            subtitle={strings.settings.cameraFovValue(formatNumber(settings.cameraFovDeg, 0))}
+            trailing={
+              <Stepper
+                label={strings.settings.cameraFov}
+                value={settings.cameraFovDeg}
+                {...SETTING_LIMITS.cameraFovDeg}
+                onChange={(cameraFovDeg) => updateSettings({ cameraFovDeg })}
+              />
+            }
           />
         </Group>
 
         <Group heading={strings.settings.groupStorage}>
           <Row
             title={strings.settings.replayCap}
-            trailing={strings.settings.replayCapValue(formatNumber(snap.replay_cap_mb, 0))}
+            trailing={
+              <Segmented
+                label={strings.settings.replayCap}
+                value={String(settings.replayCapMb)}
+                options={REPLAY_CAP_OPTIONS.map((mb) => ({
+                  value: String(mb),
+                  label: strings.settings.replayCapValue(String(mb)),
+                }))}
+                onChange={(v) => updateSettings({ replayCapMb: Number(v) })}
+              />
+            }
           />
         </Group>
 
