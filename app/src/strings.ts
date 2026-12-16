@@ -797,6 +797,15 @@ export const strings = {
     statusCandidate: 'Pending',
     statusConfirmed: 'Confirmed',
     statusFixed: 'Possibly fixed',
+    repairNow: 'Repair now',
+    tallyTitle: 'Tally',
+    tallyJolts: 'Jolts sent',
+    tallyNew: 'New spots',
+    tallyConfirmed: 'Confirmed',
+    tallyMerged: 'Merged',
+    tallyFixed: 'Possibly fixed',
+    logTitle: 'Live log',
+    noHazardsYet: 'No spots yet. Each lap uploads as a trip, so hazards appear after the first laps.',
   },
 
   legal: {
