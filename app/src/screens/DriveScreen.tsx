@@ -15,7 +15,9 @@ import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
 import { saveLocalTrip } from '../lib/localDriveTrips';
-import { getVehicleType } from '../lib/vehicleProfile';
+import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
+import { HardHitDetector, totalG } from '../lib/hardHit';
+import { newIncidentId, saveIncident } from '../lib/incidentReports';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
 import {
   requestMotionAccess,
@@ -30,6 +32,25 @@ const CALIBRATE_MS = 2000;
 const AHEAD_M = 80;
 
 type Phase = 'ready' | 'calibrating' | 'watching' | 'paused' | 'summary';
+
+const INCIDENT_PHOTO_WIDTH = 480;
+
+/** A small JPEG of the current camera frame for an incident report, or null. */
+function grabFrame(video: HTMLVideoElement | null): string | null {
+  if (!video || video.videoWidth === 0 || video.videoHeight === 0) return null;
+  try {
+    const scale = Math.min(1, INCIDENT_PHOTO_WIDTH / video.videoWidth);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const context = canvas.getContext('2d');
+    if (!context) return null;
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.6);
+  } catch {
+    return null;
+  }
+}
 
 function makeTripSnapshot(
   id: string,
@@ -83,6 +104,7 @@ export function DriveScreen() {
   const [currentSpeedKmh, setCurrentSpeedKmh] = useState<number | null>(null);
   const [motionAvailable, setMotionAvailable] = useState(false);
   const [locationAvailable, setLocationAvailable] = useState(false);
+  const [incidentCount, setIncidentCount] = useState(0);
 
   const markSensorMissing = useCallback((sensor: 'motion' | 'location') => {
     setMissingSensors((prev) => (prev.includes(sensor) ? prev : [...prev, sensor]));
@@ -111,6 +133,9 @@ export function DriveScreen() {
   const phaseRef = useRef(phase);
   const motionSamplesRef = useRef<number[]>([]);
   const currentLocationRef = useRef<{ lat: number; lon: number } | null>(null);
+  const accuracyRef = useRef<number | null>(null);
+  const speedRef = useRef<number | null>(null);
+  const hardHitRef = useRef<HardHitDetector | null>(null);
   const liveTripIdRef = useRef('');
   const liveEventsRef = useRef<TripEvent[]>([]);
   const clipBufferRef = useRef<EventClipBuffer | null>(null);
@@ -131,6 +156,30 @@ export function DriveScreen() {
       setCameraError(true);
     }
   }, [motionAvailable]);
+
+  const recordIncident = useCallback((peakG: number, troughG: number, shape: TripEvent['shape']) => {
+    const location = currentLocationRef.current;
+    try {
+      saveIncident({
+        id: newIncidentId(),
+        createdAt: new Date().toISOString(),
+        tripId: liveTripIdRef.current || null,
+        lat: location?.lat ?? null,
+        lon: location?.lon ?? null,
+        accuracyM: location ? accuracyRef.current : null,
+        lane: null,
+        speedKmh: speedRef.current,
+        vehicleType: getVehicleType(),
+        peakG,
+        troughG,
+        shape,
+        photo: grabFrame(videoRef.current),
+      });
+      setIncidentCount((n) => n + 1);
+    } catch {
+      // storage is full: the drive keeps going without the report
+    }
+  }, []);
 
   const stopCamera = useCallback(() => {
     driveAliveRef.current = false;
@@ -314,6 +363,10 @@ export function DriveScreen() {
       currentLocationRef.current = null;
       hadDetectionRef.current = false;
       setLiveEventCount(0);
+      setIncidentCount(0);
+      accuracyRef.current = null;
+      speedRef.current = null;
+      hardHitRef.current = new HardHitDetector({ thresholdG: getVehicleProfile().reportFromG });
       setLiveDurationS(0);
       setMotionSamples([]);
       setCameraDetection(null);
@@ -329,8 +382,21 @@ export function DriveScreen() {
         }
         const listener = (event: DeviceMotionEvent) => {
           if (!driveAliveRef.current) return;
-          const value = event.accelerationIncludingGravity?.z;
+          const acceleration = event.accelerationIncludingGravity;
+          const value = acceleration?.z;
           if (typeof value !== 'number' || !Number.isFinite(value)) return;
+          if (
+            phaseRef.current === 'watching' &&
+            typeof acceleration?.x === 'number' &&
+            typeof acceleration?.y === 'number'
+          ) {
+            const hit = hardHitRef.current?.push(
+              event.timeStamp / 1000,
+              totalG(acceleration.x, acceleration.y, value),
+              speedRef.current,
+            );
+            if (hit) recordIncident(hit.peakOver1g, hit.troughOver1g, hit.shape);
+          }
           const samples = [...motionSamplesRef.current.slice(-63), value / 9.80665];
           motionSamplesRef.current = samples;
           setMotionSamples(samples);
@@ -351,6 +417,7 @@ export function DriveScreen() {
               lat: position.coords.latitude,
               lon: position.coords.longitude,
             };
+            accuracyRef.current = position.coords.accuracy;
             setLocationAvailable(true);
             locationWatchRef.current = navigator.geolocation.watchPosition(
               (next) => {
@@ -359,12 +426,14 @@ export function DriveScreen() {
                   lat: next.coords.latitude,
                   lon: next.coords.longitude,
                 };
-                setCurrentSpeedKmh(
-                  next.coords.speed == null ? null : next.coords.speed * 3.6,
-                );
+                accuracyRef.current = next.coords.accuracy;
+                speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
+                setCurrentSpeedKmh(speedRef.current);
               },
               () => {
-                if (driveAliveRef.current) setCurrentSpeedKmh(null);
+                if (!driveAliveRef.current) return;
+                speedRef.current = null;
+                setCurrentSpeedKmh(null);
               },
               { enableHighAccuracy: true, maximumAge: 2_000 },
             );
@@ -719,6 +788,13 @@ export function DriveScreen() {
                   title={strings.drive.events}
                   trailing={String(demoMode ? trips[0].events.length : liveEventCount)}
                 />
+                {!demoMode && incidentCount > 0 ? (
+                  <Row
+                    title={strings.incident.savedAfterTrip(incidentCount)}
+                    to="/reports/incidents"
+                    chevron
+                  />
+                ) : null}
                 {demoMode ? (
                   <>
                     <Row title={strings.drive.passes} trailing={String(trips[0].passes)} />

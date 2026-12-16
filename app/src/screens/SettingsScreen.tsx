@@ -18,6 +18,7 @@ import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '..
 import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
+import { clearIncidents } from '../lib/incidentReports';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
 import type { VehicleType } from '../data/types';
 import { strings } from '../strings';
@@ -25,6 +26,7 @@ import './SettingsScreen.css';
 
 async function clearLocalDriveData(): Promise<void> {
   clearLocalTrips();
+  clearIncidents();
   await clearAllTripClips();
 }
 

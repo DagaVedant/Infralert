@@ -16,6 +16,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '..
 import { formatRelativeDate } from '../lib/format';
 import { pendingReports, QUEUE_CHANGED } from '../lib/reportQueue';
 import { strings } from '../strings';
+import { IncidentReportsLink } from './incidents/IncidentReportsLink';
 import './ReportsScreen.css';
 
 type Filter = 'all' | ReportState;
@@ -166,6 +167,7 @@ export function ReportsScreen() {
       <div className="screen">
         <AppBar title={strings.reports.title} centerTitle />
         <div className="screen-scroll">
+          <IncidentReportsLink />
           <EmptyState
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.reports.errorTitle}
@@ -183,6 +185,7 @@ export function ReportsScreen() {
       <div className="screen">
         <AppBar title={strings.reports.title} centerTitle />
         <div className="screen-scroll">
+          <IncidentReportsLink />
           <EmptyState
             icon="assignment"
             title={strings.reports.emptyTitle}
@@ -205,6 +208,8 @@ export function ReportsScreen() {
             <div>{strings.reports.offlineBody}</div>
           </Banner>
         ) : null}
+
+        <IncidentReportsLink />
 
         <div className="reports-filters">
           <Segmented

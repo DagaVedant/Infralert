@@ -21,6 +21,8 @@ import { TripReviewScreen } from './screens/TripReviewScreen';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
+import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
+import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen';
 
 startReportQueueListener();
 
@@ -78,6 +80,8 @@ export function App() {
         <Route path="/replay/:id" element={<ReplayScreen />} />
         <Route path="/report" element={<ReportScreen />} />
         <Route path="/reports" element={<ReportsScreen />} />
+        <Route path="/reports/incidents" element={<IncidentReportsScreen />} />
+        <Route path="/reports/incidents/:id" element={<IncidentReportScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/privacy" element={<PrivacyPolicyScreen />} />
         <Route path="/settings/licenses" element={<LicensesScreen />} />
