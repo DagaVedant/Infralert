@@ -22,6 +22,6 @@ describe('privacy policy disclosures', () => {
     expect(within(page).getByText(/Google Maps/)).toBeTruthy();
     expect(within(page).getByText(/Open-Meteo/)).toBeTruthy();
     expect(within(page).getByText(/incident report.*saved on this device only/i)).toBeTruthy();
-    expect(within(page).getByText(/does not use an online search or routing API/)).toBeTruthy();
+    expect(within(page).getByText(/Valhalla routing server/)).toBeTruthy();
   });
 });

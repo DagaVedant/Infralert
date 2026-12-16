@@ -227,6 +227,14 @@ export function MapScreen() {
               <button type="button" className="fab" aria-label={strings.map.layers}>
                 <Icon name="layers" size={22} />
               </button>
+              <button
+                type="button"
+                className="fab"
+                aria-label={strings.navigate.open}
+                onClick={() => navigate('/navigate')}
+              >
+                <Icon name="directions" size={22} />
+              </button>
               <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
                 <Icon name="my_location" size={22} />
               </button>

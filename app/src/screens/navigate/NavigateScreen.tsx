@@ -1,0 +1,664 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AppBar } from '../../components/AppBar';
+import { Banner } from '../../components/Banner';
+import { Button } from '../../components/Button';
+import { Group } from '../../components/Group';
+import { HazardGlyph } from '../../components/HazardGlyph';
+import { Icon } from '../../components/Icon';
+import { Row } from '../../components/Row';
+import { hazards as demoHazards } from '../../data/mock';
+import type { Hazard } from '../../data/types';
+import { backendConfigured, fetchHazards } from '../../lib/backend';
+import { isLive, useDemoState } from '../../lib/demoState';
+import { bearingDeg, haversineM, type LatLon } from '../../lib/geo';
+import {
+  ARRIVED_M,
+  nextManeuver,
+  OffRouteDetector,
+  routeProgress,
+  TurnPrompter,
+  type NextManeuver,
+  type RouteProgress,
+} from '../../lib/navigation/guidance';
+import { HazardAlerter } from '../../lib/navigation/hazardAlerts';
+import {
+  formatArrival,
+  formatRouteDistance,
+  formatRouteTime,
+  maneuverIcon,
+  spokenMeters,
+} from '../../lib/navigation/format';
+import { clearRoute, loadRoute, saveRoute } from '../../lib/navigation/routeCache';
+import { rankRoutes, type RankedRoutes, type RouteReason } from '../../lib/navigation/routeChoice';
+import { hazardsOnRoute, summarizeRoute, type RouteHazard } from '../../lib/navigation/routeHazards';
+import { SpeechQueue } from '../../lib/navigation/speech';
+import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
+import { searchPlaces, type PhotonPlace } from '../../lib/photon';
+import { getVehicleType } from '../../lib/vehicleProfile';
+import { severityLabel, strings } from '../../strings';
+import { RouteMap } from './RouteMap';
+import './NavigateScreen.css';
+
+const t = strings.navigate;
+const SEARCH_DEBOUNCE_MS = 400;
+const HOLD_MS = 1000;
+const REROUTE_COOLDOWN_MS = 15_000;
+const SIM_SPEED_KMH = 40;
+const MIN_HEADING_SPEED_KMH = 5;
+/** Valhalla destination maneuvers */
+const ARRIVAL_TYPES = new Set([4, 5, 6]);
+
+type Phase = 'search' | 'choosing' | 'guiding' | 'arrived';
+
+function reasonText(reason: RouteReason): string {
+  if (reason.kind === 'fewer_hazards') return t.reasonFewer(reason.fewerHazards, reason.extraMinutes);
+  if (reason.kind === 'fastest_and_fewest') return t.reasonFastestAndFewest;
+  return t.reasonFastest;
+}
+
+function turnSpeech(next: NextManeuver, stage: number): string {
+  const verbal = next.maneuver.verbal || next.maneuver.instruction;
+  return stage <= 40 ? verbal : t.inDistance(spokenMeters(next.distanceM), verbal);
+}
+
+/** The point on the route at a distance from its start, and the travel direction there. */
+function pointAlong(route: Route, alongM: number): { position: LatLon; heading: number } {
+  const { points, cumulativeM } = route;
+  for (let i = 1; i < points.length; i += 1) {
+    if (cumulativeM[i]! >= alongM) {
+      const a = points[i - 1]!;
+      const b = points[i]!;
+      const span = cumulativeM[i]! - cumulativeM[i - 1]!;
+      const f = span > 0 ? (alongM - cumulativeM[i - 1]!) / span : 0;
+      return {
+        position: { lat: a.lat + (b.lat - a.lat) * f, lon: a.lon + (b.lon - a.lon) * f },
+        heading: bearingDeg(a, b),
+      };
+    }
+  }
+  const last = points[points.length - 1]!;
+  return { position: last, heading: bearingDeg(points[points.length - 2] ?? last, last) };
+}
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(typeof navigator === 'undefined' ? true : navigator.onLine);
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
+  return online;
+}
+
+export function NavigateScreen() {
+  const navigate = useNavigate();
+  const demo = useDemoState();
+  const live = isLive(demo);
+  const online = useOnline();
+  const vehicle = useMemo(getVehicleType, []);
+  const canSimulate = import.meta.env.DEV || !live;
+
+  const [phase, setPhase] = useState<Phase>('search');
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<PhotonPlace[]>([]);
+  const [searchState, setSearchState] = useState<'idle' | 'loading' | 'error' | 'done'>('idle');
+  const [origin, setOrigin] = useState<LatLon | null>(null);
+  const [locationError, setLocationError] = useState(false);
+  const [hazards, setHazards] = useState<Hazard[]>([]);
+  const [destination, setDestination] = useState<PhotonPlace | null>(null);
+  const [ranked, setRanked] = useState<RankedRoutes | null>(null);
+  const [routesLoading, setRoutesLoading] = useState(false);
+  const [routesError, setRoutesError] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeRoute, setActiveRoute] = useState<Route | null>(null);
+  const [position, setPosition] = useState<LatLon | null>(null);
+  const [progress, setProgress] = useState<RouteProgress | null>(null);
+  const [next, setNext] = useState<NextManeuver | null>(null);
+  const [rerouting, setRerouting] = useState(false);
+  const [rerouteError, setRerouteError] = useState(false);
+  const [simulated, setSimulated] = useState(false);
+  const [holdPct, setHoldPct] = useState(0);
+  const [announce, setAnnounce] = useState('');
+  const [cached] = useState(loadRoute);
+
+  const speech = useRef<SpeechQueue | null>(null);
+  const alerter = useRef(new HazardAlerter());
+  const prompter = useRef(new TurnPrompter());
+  const offRoute = useRef(new OffRouteDetector());
+  const routeRef = useRef<Route | null>(null);
+  const destinationRef = useRef<PhotonPlace | null>(null);
+  const routeHazardsRef = useRef<RouteHazard[]>([]);
+  const lastAlong = useRef(0);
+  const lastFix = useRef<LatLon | null>(null);
+  const heading = useRef<number | null>(null);
+  const lastReroute = useRef(0);
+  const reroutingRef = useRef(false);
+  const watchId = useRef<number | null>(null);
+  const simTimer = useRef<number | null>(null);
+  const simAlong = useRef(0);
+  const wakeLock = useRef<{ release(): Promise<void> } | null>(null);
+  const holdRaf = useRef<number | null>(null);
+  const holdStart = useRef<number | null>(null);
+
+  const say = useCallback((text: string, kind: 'turn' | 'hazard' | 'info') => {
+    speech.current ??= new SpeechQueue();
+    speech.current.say(text, kind);
+    setAnnounce(text);
+  }, []);
+
+  // hazards for route choice and alerts: live data, or the demo set in a preview
+  useEffect(() => {
+    if (!live) {
+      setHazards(demoHazards);
+      return;
+    }
+    if (!backendConfigured) return;
+    let active = true;
+    fetchHazards()
+      .then((items) => {
+        if (active) setHazards(items);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [live]);
+
+  // starting point for search bias and routing
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocationError(true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setOrigin({ lat: coords.latitude, lon: coords.longitude });
+        setLocationError(false);
+      },
+      () => setLocationError(true),
+      { enableHighAccuracy: true, maximumAge: 30_000, timeout: 10_000 },
+    );
+  }, []);
+
+  // place search, debounced
+  useEffect(() => {
+    if (phase !== 'search') return;
+    const text = query.trim();
+    if (text.length < 3) {
+      setResults([]);
+      setSearchState('idle');
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      setSearchState('loading');
+      searchPlaces(text, origin, controller.signal)
+        .then((places) => {
+          if (controller.signal.aborted) return;
+          setResults(places);
+          setSearchState('done');
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSearchState('error');
+        });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [query, origin, phase]);
+
+  const loadRoutes = useCallback(
+    (place: PhotonPlace) => {
+      setDestination(place);
+      destinationRef.current = place;
+      setPhase('choosing');
+      setRanked(null);
+      setRoutesError(false);
+      if (!origin) {
+        setLocationError(true);
+        return;
+      }
+      setRoutesLoading(true);
+      fetchRoutes(origin, place, vehicle)
+        .then((routes) => {
+          const result = rankRoutes(routes.map((route) => summarizeRoute(route, hazards, vehicle)));
+          setRanked(result);
+          setSelectedId(result.routes[0]?.route.id ?? null);
+        })
+        .catch(() => setRoutesError(true))
+        .finally(() => setRoutesLoading(false));
+    },
+    [origin, hazards, vehicle],
+  );
+
+  const stopTracking = useCallback(() => {
+    if (watchId.current !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId.current);
+    watchId.current = null;
+    if (simTimer.current !== null) window.clearInterval(simTimer.current);
+    simTimer.current = null;
+    const lock = wakeLock.current;
+    wakeLock.current = null;
+    if (lock) void lock.release().catch(() => undefined);
+  }, []);
+
+  useEffect(
+    () => () => {
+      stopTracking();
+      speech.current?.clear();
+    },
+    [stopTracking],
+  );
+
+  const applyRoute = useCallback(
+    (route: Route) => {
+      routeRef.current = route;
+      routeHazardsRef.current = hazardsOnRoute(route, hazards);
+      lastAlong.current = 0;
+      prompter.current.reset();
+      offRoute.current.reset();
+      setActiveRoute(route);
+      if (destinationRef.current) saveRoute(destinationRef.current, route);
+    },
+    [hazards],
+  );
+
+  const reroute = useCallback(
+    (from: LatLon) => {
+      const target = destinationRef.current;
+      if (!target || reroutingRef.current) return;
+      if (Date.now() - lastReroute.current < REROUTE_COOLDOWN_MS) return;
+      lastReroute.current = Date.now();
+      reroutingRef.current = true;
+      setRerouting(true);
+      setRerouteError(false);
+      say(t.recalculating, 'turn');
+      fetchRoutes(from, target, vehicle, { alternates: 0, heading: heading.current })
+        .then(([route]) => {
+          if (route) applyRoute(route);
+        })
+        .catch(() => setRerouteError(true))
+        .finally(() => {
+          reroutingRef.current = false;
+          setRerouting(false);
+          offRoute.current.reset();
+        });
+    },
+    [say, applyRoute, vehicle],
+  );
+
+  const onFix = useCallback(
+    (here: LatLon, speedKmh: number | null, rawHeading: number | null, accuracyM: number | null) => {
+      const route = routeRef.current;
+      if (!route) return;
+      setPosition(here);
+
+      // GPS course is noise when slow (spec 7.2); otherwise use it, or the bearing between fixes
+      if (speedKmh !== null && speedKmh >= MIN_HEADING_SPEED_KMH && rawHeading !== null && Number.isFinite(rawHeading)) {
+        heading.current = rawHeading;
+        lastFix.current = here;
+      } else if (!lastFix.current) {
+        lastFix.current = here;
+      } else if (haversineM(lastFix.current, here) >= 10) {
+        heading.current = bearingDeg(lastFix.current, here);
+        lastFix.current = here;
+      } else if (speedKmh !== null && speedKmh < MIN_HEADING_SPEED_KMH) {
+        heading.current = null;
+      }
+
+      const current = routeProgress(route, here, lastAlong.current);
+      lastAlong.current = current.alongM;
+      setProgress(current);
+
+      if (current.remainingM <= ARRIVED_M) {
+        say(t.arrivedSpoken, 'turn');
+        stopTracking();
+        clearRoute();
+        setPhase('arrived');
+        return;
+      }
+
+      if (offRoute.current.update(current.offRouteM, accuracyM)) {
+        reroute(here);
+        return;
+      }
+
+      const upcoming = nextManeuver(route, current.alongM);
+      setNext(upcoming);
+      const prompt = prompter.current.check(upcoming);
+      // arrival is spoken once, when the driver actually gets there
+      if (prompt && upcoming && !ARRIVAL_TYPES.has(upcoming.maneuver.type)) {
+        say(turnSpeech(upcoming, prompt.stage), 'turn');
+      }
+
+      const alerts = alerter.current.check(
+        here,
+        heading.current,
+        speedKmh,
+        routeHazardsRef.current.map((h) => h.hazard),
+        vehicle,
+      );
+      for (const alert of alerts) {
+        say(t.hazardSpoken(strings.category[alert.hazard.category], spokenMeters(alert.distanceM)), 'hazard');
+      }
+    },
+    [reroute, say, stopTracking, vehicle],
+  );
+
+  const startGuidance = useCallback(
+    async (route: Route, simulate: boolean) => {
+      applyRoute(route);
+      alerter.current.reset();
+      lastFix.current = null;
+      heading.current = null;
+      setSimulated(simulate);
+      setPhase('guiding');
+      setRerouteError(false);
+      say(route.maneuvers[0]?.verbal ?? t.start, 'turn');
+
+      if (simulate) {
+        simAlong.current = 0;
+        simTimer.current = window.setInterval(() => {
+          const active = routeRef.current;
+          if (!active) return;
+          simAlong.current += SIM_SPEED_KMH / 3.6;
+          const along = Math.min(simAlong.current, active.cumulativeM[active.cumulativeM.length - 1]!);
+          const { position: p, heading: h } = pointAlong(active, along);
+          onFix(p, SIM_SPEED_KMH, h, 5);
+        }, 1000);
+      } else if (navigator.geolocation) {
+        watchId.current = navigator.geolocation.watchPosition(
+          ({ coords }) =>
+            onFix(
+              { lat: coords.latitude, lon: coords.longitude },
+              coords.speed === null ? null : coords.speed * 3.6,
+              coords.heading,
+              coords.accuracy,
+            ),
+          () => setLocationError(true),
+          { enableHighAccuracy: true, maximumAge: 1_000 },
+        );
+      }
+
+      const lockApi = (navigator as Navigator & {
+        wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> };
+      }).wakeLock;
+      try {
+        wakeLock.current = (await lockApi?.request('screen')) ?? null;
+      } catch {
+        wakeLock.current = null;
+      }
+    },
+    [onFix, say, applyRoute],
+  );
+
+  const endGuidance = useCallback(() => {
+    stopTracking();
+    speech.current?.clear();
+    clearRoute();
+    routeRef.current = null;
+    setActiveRoute(null);
+    setProgress(null);
+    setNext(null);
+    setPhase('search');
+  }, [stopTracking]);
+
+  const clearHold = useCallback(() => {
+    if (holdRaf.current !== null) cancelAnimationFrame(holdRaf.current);
+    holdRaf.current = null;
+    holdStart.current = null;
+    setHoldPct(0);
+  }, []);
+
+  const startHold = useCallback(() => {
+    clearHold();
+    holdStart.current = performance.now();
+    const tick = (now: number) => {
+      if (holdStart.current === null) return;
+      const pct = Math.min(100, ((now - holdStart.current) / HOLD_MS) * 100);
+      setHoldPct(pct);
+      if (pct >= 100) {
+        clearHold();
+        endGuidance();
+        return;
+      }
+      holdRaf.current = requestAnimationFrame(tick);
+    };
+    holdRaf.current = requestAnimationFrame(tick);
+  }, [clearHold, endGuidance]);
+
+  const selected = ranked?.routes.find((s) => s.route.id === selectedId) ?? null;
+  const routeHazardsAhead = activeRoute && progress
+    ? routeHazardsRef.current.filter((h) => h.alongM > progress.alongM).length
+    : 0;
+
+  if (phase === 'guiding' && activeRoute) {
+    const following = next ? routeHazardsRef.current : [];
+    return (
+      <div className="screen nav-screen nav-screen--guiding">
+        <div className="nav-turn" role="status">
+          <Icon name={maneuverIcon(next?.maneuver.type ?? 0)} size={40} />
+          <div className="nav-turn__text">
+            <span className="nav-turn__distance">{next ? formatRouteDistance(next.distanceM) : ''}</span>
+            <span className="nav-turn__instruction">
+              {rerouting ? t.recalculating : next?.maneuver.instruction ?? activeRoute.maneuvers[0]?.instruction}
+            </span>
+          </div>
+          {simulated ? <span className="nav-badge">{t.simulated}</span> : null}
+        </div>
+        <div className="sr-only" aria-live="polite">{announce}</div>
+
+        {!online ? <Banner variant="offline">{t.offlineGuidance}</Banner> : null}
+        {rerouteError ? <Banner variant="error">{t.rerouteFailed}</Banner> : null}
+        {simulated ? <p className="nav-note">{t.simulatedNote}</p> : null}
+
+        <RouteMap
+          routes={[activeRoute]}
+          selectedId={activeRoute.id}
+          hazards={following}
+          position={position}
+          follow
+          label={t.title}
+        />
+
+        <div className="nav-stats">
+          <div>
+            <span className="nav-stats__num">{formatRouteDistance(progress?.remainingM ?? activeRoute.distanceM)}</span>
+            <span className="nav-stats__label">{t.remaining}</span>
+          </div>
+          <div>
+            <span className="nav-stats__num">{formatArrival(progress?.remainingS ?? activeRoute.durationS)}</span>
+            <span className="nav-stats__label">{t.arrival}</span>
+          </div>
+          <div>
+            <span className="nav-stats__num">{progress ? routeHazardsAhead : routeHazardsRef.current.length}</span>
+            <span className="nav-stats__label">{t.hazardsAhead}</span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="hold-stop"
+          aria-label={t.holdToEnd}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            startHold();
+          }}
+          onPointerUp={clearHold}
+          onPointerCancel={clearHold}
+          onKeyDown={(e) => {
+            if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startHold();
+          }}
+          onKeyUp={clearHold}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <span className="hold-stop__fill" style={{ width: `${holdPct}%` }} aria-hidden="true" />
+          <span className="hold-stop__label">{t.holdToEnd}</span>
+        </button>
+      </div>
+    );
+  }
+
+  if (phase === 'arrived') {
+    return (
+      <div className="screen nav-screen">
+        <AppBar title={t.title} showBack onBack={() => navigate('/map')} />
+        <div className="screen-scroll">
+          <div className="nav-arrived" role="status">
+            <Icon name="flag" size={40} />
+            <h2>{t.arrivedTitle}</h2>
+            {destination ? <p>{destination.name}</p> : null}
+          </div>
+          <Button variant="primary" onClick={() => navigate('/map')}>{t.done}</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'choosing') {
+    return (
+      <div className="screen nav-screen">
+        <AppBar title={t.chooseTitle} showBack onBack={() => setPhase('search')} />
+        <div className="screen-scroll">
+          {destination ? <p className="nav-destination">{t.destinationLabel(destination.name)}</p> : null}
+          {locationError ? <Banner variant="error">{t.needLocation}</Banner> : null}
+          {routesError ? <Banner variant="error">{t.routesFailed}</Banner> : null}
+          {routesLoading ? <p className="nav-note" role="status">{t.findingRoutes}</p> : null}
+
+          {ranked && ranked.routes.length > 0 ? (
+            <>
+              <RouteMap
+                routes={ranked.routes.map((s) => s.route)}
+                selectedId={selectedId}
+                hazards={selected?.hazards ?? []}
+                position={origin}
+                follow={false}
+                label={t.chooseTitle}
+              />
+              <div className="nav-routes" role="radiogroup" aria-label={t.chooseTitle}>
+                {ranked.routes.map((summary, i) => (
+                  <label key={summary.route.id} className="nav-route">
+                    <input
+                      type="radio"
+                      name="route"
+                      checked={selectedId === summary.route.id}
+                      onChange={() => setSelectedId(summary.route.id)}
+                    />
+                    <span className="nav-route__body">
+                      <span className="nav-route__title">
+                        {t.routeLabel(i + 1)}
+                        {i === 0 ? <span className="nav-badge">{t.recommended}</span> : null}
+                      </span>
+                      <span className="nav-route__summary">
+                        {t.routeSummary(formatRouteTime(summary.route.durationS), formatRouteDistance(summary.route.distanceM))}
+                      </span>
+                      <span className="nav-route__hazards">{t.hazardCount(summary.hazards.length)}</span>
+                      {i === 0 ? <span className="nav-route__reason">{reasonText(ranked.reason)}</span> : null}
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="nav-note">{t.hazardsWeighted(strings.vehicle.types[vehicle])}</p>
+
+              {selected && selected.hazards.length > 0 ? (
+                <Group heading={t.hazardsOnRoute}>
+                  {selected.hazards.map(({ hazard, alongM }) => (
+                    <Row
+                      key={hazard.id}
+                      leading={<HazardGlyph category={hazard.category} status={hazard.status} severity={hazard.severity} />}
+                      title={`${strings.category[hazard.category]}, ${severityLabel(hazard.severity)}`}
+                      subtitle={formatRouteDistance(alongM)}
+                    />
+                  ))}
+                </Group>
+              ) : null}
+
+              <p className="nav-note">{t.screenOn} {t.noTraffic}</p>
+              <div className="nav-actions">
+                <Button
+                  variant="primary"
+                  disabled={!selected}
+                  onClick={() => selected && void startGuidance(selected.route, false)}
+                >
+                  {t.start}
+                </Button>
+                {canSimulate ? (
+                  <Button
+                    variant="secondary"
+                    disabled={!selected}
+                    onClick={() => selected && void startGuidance(selected.route, true)}
+                  >
+                    {t.simulate}
+                  </Button>
+                ) : null}
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="screen nav-screen">
+      <AppBar title={t.title} showBack onBack={() => navigate('/map')} />
+      <div className="screen-scroll">
+        <label className="nav-search">
+          <span className="nav-search__label">{t.searchLabel}</span>
+          <span className="nav-search__field">
+            <Icon name="search" size={22} />
+            <input
+              type="search"
+              value={query}
+              placeholder={t.searchPlaceholder}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+            />
+          </span>
+        </label>
+
+        {locationError ? <Banner variant="info">{t.needLocation}</Banner> : null}
+        {searchState === 'error' ? <Banner variant="error">{t.searchFailed}</Banner> : null}
+        {searchState === 'loading' ? <p className="nav-note" role="status">{t.searching}</p> : null}
+        {searchState === 'done' && results.length === 0 ? <p className="nav-note">{t.noResults}</p> : null}
+
+        {cached && query.trim().length === 0 ? (
+          <Group>
+            <Row
+              leading={<Icon name="navigation" />}
+              title={t.resume(cached.destination.name)}
+              chevron
+              onClick={() => {
+                setDestination(cached.destination);
+                destinationRef.current = cached.destination;
+                void startGuidance(cached.route, false);
+              }}
+            />
+          </Group>
+        ) : null}
+
+        {results.length > 0 ? (
+          <Group>
+            {results.map((place) => (
+              <Row
+                key={`${place.lat},${place.lon},${place.name}`}
+                leading={<Icon name="place" />}
+                title={place.name}
+                subtitle={place.detail || undefined}
+                chevron
+                onClick={() => loadRoutes(place)}
+              />
+            ))}
+          </Group>
+        ) : null}
+
+        <p className="nav-note">{t.privacyNote}</p>
+      </div>
+    </div>
+  );
+}
