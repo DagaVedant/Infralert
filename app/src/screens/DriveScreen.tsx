@@ -8,6 +8,7 @@ import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
+import { frameIntervalMs } from '../lib/vision/powerSaver';
 import { lightingFromLuma, mountProblem, type Lighting, type MountProblem } from '../lib/vision/frameStats';
 import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
@@ -30,6 +31,7 @@ import { strings } from '../strings';
 const HOLD_MS = 1000;
 const CALIBRATE_MS = 2000;
 const AHEAD_M = 80;
+const DIM_AFTER_MS = 20_000;
 
 type Phase = 'ready' | 'calibrating' | 'watching' | 'paused' | 'summary';
 
@@ -83,6 +85,9 @@ export function DriveScreen() {
   const lightingRef = useRef<Lighting>('good');
   const [mountIssue, setMountIssue] = useState<MountProblem>(null);
   const mountCountRef = useRef(0);
+  const speedRef = useRef<number | null>(null);
+  const batteryRef = useRef<{ level: number; charging: boolean } | null>(null);
+  const [dimmed, setDimmed] = useState(false);
   const [cameraDetection, setCameraDetection] = useState<CameraDetection | null>(null);
   const [motionSamples, setMotionSamples] = useState<number[]>([]);
   const [liveDurationS, setLiveDurationS] = useState(0);
@@ -123,6 +128,39 @@ export function DriveScreen() {
   const liveEventsRef = useRef<TripEvent[]>([]);
   const clipBufferRef = useRef<EventClipBuffer | null>(null);
   phaseRef.current = phase;
+
+  useEffect(() => {
+    if (!cameraStarted) return;
+    let active = true;
+    const nav = navigator as Navigator & {
+      getBattery?: () => Promise<{ level: number; charging: boolean }>;
+    };
+    nav.getBattery?.().then((battery) => {
+      if (active) batteryRef.current = { level: battery.level, charging: battery.charging };
+    }).catch(() => undefined);
+    return () => {
+      active = false;
+      batteryRef.current = null;
+    };
+  }, [cameraStarted]);
+
+  useEffect(() => {
+    if (!cameraStarted || phase !== 'watching') {
+      setDimmed(false);
+      return;
+    }
+    let timer = window.setTimeout(() => setDimmed(true), DIM_AFTER_MS);
+    const wake = () => {
+      window.clearTimeout(timer);
+      setDimmed(false);
+      timer = window.setTimeout(() => setDimmed(true), DIM_AFTER_MS);
+    };
+    window.addEventListener('pointerdown', wake);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('pointerdown', wake);
+    };
+  }, [cameraStarted, phase]);
 
   const persistCurrentTrip = useCallback(() => {
     if (!liveTripIdRef.current || !startedAtRef.current) return;
@@ -326,6 +364,12 @@ export function DriveScreen() {
             }
           }
         },
+        () =>
+          frameIntervalMs({
+            speedKmh: speedRef.current,
+            batteryLevel: batteryRef.current?.level ?? null,
+            charging: batteryRef.current?.charging ?? null,
+          }),
       );
       if (!driveAliveRef.current) {
         session.stop();
@@ -396,9 +440,8 @@ export function DriveScreen() {
                   if (step < 500) distanceRef.current += step;
                 }
                 currentLocationRef.current = point;
-                setCurrentSpeedKmh(
-                  next.coords.speed == null ? null : next.coords.speed * 3.6,
-                );
+                speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
+                setCurrentSpeedKmh(speedRef.current);
               },
               () => {
                 if (driveAliveRef.current) setCurrentSpeedKmh(null);
@@ -615,6 +658,9 @@ export function DriveScreen() {
             <strong>{strings.drive.sensorNoticeTitle}</strong>
             <div>{strings.drive.sensorNoticeBody(sensorNoticeNames)}</div>
           </Banner>
+        ) : null}
+        {dimmed ? (
+          <div className="drive-dim" role="presentation" aria-hidden="true" />
         ) : null}
         {mountIssue && cameraStarted ? (
           <Banner variant="info">

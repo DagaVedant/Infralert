@@ -1,4 +1,5 @@
 import { createCameraDetector } from './cameraDetector';
+import { NORMAL_FRAME_MS } from './powerSaver';
 import { analyzeFrame, type FrameStats } from './frameStats';
 import type { CameraDetection } from './modelPostprocess';
 
@@ -13,6 +14,7 @@ export async function startDriveCamera(
   onError: (message: string) => void,
   onSession?: (session: DriveCameraSession) => void,
   onFrameStats?: (stats: FrameStats) => void,
+  getFrameIntervalMs: () => number = () => NORMAL_FRAME_MS,
 ): Promise<DriveCameraSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('Camera capture is not supported by this browser');
@@ -89,7 +91,7 @@ export async function startDriveCamera(
         sampleStats();
       }
       if (
-        now - lastFrameAt >= 500 &&
+        now - lastFrameAt >= getFrameIntervalMs() &&
         video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
       ) {
         lastFrameAt = now;
