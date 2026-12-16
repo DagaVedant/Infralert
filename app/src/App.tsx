@@ -21,6 +21,7 @@ import { TripReviewScreen } from './screens/TripReviewScreen';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
+import { PriorityListScreen } from './screens/priority/PriorityListScreen';
 import { NavigateScreen } from './screens/navigate/NavigateScreen';
 import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
 import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen';
@@ -78,6 +79,7 @@ export function App() {
         <Route path="/hazard/:id" element={<HazardDetailScreen />} />
         <Route path="/drive" element={<DriveScreen />} />
         <Route path="/navigate" element={<NavigateScreen />} />
+        <Route path="/priority" element={<PriorityListScreen />} />
         <Route path="/trip/:id/review" element={<TripReviewScreen />} />
         <Route path="/replay/:id" element={<ReplayScreen />} />
         <Route path="/report" element={<ReportScreen />} />

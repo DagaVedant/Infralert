@@ -437,6 +437,37 @@ export const strings = {
     other: 'Other',
   },
 
+  priority: {
+    title: 'Road crew priority list',
+    settingsRow: 'Road crew priority list',
+    intro:
+      'Confirmed hazards, most urgent first. Ranked by severity score times log2(1 + trips), oldest first when tied. No sign-in needed.',
+    notice: 'Community-reported data. It may be incomplete and is not a filed service request.',
+    filterSeverity: 'Severity',
+    filterArea: 'Area',
+    allSeverities: 'All',
+    allAreas: 'All areas',
+    within: (km: number) => `Within ${km} km of me`,
+    locating: 'Finding your location',
+    locationFailed: 'Your location is unavailable, so every area is shown.',
+    count: (shown: number, total: number) => `${shown} of ${total} confirmed hazards`,
+    rowTitle: (rank: number, category: string, severity: string) => `${rank}. ${category}, ${severity}`,
+    rowDetail: (trips: number, firstSeen: string) =>
+      `${trips} trip${trips === 1 ? '' : 's'}, first seen ${firstSeen}`,
+    roadLooking: 'Looking up road',
+    roadUnknown: 'Road unknown',
+    mapLink: 'Open map',
+    mapLinkLabel: (rank: number) => `Open hazard ${rank} on OpenStreetMap`,
+    downloadCsv: 'Download CSV',
+    downloadGeoJson: 'Download GeoJSON',
+    roadNote: 'Road names come from Photon (komoot), which receives the hazard locations, not yours.',
+    photosNote: 'Hazard photos are not shown yet.',
+    emptyTitle: 'No confirmed hazards',
+    emptyBody: 'Nothing matches these filters. Try all areas or all severities.',
+    errorTitle: 'The list could not load',
+    errorBody: 'Check your connection, then try again.',
+  },
+
   navigate: {
     title: 'Directions',
     open: 'Directions',
@@ -686,7 +717,7 @@ export const strings = {
       },
       {
         heading: 'Where information goes',
-        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance.',
+        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
       },
       {
         heading: 'Storage and deletion',

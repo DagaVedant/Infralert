@@ -221,6 +221,7 @@ export function SettingsScreen() {
               }).finally(() => setExporting(false));
             }}
           />
+          <Row title={strings.priority.settingsRow} chevron to="/priority" />
           <Row
             title={<span className="settings-danger">{strings.settings.deleteMyData}</span>}
             chevron
