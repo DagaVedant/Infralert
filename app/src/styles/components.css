@@ -1139,3 +1139,53 @@ button.row:hover {
   bottom: auto;
   top: 100%;
 }
+
+/* Vehicle picker (onboarding and settings) */
+.vehicle-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+
+.vehicle-picker__legend {
+  font: var(--t-foot);
+  color: var(--muted);
+  margin-bottom: var(--s2);
+}
+
+.vehicle-picker__option {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s3);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.vehicle-picker__option:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.vehicle-picker__option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+.vehicle-picker__text {
+  display: grid;
+}
+
+.vehicle-picker__name {
+  font-weight: 600;
+}
+
+.vehicle-picker__hint {
+  font: var(--t-foot);
+  color: var(--muted);
+}

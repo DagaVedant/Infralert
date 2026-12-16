@@ -10,6 +10,7 @@ import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
+import { VehiclePicker } from '../components/VehiclePicker';
 import { settingsSnapshot, type PermissionStatus } from '../data/mock';
 import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
 import { formatNumber } from '../lib/format';
@@ -17,6 +18,8 @@ import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '..
 import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
+import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
+import type { VehicleType } from '../data/types';
 import { strings } from '../strings';
 import './SettingsScreen.css';
 
@@ -44,6 +47,8 @@ export function SettingsScreen() {
   const [settingsError, setSettingsError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
+  const [vehicle, setVehicle] = useState<VehicleType>(getVehicleType);
+  const [vehicleOpen, setVehicleOpen] = useState(false);
 
   useEffect(() => {
     if (!toast) return;
@@ -146,6 +151,13 @@ export function SettingsScreen() {
         </Group>
 
         <Group heading={strings.settings.groupDrive}>
+          <Row
+            title={strings.vehicle.settingsRow}
+            subtitle={strings.vehicle.alertsFrom[getVehicleProfile(vehicle).alertsFrom]}
+            trailing={strings.vehicle.types[vehicle]}
+            chevron
+            onClick={() => setVehicleOpen(true)}
+          />
           <Row
             title={strings.settings.spokenAlerts}
             trailing={
@@ -289,6 +301,41 @@ export function SettingsScreen() {
           ) : null}
         </Group>
       </div>
+
+      {vehicleOpen ? (
+        <div
+          className="settings-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-vehicle-title"
+        >
+          <div className="settings-sheet__panel">
+            <h2 id="settings-vehicle-title" className="settings-sheet__title">
+              {strings.vehicle.title}
+            </h2>
+            <VehiclePicker
+              name="settings-vehicle-type"
+              value={vehicle}
+              onChange={(type) => {
+                setVehicle(type);
+                setVehicleType(type);
+              }}
+            />
+            <p className="settings-sheet__body">{strings.vehicle.untunedNote}</p>
+            <div className="settings-sheet__actions">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setVehicleOpen(false);
+                  setToast(strings.vehicle.saved(strings.vehicle.types[vehicle]));
+                }}
+              >
+                {strings.vehicle.done}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {confirmDelete ? (
         <div

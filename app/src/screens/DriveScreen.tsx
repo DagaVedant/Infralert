@@ -15,6 +15,7 @@ import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
 import { saveLocalTrip } from '../lib/localDriveTrips';
+import { getVehicleType } from '../lib/vehicleProfile';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
 import {
   requestMotionAccess,
@@ -40,6 +41,7 @@ function makeTripSnapshot(
     id,
     started_at: new Date(startedAt).toISOString(),
     vehicle: 'car',
+    vehicle_type: getVehicleType(),
     imu_active: motionActive,
     camera_active: true,
     mount_shifts: 0,

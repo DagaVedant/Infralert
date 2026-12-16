@@ -317,6 +317,10 @@ export const strings = {
         title: 'Permissions and safe mounting',
         body: 'Camera access is needed for road-image detection; motion access helps recognize road impacts; location adds a place to reports. We ask only when you start a feature that needs access. If you deny access, that feature cannot run; change the permission in your browser or device settings, or continue without it. Secure the phone mount before starting, and never handle the phone while moving.',
       },
+      {
+        title: 'Pick your vehicle',
+        body: 'A pothole that a truck rolls over can damage a motorcycle. Your vehicle sets which hazards you are warned about and how hard a hit must be to save an incident report. You can change it later in Settings.',
+      },
     ],
     emptyTitle: 'Onboarding is empty',
     emptyBody: 'Continue to the map to start watching the road.',
@@ -431,6 +435,27 @@ export const strings = {
     signal: 'Signal',
     animal: 'Animal',
     other: 'Other',
+  },
+
+  vehicle: {
+    title: 'Your vehicle',
+    pickerLabel: 'Vehicle type',
+    settingsRow: 'Vehicle',
+    untunedNote: 'Alert and report levels are starting guesses and have not been tuned on real drives yet.',
+    types: {
+      sedan: 'Sedan',
+      sports: 'Sports or lowered car',
+      suv: 'SUV',
+      truck: 'Truck or pickup',
+      motorcycle: 'Motorcycle',
+    },
+    alertsFrom: {
+      low: 'Warns about every confirmed hazard',
+      medium: 'Warns about medium and high hazards',
+      high: 'Warns about high hazards only',
+    },
+    saved: (name: string) => `Vehicle set to ${name}.`,
+    done: 'Done',
   },
 
   // --- Task 2C: Replay, Recorder, Bench, Crowd demo ---

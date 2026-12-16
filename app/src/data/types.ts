@@ -22,6 +22,9 @@ export type ReportState = 'draft' | 'queued' | 'submitted' | 'failed';
 
 export type Vehicle = 'car' | 'bike' | 'walk' | 'bench';
 
+/** Vehicle profile picked at onboarding (spec 30.2). */
+export type VehicleType = 'sedan' | 'sports' | 'suv' | 'truck' | 'motorcycle';
+
 interface ScoreParts {
   model: number;
   crowd: number;
@@ -77,6 +80,7 @@ export interface Trip {
   id: string;
   started_at: string;
   vehicle: Vehicle;
+  vehicle_type?: VehicleType;
   imu_active: boolean;
   camera_active: boolean;
   mount_shifts: number;
