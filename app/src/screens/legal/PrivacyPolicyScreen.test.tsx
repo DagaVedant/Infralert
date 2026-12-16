@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { PrivacyPolicyScreen } from './PrivacyPolicyScreen';
@@ -13,13 +13,32 @@ describe('privacy policy disclosures', () => {
     );
 
     const page = screen.getByRole('heading', { name: 'Privacy policy' }).parentElement!;
-    expect(within(page).getByText(/13 or older/)).toBeTruthy();
-    expect(within(page).getByText(/current report screen does not collect or attach photos/i)).toBeTruthy();
-    expect(within(page).getByText(/location.*not continuously uploaded/i)).toBeTruthy();
-    expect(within(page).getByText(/no automatic expiry/)).toBeTruthy();
-    expect(within(page).getByText(/does not collect or upload report photos/i)).toBeTruthy();
-    expect(within(page).getByText(/OpenFreeMap/)).toBeTruthy();
-    expect(within(page).getByText(/Google Maps/)).toBeTruthy();
-    expect(within(page).getByText(/does not use a weather provider or an online search or routing API/)).toBeTruthy();
+    const text = page.textContent ?? '';
+
+    expect(text).not.toMatch(/[;:]/);
+    expect(text).not.toMatch(/[^\x00-\x7F]/);
+    expect(text).toMatch(/13 or older/);
+    expect(text).toMatch(/does not ask your age or date of birth/);
+    expect(text).toMatch(/does not collect an email address/);
+    expect(text).toMatch(/The report screen does not collect photos/);
+    expect(text).toMatch(/does not upload report photos/);
+    expect(text).toMatch(/Event clips stay on this phone and are not uploaded/);
+    expect(text).toMatch(/Location is not uploaded as a continuous history/);
+    expect(text).toMatch(/A report uploads only the point you confirm/);
+    expect(text).toMatch(/optional notes/);
+    expect(text).toMatch(/Still there, Fixed, or Not a pothole/);
+    expect(text).toMatch(/stored in Supabase/);
+    expect(text).toMatch(/stay on this phone/);
+    expect(text).toMatch(/Delete my data/);
+    expect(text).toMatch(/after 30 days/);
+    expect(text).toMatch(/after 14 days/);
+    expect(text).toMatch(/after 7 days/);
+    expect(text).toMatch(/deleted after 1 day/);
+    expect(text).toMatch(/Clearing site data does not delete server records/);
+    expect(text).toMatch(/does not use a search service/);
+    expect(text).toMatch(/does not use a routing service/);
+    expect(text).toMatch(/does not use a weather service/);
+    expect(text).toMatch(/Maps use OpenFreeMap tiles drawn with MapLibre/);
+    expect(text).toMatch(/Google Maps/);
   });
 });

@@ -1,20 +1,24 @@
 import { AppBar } from '../../components/AppBar';
-import { strings } from '../../strings';
+import { Banner } from '../../components/Banner';
+import { Group } from '../../components/Group';
+import { privacyPolicyStrings } from './PrivacyPolicyScreen.strings';
+import './PrivacyPolicyScreen.css';
 
 export function PrivacyPolicyScreen() {
   return (
     <div className="screen">
       <AppBar showBack />
-      <div
-        className="screen-scroll"
-        style={{ padding: 'var(--s4)', display: 'grid', gap: 'var(--s3)' }}
-      >
-        <h1>{strings.legal.privacyTitle}</h1>
-        {strings.legal.privacySections.map(({ heading, body }) => (
-          <section key={heading} aria-labelledby={`privacy-${heading.toLowerCase().replaceAll(' ', '-')}`}>
-            <h2 id={`privacy-${heading.toLowerCase().replaceAll(' ', '-')}`}>{heading}</h2>
-            <p>{body}</p>
-          </section>
+      <div className="screen-scroll">
+        <h1 className="privacy-title">{privacyPolicyStrings.title}</h1>
+        <Banner>{privacyPolicyStrings.age}</Banner>
+        {privacyPolicyStrings.sections.map((section) => (
+          <Group key={section.heading} heading={section.heading}>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="privacy-copy" role="listitem">
+                {paragraph}
+              </p>
+            ))}
+          </Group>
         ))}
       </div>
     </div>

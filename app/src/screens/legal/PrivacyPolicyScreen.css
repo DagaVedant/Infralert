@@ -1,0 +1,16 @@
+.privacy-title {
+  font: var(--t-title);
+  color: var(--ink);
+  margin: 0;
+}
+
+.privacy-copy {
+  margin: 0;
+  padding: var(--s3) var(--s4) 0;
+  font: var(--t-sub);
+  color: var(--ink);
+}
+
+.group .privacy-copy:last-child {
+  padding-bottom: var(--s3);
+}
