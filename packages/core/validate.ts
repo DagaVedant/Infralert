@@ -71,7 +71,7 @@ function validateEvent(value: unknown, index: number, now: number): ValidationRe
   };
   for (const [field, values] of Object.entries(stringEnums)) {
     if (field === "shape" && value.shape === undefined) continue;
-    if (field === "modelClass" && value.modelClass === null) continue;
+    if (field === "modelClass" && (value.modelClass === null || value.modelClass === undefined)) continue;
     if (typeof value[field] !== "string" || !values.includes(value[field] as string)) {
       return { error: `${label}${field} must be ${values.join(" or ")}${field === "modelClass" ? " or null" : ""}` };
     }
