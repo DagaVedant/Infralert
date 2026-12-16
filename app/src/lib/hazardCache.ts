@@ -37,14 +37,14 @@ export function clearHazardCache(): void {
 }
 
 /** Fresh hazards when online; the cached list when the server cannot be reached. */
-export async function fetchHazardsCached(): Promise<{ hazards: Hazard[]; fromCache: boolean }> {
+export async function fetchHazardsCached(): Promise<{ hazards: Hazard[]; fromCache: boolean; savedAt: string }> {
   try {
     const hazards = await fetchHazards();
     saveHazardCache(hazards);
-    return { hazards, fromCache: false };
+    return { hazards, fromCache: false, savedAt: new Date().toISOString() };
   } catch (error) {
     const cached = loadHazardCache();
-    if (cached) return { hazards: cached.hazards, fromCache: true };
+    if (cached) return { hazards: cached.hazards, fromCache: true, savedAt: cached.savedAt };
     throw error;
   }
 }

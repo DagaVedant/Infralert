@@ -156,8 +156,8 @@ export async function fetchHazard(id: string): Promise<Hazard> {
 export async function submitVote(
   hazardId: number,
   vote: 'still_there' | 'fixed' | 'not_pothole',
-): Promise<HazardSummary> {
-  return request<HazardSummary>(
+): Promise<Partial<HazardSummary>> {
+  return request<Partial<HazardSummary>>(
     'vote',
     {
       method: 'POST',

@@ -572,6 +572,49 @@ button.row:hover {
   font-weight: 800;
 }
 
+/* Map filters */
+.map-search__filter {
+  position: relative;
+}
+
+.map-search__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: var(--t-cap);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+.map-filters {
+  position: absolute;
+  top: 68px;
+  left: 16px;
+  right: 16px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding: var(--s2) 0 var(--s2) var(--s3);
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.map-filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding-right: var(--s3);
+}
+
 /* Map screen */
 .map-screen {
   position: relative;
@@ -714,6 +757,22 @@ button.row:hover {
   padding: 0;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 16%, transparent);
   color: var(--ink);
+}
+
+.map-marker--high {
+  width: 36px;
+  height: 36px;
+}
+
+.map-marker--medium {
+  width: 32px;
+  height: 32px;
+}
+
+.map-marker--low,
+.map-marker--unrated {
+  width: 26px;
+  height: 26px;
 }
 
 .map-marker__label {

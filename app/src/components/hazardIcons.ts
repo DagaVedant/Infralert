@@ -36,22 +36,26 @@ const SEVERITY_TONE: Record<Severity, { ring: string; fill: string; ink: string 
 };
 
 /**
- * Category pictogram in a round badge. Severity sets the color, status the ring:
- * confirmed = solid ring, candidate (pending) = dashed ring, possibly fixed = faded,
+ * Category pictogram in a round badge. Severity sets the color, status the fill (spec 13.2):
+ * confirmed = filled, pending = hollow with a dashed ring, possibly fixed = hollow and faded,
  * dismissed / archived / expired = gray.
  */
 export function hazardBadgeSvg(category: HazardCategory, status: HazardStatus, severity: Severity | null): string {
   const gone = status === 'dismissed' || status === 'archived' || status === 'expired';
-  const tone = gone
+  const base = gone
     ? { ring: 'var(--muted)', fill: 'var(--bg)', ink: 'var(--muted)' }
     : severity === null
       ? { ring: 'var(--line)', fill: 'var(--surface)', ink: 'var(--muted)' }
       : SEVERITY_TONE[severity];
+  const filled = status === 'confirmed' && severity !== null;
+  const tone = filled
+    ? { ring: base.ring, fill: base.ring, ink: 'var(--on-accent)' }
+    : gone ? base : { ring: base.ring, fill: 'var(--surface)', ink: base.ink };
   const dashed = status === 'candidate' ? ' stroke-dasharray="3.2 2.4"' : '';
   const fade = status === 'possibly_fixed' ? ' opacity="0.5"' : '';
   return (
-    `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true"${fade}>` +
-    `<circle cx="14" cy="14" r="13" fill="${tone.fill}" stroke="${tone.ring}" stroke-width="1.5"${dashed}/>` +
+    `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true"${fade} data-fill="${filled ? 'filled' : 'hollow'}">` +
+    `<circle cx="14" cy="14" r="13" fill="${tone.fill}" stroke="${tone.ring}" stroke-width="${filled ? 1.5 : 2}"${dashed}/>` +
     `<g transform="translate(4.6 4.6) scale(0.783)" color="${tone.ink}" ${ICON_ATTRS} stroke-width="2.2">` +
     categoryPaths[category] +
     '</g></svg>'

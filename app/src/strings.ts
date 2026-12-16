@@ -39,6 +39,11 @@ export const strings = {
     offlineBody: 'New reports will sync when you are back online.',
     segmentMap: 'Map',
     segmentList: 'List',
+    filterCount: (n: number) => `Filter hazards, ${n} on`,
+    clearFilters: 'Clear filters',
+    showResults: (n: number) => `Show ${n} hazard${n === 1 ? '' : 's'}`,
+    cachedAge: (minutes: number) =>
+      minutes < 1 ? 'Hazard list from just now' : `Hazard list from ${minutes} minute${minutes === 1 ? '' : 's'} ago`,
   },
 
   list: {
@@ -53,7 +58,8 @@ export const strings = {
     filterSeverity: 'Severity',
     filterStatus: 'Status',
     filterRecency: 'Recency',
-    sortDistance: 'Sorted by distance',
+    sortDistance: 'Sorted by distance from you',
+    noLocation: 'Turn on location to sort by distance from you.',
   },
 
   hazard: {
@@ -73,6 +79,14 @@ export const strings = {
     notPothole: 'Not a pothole',
     voteRecorded: 'Vote recorded',
     voteError: 'Your vote could not be saved. Try again.',
+    voteOffline: 'You are offline. Vote again when you are back online.',
+    voteAlready: 'You already voted on this hazard today.',
+    voteNotVotable: 'This hazard is closed, so it cannot take votes.',
+    voteLimit: 'You have reached today\'s vote limit. Try again tomorrow.',
+    voteRecordedAs: (choice: string, status: string) => `Vote recorded: ${choice}. Status is now ${status}.`,
+    severity: 'Severity',
+    severityValue: (label: string, score: number | null) =>
+      score === null ? label : `${label}, score ${Math.round(score)}`,
     emptyTitle: 'Hazard not found',
     emptyBody: 'It may have been archived or removed.',
     errorTitle: 'Hazard could not load',
