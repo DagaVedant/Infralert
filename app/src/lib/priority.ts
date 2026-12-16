@@ -1,0 +1,120 @@
+import type { Hazard, Severity } from '../data/types';
+import { haversineM, type LatLon } from './geo';
+
+/**
+ * Priority list for road crews (spec 30.8): confirmed hazards ranked by
+ * severity_score x log2(1 + trips), ties broken by oldest first.
+ */
+export type PriorityRow = {
+  rank: number;
+  hazard: Hazard;
+  priority: number;
+};
+
+export type PriorityFilters = {
+  severity: Severity | 'all';
+  /** only hazards within radiusKm of center; null means every area */
+  area: { center: LatLon; radiusKm: number } | null;
+};
+
+export const PRIORITY_NOTICE =
+  'Community-reported data. It may be incomplete and is not a filed service request.';
+
+export function priorityScore(hazard: Pick<Hazard, 'severity_score' | 'trips'>): number {
+  return (hazard.severity_score ?? 0) * Math.log2(1 + Math.max(0, hazard.trips));
+}
+
+export function rankHazards(hazards: Hazard[]): PriorityRow[] {
+  return hazards
+    .filter((hazard) => hazard.status === 'confirmed')
+    .map((hazard) => ({ hazard, priority: priorityScore(hazard) }))
+    .sort(
+      (a, b) =>
+        b.priority - a.priority ||
+        new Date(a.hazard.first_seen).getTime() - new Date(b.hazard.first_seen).getTime(),
+    )
+    .map((row, i) => ({ ...row, rank: i + 1 }));
+}
+
+export function filterPriority(rows: PriorityRow[], filters: PriorityFilters): PriorityRow[] {
+  return rows.filter(({ hazard }) => {
+    if (filters.severity !== 'all' && hazard.severity !== filters.severity) return false;
+    if (filters.area && haversineM(filters.area.center, hazard) > filters.area.radiusKm * 1000) return false;
+    return true;
+  });
+}
+
+export function mapLink(hazard: Pick<Hazard, 'lat' | 'lon'>): string {
+  const lat = hazard.lat.toFixed(5);
+  const lon = hazard.lon.toFixed(5);
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}`;
+}
+
+export function roadKey(hazard: Pick<Hazard, 'lat' | 'lon'>): string {
+  return `${hazard.lat.toFixed(5)},${hazard.lon.toFixed(5)}`;
+}
+
+const csvCell = (value: unknown): string => {
+  const text = value === null || value === undefined ? '' : String(value);
+  return `"${text.replaceAll('"', '""')}"`;
+};
+
+/** Only these fields leave the page. Nothing identifies a device or a reporter. */
+const FIELDS = [
+  'rank', 'id', 'category', 'severity', 'severity_score', 'priority', 'trips',
+  'first_seen', 'road', 'lat', 'lon', 'map_url',
+] as const;
+
+function record(row: PriorityRow, roads: Record<string, string | null>) {
+  const { hazard } = row;
+  return {
+    rank: row.rank,
+    id: hazard.id,
+    category: hazard.category,
+    severity: hazard.severity,
+    severity_score: hazard.severity_score === null ? null : Number(hazard.severity_score.toFixed(3)),
+    priority: Number(row.priority.toFixed(3)),
+    trips: hazard.trips,
+    first_seen: hazard.first_seen,
+    road: roads[roadKey(hazard)] ?? null,
+    lat: Number(hazard.lat.toFixed(5)),
+    lon: Number(hazard.lon.toFixed(5)),
+    map_url: mapLink(hazard),
+  };
+}
+
+export function priorityCsv(rows: PriorityRow[], roads: Record<string, string | null> = {}): string {
+  return [
+    `# ${PRIORITY_NOTICE}`,
+    FIELDS.join(','),
+    ...rows.map((row) => {
+      const r = record(row, roads);
+      return FIELDS.map((field) => csvCell(r[field])).join(',');
+    }),
+  ].join('\r\n');
+}
+
+export function priorityGeoJson(rows: PriorityRow[], roads: Record<string, string | null> = {}): string {
+  return JSON.stringify({
+    type: 'FeatureCollection',
+    name: 'Infralert priority list',
+    notice: PRIORITY_NOTICE,
+    features: rows.map((row) => {
+      const properties = record(row, roads);
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [properties.lon, properties.lat] },
+        properties,
+      };
+    }),
+  });
+}
+
+export function downloadText(text: string, filename: string, type: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}

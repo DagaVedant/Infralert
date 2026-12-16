@@ -54,6 +54,19 @@ describe("validateIngestRequest", () => {
     expect(validateIngestRequest(invalid).error).toBe("unexpected is not allowed");
   });
 
+  it("accepts a motion only event without model fields", () => {
+    const imu = structuredClone(request);
+    imu.events[0].kind = "imu";
+    delete (imu.events[0] as Partial<typeof validEvent>).modelClass;
+    delete (imu.events[0] as Partial<typeof validEvent>).modelConf;
+    expect(validateIngestRequest(imu, Date.parse("2025-01-01T00:01:00Z")).error).toBeUndefined();
+
+    const missing = structuredClone(request);
+    delete (missing.events[0] as Partial<typeof validEvent>).modelClass;
+    expect(validateIngestRequest(missing, Date.parse("2025-01-01T00:01:00Z")).error)
+      .toContain("modelClass and modelConf are required for paired events");
+  });
+
   it("enforces the camera versus IMU field contract and rejects pass coordinates", () => {
     const camera = structuredClone(request);
     camera.events[0].kind = "camera";

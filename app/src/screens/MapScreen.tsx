@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import maplibregl from 'maplibre-gl';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
+import { FilterChips } from '../components/FilterChips';
 import { HazardGlyph } from '../components/HazardGlyph';
 import { hazardBadgeSvg } from '../components/hazardIcons';
 import { Icon } from '../components/Icon';
@@ -12,9 +13,22 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
-import { backendConfigured, fetchHazards } from '../lib/backend';
+import { backendConfigured } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
+import {
+  activeFilterCount,
+  filterHazards,
+  getHazardFilters,
+  RECENCY_CHIPS,
+  saveHazardFilters,
+  SEVERITY_CHIPS,
+  STATUS_CHIPS,
+  TYPE_CHIPS,
+  NO_FILTERS,
+  type HazardFilters,
+} from '../lib/hazardFilters';
+import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
 
 function statusLabel(h: Hazard): string {
@@ -24,7 +38,13 @@ function statusLabel(h: Hazard): string {
 }
 
 function markerLabel(h: Hazard): string {
-  return `${strings.category[h.category]}, ${severityLabel(h.severity)}`;
+  return `${strings.category[h.category]}, ${severityLabel(h.severity)}, ${statusLabel(h)}`;
+}
+
+/** Severity in words under the marker, plus the status when it is not confirmed (spec 13.2). */
+function markerText(h: Hazard): string {
+  const severity = severityLabel(h.severity);
+  return h.status === 'confirmed' ? severity : `${severity}, ${statusLabel(h).toLowerCase()}`;
 }
 
 
@@ -37,34 +57,31 @@ export function MapScreen() {
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapFailed, setMapFailed] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   const [locationFailed, setLocationFailed] = useState(false);
-  const [remoteHazards, setRemoteHazards] = useState<Hazard[] | null>(null);
-  const [remoteError, setRemoteError] = useState(false);
+  const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const remote = useLiveHazards(live);
+  const here = useMyLocation(live && backendConfigured);
 
-  useEffect(() => {
-    if (!backendConfigured || !live) return;
-    let active = true;
-    fetchHazards().then((items) => {
-      if (active) {
-        setRemoteHazards(items);
-        setRemoteError(false);
-      }
-    }).catch(() => {
-      if (active) setRemoteError(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [live]);
+  const setFilters = (next: HazardFilters) => {
+    setFiltersState(next);
+    saveHazardFilters(next);
+  };
 
   const loading = isLoading(state) ||
-    (backendConfigured && live && remoteHazards === null && !remoteError);
+    (backendConfigured && live && remote.hazards === null && !remote.error);
   const empty = isEmpty(state) ||
-    (backendConfigured && live && remoteHazards !== null && remoteHazards.length === 0);
-  const error = isError(state) || remoteError || backendUnavailable;
-  const offline = isOffline(state);
-  const data = empty ? [] : live ? remoteHazards ?? [] : hazards;
-  const nearest = [...data].sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity)).slice(0, 3);
+    (backendConfigured && live && remote.hazards !== null && remote.hazards.length === 0);
+  const error = isError(state) || remote.error || backendUnavailable;
+  const offline = isOffline(state) || remote.cachedAt !== null;
+  const data = useMemo(
+    () => (empty ? [] : live ? withDistances(remote.hazards ?? [], here) : hazards),
+    [empty, live, remote.hazards, here],
+  );
+  const visible = useMemo(() => filterHazards(data, filters), [data, filters]);
+  const nearest = [...visible].sort(byDistance).slice(0, 3);
+  const filterCount = activeFilterCount(filters);
 
   const showMyLocation = () => {
     if (!navigator.geolocation) {
@@ -84,6 +101,8 @@ export function MapScreen() {
     );
   };
 
+  const firstHazard = data[0];
+
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
@@ -94,7 +113,7 @@ export function MapScreen() {
       const map = new maplibregl.Map({
         container: mapRef.current,
         style,
-        center: data.length ? [data[0]!.lon, data[0]!.lat] : [ORIGIN.lon, ORIGIN.lat],
+        center: firstHazard ? [firstHazard.lon, firstHazard.lat] : [ORIGIN.lon, ORIGIN.lat],
         zoom: 13.2,
         attributionControl: { compact: true },
       });
@@ -105,27 +124,7 @@ export function MapScreen() {
       });
 
       map.on('load', () => {
-        if (cancelled) return;
-        markersRef.current.forEach((m) => m.remove());
-        markersRef.current = data.map((h) => {
-          const el = document.createElement('button');
-          el.type = 'button';
-          el.className = 'map-marker';
-          el.setAttribute('aria-label', markerLabel(h));
-          el.addEventListener('click', () => navigate(`/hazard/${h.id}`));
-
-          el.innerHTML = hazardBadgeSvg(h.category, h.status, h.severity);
-
-          const label = document.createElement('span');
-          label.className = 'map-marker__label';
-          label.textContent = severityLabel(h.severity);
-          el.appendChild(label);
-
-          const marker = new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).addTo(map);
-          // maplibre sets a generic 'Map marker' label on addTo; restore ours
-          el.setAttribute('aria-label', markerLabel(h));
-          return marker;
-        });
+        if (!cancelled) setMapReady(true);
       });
     } catch {
       setMapFailed(true);
@@ -133,12 +132,41 @@ export function MapScreen() {
 
     return () => {
       cancelled = true;
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current = [];
+      setMapReady(false);
       mapInstance.current?.remove();
       mapInstance.current = null;
     };
-  }, [loading, empty, error, data, navigate]);
+  }, [loading, empty, error, firstHazard]);
+
+  // Markers follow the filters without rebuilding the map.
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!mapReady || !map) return;
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = visible.map((h) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = `map-marker map-marker--${h.severity ?? 'unrated'}`;
+      el.dataset.status = h.status;
+      el.addEventListener('click', () => navigate(`/hazard/${h.id}`));
+
+      el.innerHTML = hazardBadgeSvg(h.category, h.status, h.severity);
+
+      const label = document.createElement('span');
+      label.className = 'map-marker__label';
+      label.textContent = markerText(h);
+      el.appendChild(label);
+
+      const marker = new maplibregl.Marker({ element: el }).setLngLat([h.lon, h.lat]).addTo(map);
+      // maplibre sets a generic 'Map marker' label on addTo; restore ours
+      el.setAttribute('aria-label', markerLabel(h));
+      return marker;
+    });
+    return () => {
+      markersRef.current.forEach((m) => m.remove());
+      markersRef.current = [];
+    };
+  }, [mapReady, visible, navigate]);
 
   if (loading) {
     return (
@@ -196,7 +224,11 @@ export function MapScreen() {
           >
             {locationFailed && !mapFailed && !offline
               ? strings.map.locationError
-              : offline ? strings.map.mapOffline : strings.map.mapFailed}
+              : offline
+                ? remote.cachedAt
+                  ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
+                  : strings.map.mapOffline
+                : strings.map.mapFailed}
           </Banner>
         </div>
       )}
@@ -206,10 +238,35 @@ export function MapScreen() {
           <div className="map-search">
             <Icon name="search" size={22} />
             <span className="map-search__label">{strings.map.search}</span>
-            <button type="button" className="icon-btn" aria-label={strings.map.filter}>
+            <button
+              type="button"
+              className="icon-btn map-search__filter"
+              aria-label={filterCount ? strings.map.filterCount(filterCount) : strings.map.filter}
+              aria-expanded={filtersOpen}
+              aria-controls="map-filters"
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
               <Icon name="tune" />
+              {filterCount ? <span className="map-search__badge" aria-hidden="true">{filterCount}</span> : null}
             </button>
           </div>
+
+          {filtersOpen ? (
+            <div className="map-filters" id="map-filters">
+              <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
+              <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
+              <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
+              <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
+              <div className="map-filters__actions">
+                <Button variant="plain" size="sm" disabled={!filterCount} onClick={() => setFilters(NO_FILTERS)}>
+                  {strings.map.clearFilters}
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(false)}>
+                  {strings.map.showResults(visible.length)}
+                </Button>
+              </div>
+            </div>
+          ) : null}
 
           <div className="map-top-controls map-top-controls--below-search">
             <Segmented
@@ -227,6 +284,14 @@ export function MapScreen() {
               <button type="button" className="fab" aria-label={strings.map.layers}>
                 <Icon name="layers" size={22} />
               </button>
+              <button
+                type="button"
+                className="fab"
+                aria-label={strings.navigate.open}
+                onClick={() => navigate('/navigate')}
+              >
+                <Icon name="directions" size={22} />
+              </button>
               <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
                 <Icon name="my_location" size={22} />
               </button>
@@ -240,6 +305,9 @@ export function MapScreen() {
         <h2 className="map-sheet__title">
           {backendConfigured && live ? strings.map.communityHazards : strings.map.nearest}
         </h2>
+        {visible.length === 0 ? (
+          <p className="map-sheet__note">{strings.list.emptyTitle}. {strings.list.emptyBody}</p>
+        ) : null}
         {nearest.map((h) => (
           <Row
             key={h.id}
@@ -251,7 +319,8 @@ export function MapScreen() {
         <p className="map-sheet__note">{strings.app.communityNote}</p>
         {offline ? (
           <p className="map-sheet__note">
-            {strings.map.offlineTitle}. {strings.map.offlineBody}
+            {strings.map.offlineTitle}. {remote.cachedAt ? `${strings.map.cachedAge(minutesAgo(remote.cachedAt))}. ` : ''}
+            {strings.map.offlineBody}
           </p>
         ) : null}
         <Link to="/list" className="map-sheet__list-btn">

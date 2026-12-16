@@ -18,6 +18,8 @@ import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { buildServiceRequestText, copyText } from '../lib/serviceRequestText';
+import { loadHazardCache } from '../lib/hazardCache';
+import { getTodaysVote, saveVote, voteErrorMessage, voteLabel, type VoteChoice } from '../lib/votes';
 import { severityLabel, strings } from '../strings';
 
 const PHOTO_LIST = Object.values(photos);
@@ -38,7 +40,8 @@ export function HazardDetailScreen() {
   const navigate = useNavigate();
   const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
   const [remoteError, setRemoteError] = useState(false);
-  const [voted, setVoted] = useState(false);
+  const [fromCache, setFromCache] = useState(false);
+  const [voted, setVoted] = useState<VoteChoice | null>(() => getTodaysVote(id));
   const [voteError, setVoteError] = useState<string | null>(null);
   const [votePending, setVotePending] = useState(false);
   const [requestCopied, setRequestCopied] = useState<boolean | null>(null);
@@ -50,14 +53,23 @@ export function HazardDetailScreen() {
     let active = true;
     setRemoteHazard(null);
     setRemoteError(false);
-    setVoted(false);
+    setFromCache(false);
+    setVoted(getTodaysVote(id));
     setVoteError(null);
     setVotePending(false);
     setRequestCopied(null);
     fetchHazard(id).then((item) => {
       if (active) setRemoteHazard(item);
     }).catch(() => {
-      if (active) setRemoteError(true);
+      if (!active) return;
+      // offline: show what the map last saved for this hazard
+      const cached = loadHazardCache()?.hazards.find((h) => h.id === id);
+      if (cached) {
+        setRemoteHazard(cached);
+        setFromCache(true);
+      } else {
+        setRemoteError(true);
+      }
     });
     return () => {
       active = false;
@@ -69,7 +81,7 @@ export function HazardDetailScreen() {
   const error = isError(state) || remoteError || backendUnavailable;
   const hazard = live ? remoteHazard : getHazard(id);
   const empty = isEmpty(state) || (!loading && !hazard);
-  const offline = isOffline(state);
+  const offline = isOffline(state) || fromCache;
 
   if (loading) {
     return (
@@ -124,17 +136,27 @@ export function HazardDetailScreen() {
   const photo = live ? null : photoForHazardId(hazard.id);
   const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
 
-  const vote = async (choice: 'still_there' | 'fixed' | 'not_pothole') => {
+  const vote = async (choice: VoteChoice) => {
     const voteId = id;
     setVotePending(true);
     setVoteError(null);
     try {
-      if (backendConfigured && live) await submitVote(Number(hazard.id), choice);
-      if (activeId.current === voteId) setVoted(true);
-    } catch (error) {
-      if (activeId.current === voteId) {
-        setVoteError(error instanceof Error ? error.message : strings.hazard.voteError);
+      if (backendConfigured && live) {
+        const updated = await submitVote(Number(hazard.id), choice);
+        if (activeId.current === voteId) {
+          setRemoteHazard((current) => current && {
+            ...current,
+            status: updated.status ?? current.status,
+            trips: updated.trips ?? current.trips,
+            devices: updated.devices ?? current.devices,
+            last_seen: updated.lastSeen ?? current.last_seen,
+          });
+        }
       }
+      saveVote(voteId, choice);
+      if (activeId.current === voteId) setVoted(choice);
+    } catch (error) {
+      if (activeId.current === voteId) setVoteError(voteErrorMessage(error));
     } finally {
       if (activeId.current === voteId) setVotePending(false);
     }
@@ -229,6 +251,10 @@ export function HazardDetailScreen() {
 
         <Group>
           <Row
+            title={strings.hazard.severity}
+            trailing={strings.hazard.severityValue(severityLabel(hazard.severity), hazard.severity_score)}
+          />
+          <Row
             title={strings.hazard.firstSeen}
             trailing={formatRelativeDate(hazard.first_seen)}
           />
@@ -261,7 +287,7 @@ export function HazardDetailScreen() {
 
         {voted ? (
           <p className="vote-success" role="status">
-            {strings.hazard.voteRecorded}
+            {strings.hazard.voteRecordedAs(voteLabel(voted), statusText.toLowerCase())}
           </p>
         ) : (
           <>
@@ -271,7 +297,7 @@ export function HazardDetailScreen() {
               <Button
                 variant="primary"
                 size="sm"
-                disabled={driving || votePending}
+                disabled={driving || votePending || fromCache}
                 loading={votePending}
                 onClick={() => void vote('still_there')}
               >
@@ -280,7 +306,7 @@ export function HazardDetailScreen() {
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={driving || votePending}
+                disabled={driving || votePending || fromCache}
                 onClick={() => void vote('fixed')}
               >
                 {strings.hazard.fixed}
@@ -288,7 +314,7 @@ export function HazardDetailScreen() {
               <Button
                 variant="secondary"
                 size="sm"
-                disabled={driving || votePending}
+                disabled={driving || votePending || fromCache}
                 onClick={() => void vote('not_pothole')}
               >
                 {strings.hazard.notPothole}

@@ -61,3 +61,18 @@
   font: var(--t-sub);
   color: var(--accent);
 }
+
+.recorder-run {
+  border-bottom: 1px solid var(--line);
+}
+
+.recorder-run:last-child {
+  border-bottom: none;
+}
+
+.recorder-run__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: 0 var(--s3) var(--s2);
+}

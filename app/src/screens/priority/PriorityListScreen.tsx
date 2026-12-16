@@ -1,0 +1,215 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AppBar } from '../../components/AppBar';
+import { Banner } from '../../components/Banner';
+import { Button } from '../../components/Button';
+import { EmptyState } from '../../components/EmptyState';
+import { Group } from '../../components/Group';
+import { HazardGlyph } from '../../components/HazardGlyph';
+import { Row } from '../../components/Row';
+import { Skeleton } from '../../components/Skeleton';
+import { hazards as demoHazards } from '../../data/mock';
+import type { Hazard, Severity } from '../../data/types';
+import { backendConfigured, fetchHazards } from '../../lib/backend';
+import { isLive, useDemoState } from '../../lib/demoState';
+import { formatRelativeDate } from '../../lib/format';
+import type { LatLon } from '../../lib/geo';
+import {
+  downloadText,
+  filterPriority,
+  mapLink,
+  priorityCsv,
+  priorityGeoJson,
+  rankHazards,
+  roadKey,
+} from '../../lib/priority';
+import { useRoadNames } from '../../lib/roadNames';
+import { severityLabel, strings } from '../../strings';
+import './PriorityListScreen.css';
+
+const p = strings.priority;
+const AREAS = [5, 25] as const;
+type Area = 'all' | (typeof AREAS)[number];
+
+export function PriorityListScreen() {
+  const navigate = useNavigate();
+  const demo = useDemoState();
+  const live = isLive(demo);
+  const backendUnavailable = live && !backendConfigured;
+  const [remote, setRemote] = useState<Hazard[] | null>(null);
+  const [error, setError] = useState(false);
+  const [severity, setSeverity] = useState<Severity | 'all'>('all');
+  const [area, setArea] = useState<Area>('all');
+  const [here, setHere] = useState<LatLon | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locationFailed, setLocationFailed] = useState(false);
+
+  useEffect(() => {
+    if (!live || !backendConfigured) return;
+    let active = true;
+    fetchHazards()
+      .then((items) => {
+        if (active) setRemote(items);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [live]);
+
+  const pickArea = (next: Area) => {
+    setArea(next);
+    setLocationFailed(false);
+    if (next === 'all' || here) return;
+    if (!navigator.geolocation) {
+      setLocationFailed(true);
+      setArea('all');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setHere({ lat: coords.latitude, lon: coords.longitude });
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        setLocationFailed(true);
+        setArea('all');
+      },
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+    );
+  };
+
+  const all = useMemo(() => rankHazards(live ? remote ?? [] : demoHazards), [live, remote]);
+  const rows = useMemo(
+    () =>
+      filterPriority(all, {
+        severity,
+        area: area !== 'all' && here ? { center: here, radiusKm: area } : null,
+      }),
+    [all, severity, area, here],
+  );
+  const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
+  const loading = live && backendConfigured && remote === null && !error;
+
+  return (
+    <div className="screen">
+      <AppBar title={p.title} showBack onBack={() => navigate(-1)} />
+      <div className="screen-scroll">
+        <p className="priority-note">{p.intro}</p>
+        <Banner variant="info">{p.notice}</Banner>
+
+        {backendUnavailable || error ? (
+          <EmptyState
+            icon="error"
+            title={backendUnavailable ? strings.common.backendUnavailableTitle : p.errorTitle}
+            body={backendUnavailable ? strings.common.backendUnavailableBody : p.errorBody}
+            actionLabel={strings.common.retry}
+            onAction={() => navigate(0)}
+          />
+        ) : loading ? (
+          <Skeleton rows={6} />
+        ) : (
+          <>
+            <div className="priority-filters">
+              <span className="priority-filters__label">{p.filterSeverity}</span>
+              <div className="chip-row" role="toolbar" aria-label={p.filterSeverity}>
+                {(['all', 'high', 'medium', 'low'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="chip"
+                    aria-pressed={severity === value}
+                    onClick={() => setSeverity(value)}
+                  >
+                    {value === 'all' ? p.allSeverities : strings.severity[value]}
+                  </button>
+                ))}
+              </div>
+              <span className="priority-filters__label">{p.filterArea}</span>
+              <div className="chip-row" role="toolbar" aria-label={p.filterArea}>
+                {(['all', ...AREAS] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="chip"
+                    aria-pressed={area === value}
+                    onClick={() => pickArea(value)}
+                  >
+                    {value === 'all' ? p.allAreas : p.within(value)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {locating ? <p className="priority-note" role="status">{p.locating}</p> : null}
+            {locationFailed ? <Banner variant="info">{p.locationFailed}</Banner> : null}
+
+            <p className="priority-count">{p.count(rows.length, all.length)}</p>
+
+            {rows.length === 0 ? (
+              <EmptyState icon="checklist" title={p.emptyTitle} body={p.emptyBody} />
+            ) : (
+              <Group>
+                {rows.map((row) => {
+                  const { hazard } = row;
+                  const key = roadKey(hazard);
+                  const road = key in roads ? roads[key] ?? p.roadUnknown : p.roadLooking;
+                  return (
+                    <Row
+                      key={hazard.id}
+                      leading={<HazardGlyph category={hazard.category} status={hazard.status} severity={hazard.severity} />}
+                      title={p.rowTitle(row.rank, strings.category[hazard.category], severityLabel(hazard.severity))}
+                      subtitle={
+                        <>
+                          <span>{road}</span>
+                          <br />
+                          <span>{p.rowDetail(hazard.trips, formatRelativeDate(hazard.first_seen))}</span>
+                        </>
+                      }
+                      trailing={
+                        <a
+                          className="priority-map-link"
+                          href={mapLink(hazard)}
+                          target="_blank"
+                          rel="noopener"
+                          aria-label={p.mapLinkLabel(row.rank)}
+                        >
+                          {p.mapLink}
+                        </a>
+                      }
+                    />
+                  );
+                })}
+              </Group>
+            )}
+
+            <div className="priority-downloads">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={rows.length === 0}
+                onClick={() => downloadText(priorityCsv(rows, roads), 'infralert-priority.csv', 'text/csv;charset=utf-8')}
+              >
+                {p.downloadCsv}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={rows.length === 0}
+                onClick={() =>
+                  downloadText(priorityGeoJson(rows, roads), 'infralert-priority.geojson', 'application/geo+json')
+                }
+              >
+                {p.downloadGeoJson}
+              </Button>
+            </div>
+            <p className="priority-note">{p.roadNote} {p.photosNote}</p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

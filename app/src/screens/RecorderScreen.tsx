@@ -9,9 +9,10 @@ import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { recorderLive, recorderSeedMarks, type RecorderMark, type RecorderMarkType } from '../data/mock';
-import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDuration, formatNumber } from '../lib/format';
 import { strings } from '../strings';
+import { LiveRecorder } from './recorder/LiveRecorder';
 import './RecorderScreen.css';
 
 type Phase = 'idle' | 'recording' | 'saved';
@@ -48,6 +49,8 @@ export function RecorderScreen() {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (isLive(state)) return <LiveRecorder offline={offline} />;
 
   const startRecording = () => {
     setMarks([]);

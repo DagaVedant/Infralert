@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
+import { startTripOutboxListener } from './lib/tripUpload';
 import { BenchScreen } from './screens/BenchScreen';
 import { DemoScreen } from './screens/DemoScreen';
 import { DriveScreen } from './screens/DriveScreen';
@@ -22,8 +23,13 @@ import { HowItWorksScreen } from './screens/HowItWorksScreen';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
+import { PriorityListScreen } from './screens/priority/PriorityListScreen';
+import { NavigateScreen } from './screens/navigate/NavigateScreen';
+import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
+import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen';
 
 startReportQueueListener();
+startTripOutboxListener();
 
 const TAB_PREFIXES = ['/map', '/list', '/hazard', '/report', '/reports', '/settings'];
 const showDeveloperTools = import.meta.env.DEV;
@@ -75,10 +81,14 @@ export function App() {
         <Route path="/list" element={<ListScreen />} />
         <Route path="/hazard/:id" element={<HazardDetailScreen />} />
         <Route path="/drive" element={<DriveScreen />} />
+        <Route path="/navigate" element={<NavigateScreen />} />
+        <Route path="/priority" element={<PriorityListScreen />} />
         <Route path="/trip/:id/review" element={<TripReviewScreen />} />
         <Route path="/replay/:id" element={<ReplayScreen />} />
         <Route path="/report" element={<ReportScreen />} />
         <Route path="/reports" element={<ReportsScreen />} />
+        <Route path="/reports/incidents" element={<IncidentReportsScreen />} />
+        <Route path="/reports/incidents/:id" element={<IncidentReportScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/privacy" element={<PrivacyPolicyScreen />} />
         <Route path="/settings/how-it-works" element={<HowItWorksScreen />} />

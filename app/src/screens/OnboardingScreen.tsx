@@ -7,9 +7,12 @@ import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
+import { VehiclePicker } from '../components/VehiclePicker';
 import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, useDemoState } from '../lib/demoState';
 import { markOnboardingFinished } from '../lib/onboarding';
+import { getVehicleType, setVehicleType } from '../lib/vehicleProfile';
+import type { VehicleType } from '../data/types';
 import { strings } from '../strings';
 import './OnboardingScreen.css';
 
@@ -19,6 +22,7 @@ function finishAndGo(navigate: (path: string) => void) {
 }
 
 const STEPS = strings.onboarding.steps;
+const VEHICLE_STEP = STEPS.length - 1;
 const VERIFY_TRACE = [0.08, 0.05, 0.02, -0.55, 0.42, 0.1, 0.04];
 
 function OnboardingArt({ step }: { step: number }) {
@@ -163,6 +167,7 @@ export function OnboardingScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  const [vehicle, setVehicle] = useState<VehicleType>(getVehicleType);
   const loading = isLoading(state);
   const empty = isEmpty(state);
   const error = isError(state);
@@ -220,11 +225,20 @@ export function OnboardingScreen() {
     <div className="screen onboarding-screen">
       <div className="screen-scroll onboarding-layout">
         <div className="onboarding-main">
-          <OnboardingArt step={step} />
+          {step === VEHICLE_STEP ? null : <OnboardingArt step={step} />}
           <div className="onboarding-copy">
             <h1 className="onboarding-title">{current.title}</h1>
             <p className="onboarding-body">{current.body}</p>
           </div>
+          {step === VEHICLE_STEP ? (
+            <VehiclePicker
+              value={vehicle}
+              onChange={(type) => {
+                setVehicle(type);
+                setVehicleType(type);
+              }}
+            />
+          ) : null}
         </div>
 
         <div className="onboarding-controls">
@@ -257,7 +271,10 @@ export function OnboardingScreen() {
                 <Button
                   variant="primary"
                   onClick={() => {
-                    if (last) finishAndGo(navigate);
+                    if (last) {
+                      setVehicleType(vehicle);
+                      finishAndGo(navigate);
+                    }
                     else setStep((s) => s + 1);
                   }}
                 >

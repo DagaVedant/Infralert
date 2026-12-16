@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import type { Hazard } from '../data/types';
+import { filterPriority, priorityCsv, priorityGeoJson, priorityScore, rankHazards } from './priority';
+
+function hazard(id: string, extra: Partial<Hazard>): Hazard {
+  return {
+    id, category: 'pothole', lat: 40, lon: -75, heading: null, status: 'confirmed', score: 0.8,
+    score_parts: { model: 0, crowd: 0, shape: 0, recency: 0 }, severity: 'medium', severity_score: 1,
+    trips: 3, devices: 3, hits: 3, first_seen: '2026-12-01T00:00:00Z', last_seen: '2026-12-10T00:00:00Z',
+    confirmed_at: null, status_note: null, ai_verified: true, title: 'Pothole', mine: true, ...extra,
+  };
+}
+
+describe('priority list', () => {
+  it('scores severity times log2(1 + trips)', () => {
+    expect(priorityScore({ severity_score: 2, trips: 3 })).toBeCloseTo(4);
+    expect(priorityScore({ severity_score: null, trips: 3 })).toBe(0);
+  });
+
+  it('ranks only confirmed hazards, oldest first on a tie', () => {
+    const rows = rankHazards([
+      hazard('small', { severity_score: 0.5, trips: 3 }),
+      hazard('big', { severity_score: 1.6, trips: 7 }),
+      hazard('tie-new', { severity_score: 1, trips: 3, first_seen: '2026-12-05T00:00:00Z' }),
+      hazard('tie-old', { severity_score: 1, trips: 3, first_seen: '2026-11-05T00:00:00Z' }),
+      hazard('pending', { status: 'candidate', severity_score: 9 }),
+      hazard('fixed', { status: 'possibly_fixed', severity_score: 9 }),
+    ]);
+    expect(rows.map((r) => r.hazard.id)).toEqual(['big', 'tie-old', 'tie-new', 'small']);
+    expect(rows.map((r) => r.rank)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('filters by severity and area', () => {
+    const rows = rankHazards([
+      hazard('near', { severity: 'high', lat: 40.01 }),
+      hazard('far', { severity: 'high', lat: 41 }),
+      hazard('low', { severity: 'low' }),
+    ]);
+    const center = { lat: 40, lon: -75 };
+    expect(filterPriority(rows, { severity: 'high', area: null }).map((r) => r.hazard.id).sort()).toEqual(['far', 'near']);
+    expect(filterPriority(rows, { severity: 'high', area: { center, radiusKm: 5 } }).map((r) => r.hazard.id)).toEqual(['near']);
+  });
+
+  it('exports CSV and GeoJSON with no identifying fields', () => {
+    const rows = rankHazards([hazard('7', { severity_score: 1.234567 })]);
+    const csv = priorityCsv(rows, { '40.00000,-75.00000': 'Main Street' });
+    const lines = csv.split('\r\n');
+    expect(lines[0]).toMatch(/^# Community-reported/);
+    expect(lines[1]).toBe('rank,id,category,severity,severity_score,priority,trips,first_seen,road,lat,lon,map_url');
+    expect(lines[2]).toContain('"Main Street"');
+    expect(csv).not.toMatch(/mine|device/i);
+
+    const geo = JSON.parse(priorityGeoJson(rows));
+    expect(geo.type).toBe('FeatureCollection');
+    expect(geo.features[0].geometry.coordinates).toEqual([-75, 40]);
+    expect(Object.keys(geo.features[0].properties)).not.toContain('mine');
+    expect(geo.features[0].properties.road).toBeNull();
+  });
+});

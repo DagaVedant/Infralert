@@ -1,0 +1,41 @@
+.incident-photo {
+  width: 100%;
+  border-radius: var(--r-card);
+  display: block;
+}
+
+.incident-note {
+  font: var(--t-foot);
+  color: var(--muted);
+  margin: var(--s3) 0;
+}
+
+.incident-actions {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.incident-confirm {
+  margin-top: var(--s3);
+  display: grid;
+  gap: var(--s2);
+}
+
+@media print {
+  .tab-bar,
+  .app-bar .icon-btn,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-main,
+  .screen-scroll {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .incident-photo {
+    max-width: 320px;
+  }
+}

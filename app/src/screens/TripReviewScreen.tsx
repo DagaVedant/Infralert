@@ -14,6 +14,8 @@ import { photos } from '../data/photos';
 import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
+import { backendConfigured } from '../lib/backend';
+import { buildIngestBody, uploadTrip } from '../lib/tripUpload';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
@@ -95,6 +97,8 @@ export function TripReviewScreen() {
   const [playing, setPlaying] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploaded, setUploaded] = useState(false);
+  const [queuedUpload, setQueuedUpload] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [storedClip, setStoredClip] = useState<Blob | null>(null);
   const [clipError, setClipError] = useState<string | null>(null);
   const [deletingClip, setDeletingClip] = useState(false);
@@ -212,10 +216,24 @@ export function TripReviewScreen() {
   const upload = () => {
     if (keptCount === 0 || uploading || uploaded) return;
     setUploading(true);
-    window.setTimeout(() => {
-      setUploading(false);
-      setUploaded(true);
-    }, 1100);
+    setUploadError(null);
+    if (demoMode || !trip) {
+      window.setTimeout(() => {
+        setUploading(false);
+        setUploaded(true);
+      }, 1100);
+      return;
+    }
+    const kept = new Set(events.filter((e) => keeps[e.id]).map((e) => e.id));
+    uploadTrip(buildIngestBody(trip, kept))
+      .then((outcome) => {
+        if (outcome.status === 'queued') setQueuedUpload(true);
+        else setUploaded(true);
+      })
+      .catch((error: unknown) => {
+        setUploadError(error instanceof Error ? error.message : strings.tripReview.uploadError);
+      })
+      .finally(() => setUploading(false));
   };
 
   return (
@@ -345,9 +363,14 @@ export function TripReviewScreen() {
         </Button>
 
         <div className="review-footer">
-        {!demoMode ? (
+        {uploadError ? <Banner variant="error">{uploadError}</Banner> : null}
+        {!demoMode && !backendConfigured ? (
           <p className="review-privacy">{strings.tripReview.localOnly}</p>
-        ) : uploaded ? (
+        ) : queuedUpload ? (
+            <p className="review-success" role="status">
+              {strings.tripReview.queued(keptCount)}
+            </p>
+          ) : uploaded ? (
             <p className="review-success" role="status">
               {strings.tripReview.uploaded(keptCount)}
             </p>

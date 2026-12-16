@@ -1,33 +1,31 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { EmptyState } from '../components/EmptyState';
+import { FilterChips } from '../components/FilterChips';
 import { Group } from '../components/Group';
 import { HazardGlyph } from '../components/HazardGlyph';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards } from '../data/mock';
-import type { HazardCategory, HazardStatus, Severity } from '../data/types';
-import { backendConfigured, fetchHazards } from '../lib/backend';
+import type { HazardStatus } from '../data/types';
+import { backendConfigured } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance, formatRelativeDate } from '../lib/format';
+import {
+  filterHazards,
+  getHazardFilters,
+  RECENCY_CHIPS,
+  saveHazardFilters,
+  SEVERITY_CHIPS,
+  STATUS_CHIPS,
+  TYPE_CHIPS,
+  type HazardFilters,
+} from '../lib/hazardFilters';
+import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
-
-type Filters = {
-  category: HazardCategory | 'all';
-  severity: Severity | 'all';
-  status: HazardStatus | 'all';
-  recency: 'all' | '7d' | '30d';
-};
-
-const INITIAL: Filters = {
-  category: 'all',
-  severity: 'all',
-  status: 'all',
-  recency: 'all',
-};
 
 function statusLabel(status: HazardStatus, mine?: boolean): string {
   if (mine && status === 'candidate') return `${strings.status.candidate} (yours)`;
@@ -40,50 +38,29 @@ export function ListScreen() {
   const live = isLive(state);
   const backendUnavailable = live && !backendConfigured;
   const navigate = useNavigate();
-  const [filters, setFilters] = useState<Filters>(INITIAL);
-  const [remoteHazards, setRemoteHazards] = useState<typeof hazards | null>(null);
-  const [remoteError, setRemoteError] = useState(false);
+  const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
+  const remote = useLiveHazards(live);
+  const here = useMyLocation(live && backendConfigured);
 
-  useEffect(() => {
-    if (!backendConfigured || !live) return;
-    let active = true;
-    fetchHazards().then((items) => {
-      if (active) {
-        setRemoteHazards(items);
-        setRemoteError(false);
-      }
-    }).catch(() => {
-      if (active) setRemoteError(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, [live]);
+  const setFilters = (next: HazardFilters) => {
+    setFiltersState(next);
+    saveHazardFilters(next);
+  };
 
   const loading = isLoading(state) ||
-    (backendConfigured && live && remoteHazards === null && !remoteError);
+    (backendConfigured && live && remote.hazards === null && !remote.error);
   const empty = isEmpty(state);
-  const error = isError(state) || remoteError || backendUnavailable;
-  const offline = isOffline(state);
-  const data = live ? remoteHazards ?? [] : hazards;
+  const error = isError(state) || remote.error || backendUnavailable;
+  const offline = isOffline(state) || remote.cachedAt !== null;
+  const data = useMemo(
+    () => (live ? withDistances(remote.hazards ?? [], here) : hazards),
+    [live, remote.hazards, here],
+  );
+  const sortedByDistance = data.every((hazard) => hazard.distance_m !== undefined);
 
   const rows = useMemo(() => {
     if (empty) return [];
-    const now = Date.now();
-    return [...data]
-      .filter((h) => {
-        if (filters.category !== 'all' && h.category !== filters.category) return false;
-        if (filters.severity !== 'all' && h.severity !== filters.severity) return false;
-        if (filters.status !== 'all' && h.status !== filters.status) return false;
-        if (filters.recency === '7d') {
-          if (now - new Date(h.last_seen).getTime() > 7 * 86400000) return false;
-        }
-        if (filters.recency === '30d') {
-          if (now - new Date(h.last_seen).getTime() > 30 * 86400000) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => (a.distance_m ?? Infinity) - (b.distance_m ?? Infinity));
+    return filterHazards(data, filters).sort(byDistance);
   }, [filters, empty, data]);
 
   return (
@@ -102,49 +79,23 @@ export function ListScreen() {
           }}
         />
 
-        <div className="chip-row" role="toolbar" aria-label="Filters">
-          {(
-            [
-              ['category', 'all', strings.list.filterCategory],
-              ['category', 'pothole', strings.category.pothole],
-              ['category', 'crack', strings.category.crack],
-              ['severity', 'all', strings.list.filterSeverity],
-              ['severity', 'high', strings.severity.high],
-              ['severity', 'medium', strings.severity.medium],
-              ['severity', 'low', strings.severity.low],
-              ['status', 'all', strings.list.filterStatus],
-              ['status', 'confirmed', strings.status.confirmed],
-              ['status', 'possibly_fixed', strings.status.possibly_fixed],
-              ['status', 'candidate', strings.status.candidate],
-              ['recency', 'all', strings.list.filterRecency],
-              ['recency', '7d', '7 days'],
-              ['recency', '30d', '30 days'],
-            ] as const
-          ).map(([key, value, label]) => {
-            const pressed = filters[key] === value;
-            return (
-              <button
-                key={`${key}-${value}`}
-                type="button"
-                className="chip"
-                aria-pressed={pressed}
-                onClick={() => setFilters((f) => ({ ...f, [key]: value }))}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
+        <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
+        <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
+        <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
 
-        {!backendConfigured || data.every((hazard) => hazard.distance_m !== undefined) ? (
-          <p className="map-sheet__note">{strings.list.sortDistance}</p>
+        {!loading && !error ? (
+          <p className="map-sheet__note">{sortedByDistance ? strings.list.sortDistance : strings.list.noLocation}</p>
         ) : null}
         <p className="map-sheet__note">{strings.app.communityNote}</p>
 
         {offline ? (
           <Banner variant="offline">
             <strong>{strings.list.offlineTitle}</strong>
-            <div>{strings.list.offlineBody}</div>
+            <div>
+              {remote.cachedAt ? `${strings.map.cachedAge(minutesAgo(remote.cachedAt))}. ` : ''}
+              {strings.list.offlineBody}
+            </div>
           </Banner>
         ) : null}
 

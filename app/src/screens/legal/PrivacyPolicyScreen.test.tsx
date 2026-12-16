@@ -35,9 +35,11 @@ describe('privacy policy disclosures', () => {
     expect(text).toMatch(/after 7 days/);
     expect(text).toMatch(/deleted after 1 day/);
     expect(text).toMatch(/Clearing site data does not delete server records/);
-    expect(text).toMatch(/does not use a search service/);
-    expect(text).toMatch(/does not use a routing service/);
-    expect(text).toMatch(/does not use a weather service/);
+    expect(text).toMatch(/Photon from komoot/);
+    expect(text).toMatch(/Valhalla routing server/);
+    expect(text).toMatch(/Open-Meteo/);
+    expect(text).toMatch(/incident report saved after a hard hit keeps one camera frame on this phone only/);
+    expect(text).toMatch(/never sent/);
     expect(text).toMatch(/Maps use OpenFreeMap tiles drawn with MapLibre/);
     expect(text).toMatch(/Google Maps/);
   });

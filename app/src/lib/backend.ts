@@ -156,8 +156,8 @@ export async function fetchHazard(id: string): Promise<Hazard> {
 export async function submitVote(
   hazardId: number,
   vote: 'still_there' | 'fixed' | 'not_pothole',
-): Promise<HazardSummary> {
-  return request<HazardSummary>(
+): Promise<Partial<HazardSummary>> {
+  return request<Partial<HazardSummary>>(
     'vote',
     {
       method: 'POST',
@@ -176,17 +176,38 @@ export async function submitReport(input: {
   notes: string;
   sameAsHazardId?: number;
   recurrenceOf?: number;
+  clientId?: string;
 }): Promise<{ reportId: string; hazardId: number }> {
+  const { clientId = crypto.randomUUID(), ...rest } = input;
   return request(
     'report',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId: crypto.randomUUID(),
-        ...input,
+        clientId,
+        ...rest,
         hasPhoto: false,
       }),
+    },
+    true,
+  );
+}
+
+export type IngestResult = {
+  accepted: number;
+  duplicates: number;
+  results: { clientId: string; hazardId: number | null; outcome: string }[];
+};
+
+/** Sends one trip's kept events (spec 11.1). Re-sending the same events is safe. */
+export async function submitTrip(body: unknown): Promise<IngestResult> {
+  return request<IngestResult>(
+    'ingest',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
     },
     true,
   );

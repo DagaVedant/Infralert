@@ -1,0 +1,35 @@
+.priority-note {
+  font: var(--t-foot);
+  color: var(--muted);
+  margin: var(--s2) 0 var(--s3);
+}
+
+.priority-filters {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+
+.priority-filters__label {
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.priority-count {
+  font: var(--t-sub);
+  margin: var(--s2) 0;
+}
+
+.priority-map-link {
+  color: var(--accent);
+  text-decoration: underline;
+  font: var(--t-sub);
+  white-space: nowrap;
+}
+
+.priority-downloads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin: var(--s3) 0;
+}

@@ -78,3 +78,8 @@
   flex: none;
   width: auto;
 }
+
+.settings-stepper {
+  display: inline-flex;
+  gap: var(--s1);
+}

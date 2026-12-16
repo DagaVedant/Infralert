@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
@@ -7,19 +7,82 @@ import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
-import {
-  benchVenue,
-  type BenchDecision,
-  type BenchInjectKind,
-} from '../data/mock';
+import { Trace } from '../components/Trace';
+import { benchVenue, type BenchInjectKind } from '../data/mock';
+import type { EventShape } from '../data/types';
 import { modelEvaluation } from '../data/modelEvaluation';
-import { createPrng } from '../lib/prng';
+import { benchDetector, benchResult, injectSynthetic, type BenchResult } from '../lib/bench';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { requestMotionAccess } from '../lib/vision/driveCamera';
 import { formatNumber } from '../lib/format';
 import { strings } from '../strings';
 import './BenchScreen.css';
 
-let benchSeq = 0;
+const G = 9.80665;
+const BENCH_THRESHOLD_G = 0.2;
+const TRACE_SAMPLES = 120;
+
+type Decision = BenchResult & { detected: boolean };
+
+function shapeReason(shape: EventShape): string {
+  if (shape === 'pothole') return strings.benchScreen.reasonPothole;
+  if (shape === 'bump') return strings.benchScreen.reasonBump;
+  return strings.benchScreen.reasonSpike;
+}
+
+type Listening = 'off' | 'calibrating' | 'on' | 'motion_off';
+
+/** Feeds the phone's motion into the bench detector while listening. */
+function useBenchSensors(onEvent: (result: BenchResult) => void) {
+  const [listening, setListening] = useState<Listening>('off');
+  const [trace, setTrace] = useState<number[]>([]);
+  const stopRef = useRef<(() => void) | null>(null);
+  const onEventRef = useRef(onEvent);
+  onEventRef.current = onEvent;
+
+  const stop = () => {
+    stopRef.current?.();
+    stopRef.current = null;
+    setListening('off');
+  };
+
+  const start = async () => {
+    if (!(await requestMotionAccess())) {
+      setListening('motion_off');
+      return;
+    }
+    const bench = benchDetector(benchVenue);
+    let t0: number | null = null;
+    let recent: number[] = [];
+    let frame = 0;
+    const listener = (event: DeviceMotionEvent) => {
+      const a = event.accelerationIncludingGravity;
+      if (typeof a?.x !== 'number' || typeof a.y !== 'number' || typeof a.z !== 'number') return;
+      const r = event.rotationRate;
+      t0 ??= event.timeStamp;
+      const result = bench.push(
+        (event.timeStamp - t0) / 1000,
+        [a.x / G, a.y / G, a.z / G],
+        [r?.beta ?? 0, r?.gamma ?? 0, r?.alpha ?? 0],
+      );
+      if (bench.detector.lastDev !== null) {
+        recent = [...recent.slice(-(TRACE_SAMPLES - 1)), bench.detector.lastDev];
+        setListening((current) => (current === 'calibrating' ? 'on' : current));
+        // redraw the trace about 15 times a second
+        if (++frame % 4 === 0) setTrace(recent);
+      }
+      if (result) onEventRef.current(benchResult(result, 'phone'));
+    };
+    window.addEventListener('devicemotion', listener);
+    stopRef.current = () => window.removeEventListener('devicemotion', listener);
+    setTrace([]);
+    setListening('calibrating');
+  };
+
+  useEffect(() => () => stopRef.current?.(), []);
+
+  return { listening, trace, start, stop };
+}
 
 function ModelEvaluation() {
   return (
@@ -65,55 +128,16 @@ function ModelEvaluation() {
   );
 }
 
-function decide(kind: BenchInjectKind): BenchDecision {
-  const rand = createPrng(Date.now() + benchSeq++);
-  if (kind === 'pothole') {
-    const peak = 0.55 + rand() * 0.5;
-    return {
-      id: `b${benchSeq}`,
-      kind,
-      shape: 'pothole',
-      severity: peak > 1.1 ? 'high' : peak > 0.75 ? 'medium' : 'low',
-      accepted: true,
-      reason: 'Trough then peak; speed gate off in bench mode',
-      peak_g: Number(peak.toFixed(2)),
-      duration_s: Number((0.1 + rand() * 0.08).toFixed(3)),
-    };
-  }
-  if (kind === 'bump') {
-    const peak = 0.7 + rand() * 0.5;
-    return {
-      id: `b${benchSeq}`,
-      kind,
-      shape: 'bump',
-      severity: peak > 1.2 ? 'high' : 'medium',
-      accepted: true,
-      reason: 'Peak then trough; longer than spike window',
-      peak_g: Number(peak.toFixed(2)),
-      duration_s: Number((0.35 + rand() * 0.2).toFixed(3)),
-    };
-  }
-  const peak = 1.0 + rand() * 1.2;
-  const accept = peak < 2.2;
-  return {
-    id: `b${benchSeq}`,
-    kind,
-    shape: 'spike',
-    severity: peak > 1.8 ? 'high' : 'medium',
-    accepted: accept,
-    reason: accept
-      ? 'Short spike under spikeMaxS; accepted as rock-like debris'
-      : 'Spike too sharp for road surface; rejected as handling noise',
-    peak_g: Number(peak.toFixed(2)),
-    duration_s: Number((0.02 + rand() * 0.04).toFixed(3)),
-  };
-}
-
 export function BenchScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
-  const [latest, setLatest] = useState<BenchDecision | null>(null);
-  const [history, setHistory] = useState<BenchDecision[]>([]);
+  const [latest, setLatest] = useState<Decision | null>(null);
+  const [history, setHistory] = useState<Decision[]>([]);
+  const record = (decision: Decision) => {
+    setLatest(decision);
+    setHistory((prev) => [decision, ...prev]);
+  };
+  const sensors = useBenchSensors((result) => record({ ...result, detected: true }));
 
   const loading = isLoading(state);
   const empty = isEmpty(state);
@@ -121,12 +145,13 @@ export function BenchScreen() {
   const offline = isOffline(state);
 
   const inject = (kind: BenchInjectKind) => {
-    const d = decide(kind);
-    setLatest(d);
-    setHistory((prev) => [d, ...prev]);
+    const result = injectSynthetic(kind, benchVenue);
+    record(result
+      ? { ...result, detected: true }
+      : { id: `missed-${Date.now()}`, source: kind, shape: kind, severity: 'low', p2pG: 0, durationS: 0, at: new Date().toISOString(), detected: false });
   };
 
-  const accepted = history.filter((h) => h.accepted).length;
+  const accepted = history.filter((h) => h.detected).length;
   const rejected = history.length - accepted;
 
   if (loading) {
@@ -201,6 +226,29 @@ export function BenchScreen() {
         </p>
 
         <section className="bench-inject">
+          <h2>{strings.benchScreen.phoneTitle}</h2>
+          <p className="bench-blurb">{strings.benchScreen.phoneBody}</p>
+          {sensors.listening === 'motion_off' ? (
+            <Banner variant="error">{strings.benchScreen.motionOff}</Banner>
+          ) : null}
+          {sensors.listening === 'calibrating' || sensors.listening === 'on' ? (
+            <>
+              <p className="bench-venue" role="status">
+                {sensors.listening === 'calibrating' ? strings.benchScreen.calibrating : strings.benchScreen.listening}
+              </p>
+              <Trace samples={sensors.trace} threshold={BENCH_THRESHOLD_G} label={strings.benchScreen.traceLabel} />
+              <Button variant="secondary" size="sm" onClick={sensors.stop}>
+                {strings.benchScreen.stopListening}
+              </Button>
+            </>
+          ) : (
+            <Button variant="primary" size="sm" onClick={() => void sensors.start()}>
+              {strings.benchScreen.listen}
+            </Button>
+          )}
+        </section>
+
+        <section className="bench-inject">
           <h2>{strings.benchScreen.injectTitle}</h2>
           <div className="bench-inject__row">
             <Button variant="primary" size="sm" onClick={() => inject('pothole')}>
@@ -220,27 +268,32 @@ export function BenchScreen() {
           {latest ? (
             <Group>
               <Row
-                title={strings.benchScreen.shape}
-                trailing={latest.shape}
-              />
-              <Row
-                title={strings.benchScreen.severity}
-                trailing={strings.severity[latest.severity]}
+                title={strings.benchScreen.source}
+                trailing={
+                  latest.source === 'phone'
+                    ? strings.benchScreen.sourcePhone
+                    : strings.benchScreen.sourceSynthetic(latest.source)
+                }
               />
               <Row
                 title={strings.benchScreen.decision}
-                trailing={
-                  latest.accepted
-                    ? strings.benchScreen.accepted
-                    : strings.benchScreen.rejected
-                }
+                trailing={latest.detected ? strings.benchScreen.accepted : strings.benchScreen.rejected}
               />
-              <Row title={strings.benchScreen.peak} trailing={`${formatNumber(latest.peak_g, 2)} g`} />
+              {latest.detected ? (
+                <>
+                  <Row title={strings.benchScreen.shape} trailing={latest.shape} />
+                  <Row title={strings.benchScreen.severity} trailing={strings.severity[latest.severity]} />
+                  <Row title={strings.benchScreen.p2p} trailing={`${formatNumber(latest.p2pG, 2)} g`} />
+                  <Row
+                    title={strings.benchScreen.duration}
+                    trailing={`${formatNumber(latest.durationS, 3)} s`}
+                  />
+                </>
+              ) : null}
               <Row
-                title={strings.benchScreen.duration}
-                trailing={`${formatNumber(latest.duration_s, 3)} s`}
+                title={strings.benchScreen.reason}
+                subtitle={latest.detected ? shapeReason(latest.shape) : strings.benchScreen.notDetected}
               />
-              <Row title={strings.benchScreen.reason} subtitle={latest.reason} />
             </Group>
           ) : (
             <p className="bench-empty-result">{strings.benchScreen.noResult}</p>

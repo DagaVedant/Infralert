@@ -11,13 +11,9 @@ import { Skeleton } from '../components/Skeleton';
 import { demoDefaults, demoRoute, ORIGIN } from '../data/mock';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { severityLabel, strings } from '../strings';
-import {
-  advanceHazards,
-  pointOnRoute,
-  seedSimulation,
-  type SimHazard,
-  type SimVehicle,
-} from './dev/demoSim';
+import { CrowdSim, type SimLogEntry, type SimTally, type SimVehicleState } from '../lib/sim/crowdSim';
+import { formatDuration } from '../lib/format';
+import { toSimHazards, type SimHazard } from './dev/demoSim';
 import './DemoScreen.css';
 
 function statusText(h: SimHazard): string {
@@ -40,18 +36,19 @@ export function DemoScreen() {
   const [speedMul, setSpeedMul] = useState(demoDefaults.speed_multiplier);
   const [running, setRunning] = useState(false);
   const [listOpen, setListOpen] = useState(false);
-  const [, setVehicles] = useState<SimVehicle[]>([]);
+  const [, setVehicles] = useState<SimVehicleState[]>([]);
   const [hazards, setHazards] = useState<SimHazard[]>([]);
+  const [log, setLog] = useState<SimLogEntry[]>([]);
+  const [tally, setTally] = useState<SimTally | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
-  const stepRef = useRef(0);
-  const vehiclesRef = useRef<SimVehicle[]>([]);
+  const simRef = useRef<CrowdSim | null>(null);
+  const vehiclesRef = useRef<SimVehicleState[]>([]);
   const hazardsRef = useRef<SimHazard[]>([]);
   const runningRef = useRef(false);
   const speedRef = useRef(speedMul);
   const seedRef = useRef(seed);
   const lastTs = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  const passAcc = useRef(0);
 
   const loading = isLoading(state);
   const empty = isEmpty(state);
@@ -59,16 +56,22 @@ export function DemoScreen() {
   const offline = isOffline(state);
 
   const resetSim = (nextSeed = seed, nextVehicles = vehicleCount) => {
-    const sim = seedSimulation(nextSeed, nextVehicles, demoRoute);
-    vehiclesRef.current = sim.vehicles;
-    hazardsRef.current = sim.hazards;
-    setVehicles(sim.vehicles);
-    setHazards(sim.hazards);
-    stepRef.current = 0;
-    passAcc.current = 0;
+    const sim = new CrowdSim({ seed: nextSeed, vehiclesPerRoute: nextVehicles, route: demoRoute });
+    simRef.current = sim;
+    publish(sim);
     setRunning(false);
     runningRef.current = false;
   };
+
+  /** Copies the simulator's state into React for the map, list, log and tally. */
+  function publish(sim: CrowdSim) {
+    vehiclesRef.current = sim.vehicleStates;
+    hazardsRef.current = toSimHazards(sim);
+    setVehicles(vehiclesRef.current);
+    setHazards(hazardsRef.current);
+    setLog(sim.log.slice(0, 40));
+    setTally({ ...sim.tally });
+  }
 
   useEffect(() => {
     resetSim(seed, vehicleCount);
@@ -176,7 +179,7 @@ export function DemoScreen() {
 
     vehicleMarkers.current.forEach((m) => m.remove());
     vehicleMarkers.current = vehiclesRef.current.map((v) => {
-      const p = pointOnRoute(demoRoute, v.progress);
+      const p = v.position;
       const el = document.createElement('div');
       el.className = 'demo-vehicle';
       el.setAttribute('aria-label', strings.crowdDemo.vehicleLabel(v.id));
@@ -218,27 +221,11 @@ export function DemoScreen() {
     const dt = Math.min(0.1, (now - lastTs.current) / 1000);
     lastTs.current = now;
 
-    const mul = speedRef.current;
-    vehiclesRef.current = vehiclesRef.current.map((v) => {
-      const distKm = (v.speedKmh * mul * dt) / 3600;
-      // route length approx 1.2 km for progress units
-      const dProg = distKm / 1.2;
-      return { ...v, progress: (v.progress + dProg) % 1 };
-    });
-
-    passAcc.current += dt * mul;
-    if (passAcc.current >= 1.2) {
-      passAcc.current = 0;
-      stepRef.current += 1;
-      hazardsRef.current = advanceHazards(
-        hazardsRef.current,
-        seedRef.current,
-        stepRef.current,
-      );
-      setHazards(hazardsRef.current.slice());
+    const sim = simRef.current;
+    if (sim) {
+      sim.advance(dt * speedRef.current);
+      publish(sim);
     }
-
-    setVehicles(vehiclesRef.current.slice());
     syncMarkers();
     rafRef.current = requestAnimationFrame(tick);
   };
@@ -324,6 +311,23 @@ export function DemoScreen() {
           <Icon name="close" />
         </button>
       </div>
+      {tally ? (
+        <dl className="demo-tally" aria-label={strings.crowdDemo.tallyTitle}>
+          {([
+            [strings.crowdDemo.tallyJolts, `${tally.rocks + tally.bumps} (${tally.rocks} rocks, ${tally.bumps} bumps)`],
+            [strings.crowdDemo.tallyNew, tally.newSpots],
+            [strings.crowdDemo.tallyConfirmed, tally.confirmed],
+            [strings.crowdDemo.tallyMerged, tally.merged],
+            [strings.crowdDemo.tallyFixed, tally.possiblyFixed],
+          ] as const).map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+      {hazards.length === 0 ? <p className="demo-log__empty">{strings.crowdDemo.noHazardsYet}</p> : null}
       <ul className="demo-list__items">
         {hazards.map((h) => (
           <li key={h.id} className="demo-list__item">
@@ -344,6 +348,14 @@ export function DemoScreen() {
           </li>
         ))}
       </ul>
+      <h2 className="demo-log__title">{strings.crowdDemo.logTitle}</h2>
+      <ol className="demo-log" aria-live="polite">
+        {log.map((entry, i) => (
+          <li key={`${entry.t}-${i}`}>
+            <span className="demo-log__time">{formatDuration(entry.t)}</span> {entry.text}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 
@@ -450,6 +462,17 @@ export function DemoScreen() {
                 onClick={() => resetSim(seed, vehicleCount)}
               >
                 {strings.crowdDemo.reset}
+              </Button>
+              <Button
+                variant="plain"
+                size="sm"
+                onClick={() => {
+                  if (!simRef.current) return;
+                  simRef.current.repairNow();
+                  publish(simRef.current);
+                }}
+              >
+                {strings.crowdDemo.repairNow}
               </Button>
             </div>
           </div>

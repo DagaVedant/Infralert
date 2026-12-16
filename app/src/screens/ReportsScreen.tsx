@@ -14,8 +14,9 @@ import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatRelativeDate } from '../lib/format';
-import { pendingReports, QUEUE_CHANGED } from '../lib/reportQueue';
+import { pendingReports, QUEUE_CHANGED, sentReports } from '../lib/reportQueue';
 import { strings } from '../strings';
+import { IncidentReportsLink } from './incidents/IncidentReportsLink';
 import './ReportsScreen.css';
 
 type Filter = 'all' | ReportState;
@@ -65,8 +66,10 @@ export function ReportsScreen() {
     (backendConfigured && live && remoteReports === null && !remoteError);
   const empty = isEmpty(demo);
   const [queued, setQueued] = useState(pendingReports);
+  const [sentHere, setSentHere] = useState(sentReports);
   // queued reports live on this phone, so a failed server fetch must not hide them
-  const error = isError(demo) || ((remoteError || backendUnavailable) && queued.length === 0);
+  const error = isError(demo) ||
+    ((remoteError || backendUnavailable) && queued.length === 0 && sentHere.length === 0);
   const offline = isOffline(demo);
   const [filter, setFilter] = useState<Filter>('all');
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -76,6 +79,7 @@ export function ReportsScreen() {
   useEffect(() => {
     const refresh = () => {
       setQueued(pendingReports());
+      setSentHere(sentReports());
       setSent((n) => n + 1);
     };
     window.addEventListener(QUEUE_CHANGED, refresh);
@@ -122,6 +126,18 @@ export function ReportsScreen() {
         error: r.error,
       };
     });
+    // reports this phone sent that the server list does not show (offline, or not loaded yet)
+    const onServer = new Set((remoteReports ?? []).map((r) => r.reportId));
+    const sentLocally: ListItem[] = live
+      ? sentHere.filter((r) => !onServer.has(r.reportId)).map((r) => ({
+        id: `sent-${r.reportId}`,
+        kind: 'manual',
+        title: strings.report.categoryLabels[r.category],
+        subtitle: `${strings.reports.kindManual} - ${formatRelativeDate(r.sentAt)}`,
+        state: 'submitted' as const,
+        updated_at: r.sentAt,
+      }))
+      : [];
     const driveSource = live ? [] : driveOutboxItems;
     const drives: ListItem[] = driveSource.map((d) => ({
       id: d.id,
@@ -140,10 +156,10 @@ export function ReportsScreen() {
       state: 'queued',
       updated_at: q.queuedAt,
     }));
-    return [...waiting, ...manuals, ...drives].sort(
+    return [...waiting, ...sentLocally, ...manuals, ...drives].sort(
       (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
     );
-  }, [empty, live, queued, remoteReports]);
+  }, [empty, live, queued, remoteReports, sentHere]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return items;
@@ -166,6 +182,7 @@ export function ReportsScreen() {
       <div className="screen">
         <AppBar title={strings.reports.title} centerTitle />
         <div className="screen-scroll">
+          <IncidentReportsLink />
           <EmptyState
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.reports.errorTitle}
@@ -183,6 +200,7 @@ export function ReportsScreen() {
       <div className="screen">
         <AppBar title={strings.reports.title} centerTitle />
         <div className="screen-scroll">
+          <IncidentReportsLink />
           <EmptyState
             icon="assignment"
             title={strings.reports.emptyTitle}
@@ -205,6 +223,8 @@ export function ReportsScreen() {
             <div>{strings.reports.offlineBody}</div>
           </Banner>
         ) : null}
+
+        <IncidentReportsLink />
 
         <div className="reports-filters">
           <Segmented

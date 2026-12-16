@@ -18,13 +18,21 @@ import {
   runThresholdDetection,
 } from './dev/detect';
 import { ReplayImuGraph } from './dev/ReplayImuGraph';
+import { RunReplay } from './replay/RunReplay';
 import './ReplayScreen.css';
 
 export function ReplayScreen() {
   const { id = '' } = useParams();
   const state = useDemoState();
+  // real runs come from recorder mode or an exported file; the demo keeps its sample run
+  if (isLive(state)) return <RunReplay id={id} offline={isOffline(state)} />;
+  return <DemoReplay id={id} />;
+}
+
+function DemoReplay({ id }: { id: string }) {
+  const state = useDemoState();
   const navigate = useNavigate();
-  const run = isLive(state) ? undefined : getReplayRun(id);
+  const run = getReplayRun(id);
 
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(0);

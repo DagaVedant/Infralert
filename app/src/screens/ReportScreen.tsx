@@ -12,12 +12,17 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
-import { backendConfigured, fetchHazards, submitReport } from '../lib/backend';
+import { backendConfigured, submitReport } from '../lib/backend';
+import { formatDistance } from '../lib/format';
+import { haversineM } from '../lib/geo';
+import { fetchHazardsCached } from '../lib/hazardCache';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import {
   clearReportDraft,
   enqueueReport,
+  isConnectionError,
   loadReportDraft,
+  recordSentReport,
   saveReportDraft,
   type ReportPayload,
 } from '../lib/reportQueue';
@@ -26,6 +31,7 @@ import { LocationPicker } from './report/LocationPicker';
 import './ReportScreen.css';
 
 const NOTES_MAX = 500;
+const DUPLICATE_RADIUS_M = 25;
 const STEPS = 4;
 const CATEGORIES: HazardCategory[] = [
   'pothole',
@@ -37,20 +43,6 @@ const CATEGORIES: HazardCategory[] = [
 ];
 
 type DupChoice = 'same' | 'new' | null;
-
-function haversineM(
-  a: { lat: number; lon: number },
-  b: { lat: number; lon: number },
-): number {
-  const toR = (d: number) => (d * Math.PI) / 180;
-  const dLat = toR(b.lat - a.lat);
-  const dLon = toR(b.lon - a.lon);
-  const lat1 = toR(a.lat);
-  const lat2 = toR(b.lat);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6371000 * Math.asin(Math.sqrt(h));
-}
 
 function categoryIcon(category: HazardCategory) {
   return (
@@ -65,11 +57,14 @@ function findDuplicate(
   category: HazardCategory | null,
   lat: number,
   lon: number,
-): Hazard | undefined {
+): (Hazard & { distance_m: number }) | undefined {
   if (!category) return undefined;
-  return candidates.find(
-    (h) => h.category === category && haversineM({ lat, lon }, h) <= 25,
-  );
+  // the closest open hazard of the same type, so the user sees the one they most likely mean
+  return candidates
+    .filter((h) => h.category === category && h.status !== 'dismissed' && h.status !== 'archived')
+    .map((h) => ({ ...h, distance_m: Math.round(haversineM({ lat, lon }, h)) }))
+    .filter((h) => h.distance_m <= DUPLICATE_RADIUS_M)
+    .sort((a, b) => a.distance_m - b.distance_m)[0];
 }
 
 export function ReportScreen() {
@@ -106,7 +101,8 @@ export function ReportScreen() {
     if (!backendConfigured || !live) return;
     let active = true;
     setRemoteHazardError(false);
-    fetchHazards().then((items) => {
+    // the cached list still finds nearby hazards when offline
+    fetchHazardsCached().then(({ hazards: items }) => {
       if (active) setRemoteHazards(items);
     }).catch(() => {
       if (active) setRemoteHazardError(true);
@@ -213,9 +209,9 @@ export function ReportScreen() {
 
   const canNext =
     (step === 1 && category !== null) ||
-    (step === 2 && locationConfirmed) ||
+    (step === 2 && locationConfirmed && (!duplicate || dupChoice !== null)) ||
     step === 3 ||
-    (step === 4 && (!duplicate || dupChoice !== null));
+    step === 4;
 
   const buildPayload = (): ReportPayload | null => {
     if (!category) return null;
@@ -234,21 +230,33 @@ export function ReportScreen() {
     setSubmitError(null);
     const payload = buildPayload();
     if (!payload) return;
-    if (offline) {
+    const queue = () => {
       enqueueReport(payload);
       clearReportDraft();
       setPhase('queued');
+    };
+    if (offline || (live && !navigator.onLine)) {
+      queue();
       return;
     }
     if (backendConfigured) {
       setSubmitting(true);
+      const withId = { ...payload, clientId: crypto.randomUUID() };
       try {
-        const result = await submitReport(payload);
+        const result = await submitReport(withId);
+        recordSentReport({ reportId: result.reportId, category: withId.category, notes: withId.notes });
         clearReportDraft();
         setReportId(result.reportId);
         setPhase('success');
       } catch (error) {
-        setSubmitError(error instanceof Error ? error.message : strings.report.submitError);
+        if (isConnectionError(error)) {
+          // the connection dropped: keep the same id so a late arrival is not stored twice
+          enqueueReport(withId);
+          clearReportDraft();
+          setPhase('queued');
+        } else {
+          setSubmitError(error instanceof Error ? error.message : strings.report.submitError);
+        }
       } finally {
         setSubmitting(false);
       }
@@ -352,6 +360,47 @@ export function ReportScreen() {
               {strings.report.useMyLocation}
             </Button>
             {locationError ? <Banner variant="error">{strings.report.locationError}</Banner> : null}
+            {duplicate && locationConfirmed ? (
+              <div className="report-actions">
+                <Banner variant="info">
+                  <strong>{strings.report.duplicateTitle}</strong>
+                  <div>{strings.report.duplicateBody(duplicate.title)}</div>
+                  <div>{strings.report.duplicateDistance(formatDistance(duplicate.distance_m))}</div>
+                </Banner>
+                <Segmented
+                  label={strings.report.duplicateTitle}
+                  value={dupChoice ?? ''}
+                  options={[
+                    { value: 'same', label: strings.report.sameHazard },
+                    { value: 'new', label: strings.report.newOrWorse },
+                  ]}
+                  onChange={(v) => setDupChoice(v as DupChoice)}
+                />
+              </div>
+            ) : null}
+            {locationConfirmed && backendConfigured && live && remoteHazardError ? (
+              <Banner
+                variant="error"
+                action={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setRemoteHazards(null);
+                      setHazardRefresh((value) => value + 1);
+                    }}
+                  >
+                    {strings.common.retry}
+                  </Button>
+                }
+              >
+                <strong>{strings.report.duplicateCheckFailed}</strong>
+                <div>{strings.report.duplicateCheckFailedBody}</div>
+              </Banner>
+            ) : null}
+            {locationConfirmed && backendConfigured && live && remoteHazards === null && !remoteHazardError ? (
+              <p role="status">{strings.report.duplicateCheckLoading}</p>
+            ) : null}
           </>
         ) : null}
 
@@ -398,45 +447,10 @@ export function ReportScreen() {
               />
             </Group>
             <p className="report-dest">{strings.report.destinationLine}</p>
-            {duplicate ? (
-              <div className="report-actions">
-                <Banner variant="info">
-                  <strong>{strings.report.duplicateTitle}</strong>
-                  <div>{strings.report.duplicateBody(duplicate.title)}</div>
-                </Banner>
-                <Segmented
-                  label={strings.report.duplicateTitle}
-                  value={dupChoice ?? ''}
-                  options={[
-                    { value: 'same', label: strings.report.sameHazard },
-                    { value: 'new', label: strings.report.newOrWorse },
-                  ]}
-                  onChange={(v) => setDupChoice(v as DupChoice)}
-                />
-              </div>
-            ) : null}
-            {backendConfigured && live && remoteHazardError ? (
-              <Banner
-                variant="error"
-                action={
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setRemoteHazards(null);
-                      setHazardRefresh((value) => value + 1);
-                    }}
-                  >
-                    {strings.common.retry}
-                  </Button>
-                }
-              >
-                <strong>{strings.report.duplicateCheckFailed}</strong>
-                <div>{strings.report.duplicateCheckFailedBody}</div>
-              </Banner>
-            ) : null}
-            {backendConfigured && live && remoteHazards === null && !remoteHazardError ? (
-              <p role="status">{strings.report.duplicateCheckLoading}</p>
+            {duplicate && dupChoice ? (
+              <p className="report-dest">
+                {dupChoice === 'same' ? strings.report.reviewSame(duplicate.title) : strings.report.reviewNewOrWorse}
+              </p>
             ) : null}
           </>
         ) : null}

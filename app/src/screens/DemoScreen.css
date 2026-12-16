@@ -291,3 +291,48 @@
     display: none !important;
   }
 }
+
+.demo-tally {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s1) var(--s3);
+  margin: 0 0 var(--s3);
+  font: var(--t-cap);
+}
+
+.demo-tally dt {
+  color: var(--muted);
+}
+
+.demo-tally dd {
+  margin: 0;
+  font: var(--t-sub);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-log__title {
+  font: var(--t-sub);
+  font-weight: 800;
+  margin: var(--s4) 0 var(--s2);
+}
+
+.demo-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  font: var(--t-foot);
+}
+
+.demo-log__time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-log__empty {
+  font: var(--t-foot);
+  color: var(--muted);
+}

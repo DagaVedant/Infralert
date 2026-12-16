@@ -1,5 +1,7 @@
-/** Round metres to nearest 10, then format in m or ft by locale preference. */
-export function formatDistance(metres: number, unit: 'metric' | 'imperial' = 'metric'): string {
+import { getSettings } from './settings';
+
+/** Round metres to nearest 10, then format in m or ft by the distance unit setting. */
+export function formatDistance(metres: number, unit: 'metric' | 'imperial' = getSettings().distanceUnit): string {
   if (unit === 'imperial') {
     const feet = metres * 3.28084;
     const rounded = Math.round(feet / 10) * 10;
