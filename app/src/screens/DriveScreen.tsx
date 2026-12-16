@@ -8,7 +8,7 @@ import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
-import { lightingFromLuma, type Lighting } from '../lib/vision/frameStats';
+import { lightingFromLuma, mountProblem, type Lighting, type MountProblem } from '../lib/vision/frameStats';
 import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
 import { liveTrace, trips } from '../data/mock';
@@ -81,6 +81,8 @@ export function DriveScreen() {
   const [wakeLockNotice, setWakeLockNotice] = useState(false);
   const [lighting, setLighting] = useState<Lighting>('good');
   const lightingRef = useRef<Lighting>('good');
+  const [mountIssue, setMountIssue] = useState<MountProblem>(null);
+  const mountCountRef = useRef(0);
   const [cameraDetection, setCameraDetection] = useState<CameraDetection | null>(null);
   const [motionSamples, setMotionSamples] = useState<number[]>([]);
   const [liveDurationS, setLiveDurationS] = useState(0);
@@ -307,6 +309,9 @@ export function DriveScreen() {
         },
         (stats) => {
           if (!driveAliveRef.current) return;
+          const problem = mountProblem(stats);
+          mountCountRef.current = problem ? mountCountRef.current + 1 : 0;
+          setMountIssue(mountCountRef.current >= 2 ? problem : null);
           const next = lightingFromLuma(stats.luma);
           if (next !== lightingRef.current) {
             lightingRef.current = next;
@@ -336,6 +341,8 @@ export function DriveScreen() {
       distanceRef.current = 0;
       lightingRef.current = 'good';
       setLighting('good');
+      mountCountRef.current = 0;
+      setMountIssue(null);
       liveEventsRef.current = [];
       motionSamplesRef.current = [];
       currentLocationRef.current = null;
@@ -556,6 +563,12 @@ export function DriveScreen() {
             aria-label={cameraStarted ? strings.drive.cameraPreview : undefined}
             aria-hidden={!cameraStarted}
           />
+          {cameraStarted ? (
+            <svg className="drive-mount-guide" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="40" x2="160" y2="40" />
+              <path d="M62 40 L10 90 M98 40 L150 90" />
+            </svg>
+          ) : null}
           {cameraStarted && cameraDetection ? (
             <div
               className="drive-detection-box"
@@ -569,6 +582,9 @@ export function DriveScreen() {
             />
           ) : null}
         </div>
+        {cameraStarted && phase !== 'watching' ? (
+          <p className="drive-ready__body">{driveQualityStrings.mountGuide}</p>
+        ) : null}
         <div className="sr-only" aria-live="polite">
           {liveAnnounce}
         </div>
@@ -598,6 +614,12 @@ export function DriveScreen() {
           <Banner variant="info">
             <strong>{strings.drive.sensorNoticeTitle}</strong>
             <div>{strings.drive.sensorNoticeBody(sensorNoticeNames)}</div>
+          </Banner>
+        ) : null}
+        {mountIssue && cameraStarted ? (
+          <Banner variant="info">
+            <strong>{driveQualityStrings.mountTitle}</strong>
+            <div>{mountIssue === 'sky' ? driveQualityStrings.mountSky : driveQualityStrings.mountDashboard}</div>
           </Banner>
         ) : null}
         {lighting !== 'good' && cameraStarted ? (
