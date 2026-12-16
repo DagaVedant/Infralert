@@ -1,8 +1,11 @@
 import type { HazardCategory } from '../data/types';
 import { backendConfigured, submitReport } from './backend';
+import { uuid } from './uuid';
 
 const DRAFT_KEY = 'infralert.report.draft';
 const QUEUE_KEY = 'infralert.report.queue';
+const SENT_KEY = 'infralert.report.sent';
+const SENT_MAX = 50;
 
 export type ReportPayload = {
   category: HazardCategory;
@@ -12,6 +15,8 @@ export type ReportPayload = {
   notes: string;
   sameAsHazardId?: number;
   recurrenceOf?: number;
+  /** Same id on every retry, so the server never stores a queued report twice. */
+  clientId?: string;
 };
 
 export type ReportDraft = {
@@ -47,6 +52,7 @@ export function clearReportDraft(): void {
 export function clearReportStorage(): void {
   localStorage.removeItem(DRAFT_KEY);
   localStorage.removeItem(QUEUE_KEY);
+  localStorage.removeItem(SENT_KEY);
 }
 
 export type QueuedReport = ReportPayload & { queuedAt: string };
@@ -55,8 +61,37 @@ export const QUEUE_CHANGED = 'infralert:queue';
 
 export function enqueueReport(payload: ReportPayload): void {
   const queue = pendingReports();
-  queue.push({ ...payload, queuedAt: new Date().toISOString() });
+  queue.push({ ...payload, clientId: payload.clientId ?? uuid(), queuedAt: new Date().toISOString() });
   localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  window.dispatchEvent(new Event(QUEUE_CHANGED));
+}
+
+/** Reports the server took, kept on this phone so My reports lists them even offline. */
+export type SentReport = {
+  reportId: string;
+  category: HazardCategory;
+  notes: string;
+  sentAt: string;
+};
+
+export function recordSentReport(report: Omit<SentReport, 'sentAt'>): void {
+  const sent = [{ ...report, sentAt: new Date().toISOString() }, ...sentReports()].slice(0, SENT_MAX);
+  try {
+    localStorage.setItem(SENT_KEY, JSON.stringify(sent));
+  } catch {
+    // the server list still shows it when online
+  }
+}
+
+export function sentReports(): SentReport[] {
+  return readJson<SentReport[]>(SENT_KEY, []);
+}
+
+/** True when a send failed because the phone could not reach the server, not because the server said no. */
+export function isConnectionError(error: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+  if (error instanceof TypeError) return true;
+  return error instanceof Error && /timed out|network|failed to fetch/i.test(error.message);
 }
 
 export function pendingReports(): QueuedReport[] {
@@ -74,7 +109,8 @@ export async function flushReportQueue(): Promise<void> {
   for (const item of queue) {
     const { queuedAt: _queuedAt, ...payload } = item;
     try {
-      await submitReport(payload);
+      const result = await submitReport(payload);
+      recordSentReport({ reportId: result.reportId, category: payload.category, notes: payload.notes });
     } catch {
       remaining.push(item);
     }

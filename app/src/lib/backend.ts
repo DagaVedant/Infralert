@@ -176,15 +176,17 @@ export async function submitReport(input: {
   notes: string;
   sameAsHazardId?: number;
   recurrenceOf?: number;
+  clientId?: string;
 }): Promise<{ reportId: string; hazardId: number }> {
+  const { clientId = crypto.randomUUID(), ...rest } = input;
   return request(
     'report',
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        clientId: crypto.randomUUID(),
-        ...input,
+        clientId,
+        ...rest,
         hasPhoto: false,
       }),
     },

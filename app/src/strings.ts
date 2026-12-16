@@ -197,6 +197,9 @@ export const strings = {
     duplicateTitle: 'A similar hazard is nearby',
     duplicateBody: (title: string) =>
       `${title} is within 25 m and the same category. Choose how to send this report.`,
+    duplicateDistance: (distance: string) => `${distance} from your pin. Is it the same one?`,
+    reviewSame: (title: string) => `Added to ${title} as one more report.`,
+    reviewNewOrWorse: 'Sent as a new or worse hazard at this spot.',
     duplicateCheckLoading: 'Checking for nearby community hazards...',
     duplicateCheckFailed: 'Similar hazards could not be checked.',
     duplicateCheckFailedBody: 'You can still submit. The server will match nearby reports.',
