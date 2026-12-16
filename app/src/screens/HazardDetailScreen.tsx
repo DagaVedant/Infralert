@@ -17,6 +17,7 @@ import { photos } from '../data/photos';
 import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
+import { buildServiceRequestText, copyText } from '../lib/serviceRequestText';
 import { severityLabel, strings } from '../strings';
 
 const PHOTO_LIST = Object.values(photos);
@@ -40,6 +41,7 @@ export function HazardDetailScreen() {
   const [voted, setVoted] = useState(false);
   const [voteError, setVoteError] = useState<string | null>(null);
   const [votePending, setVotePending] = useState(false);
+  const [requestCopied, setRequestCopied] = useState<boolean | null>(null);
   const activeId = useRef(id);
   activeId.current = id;
 
@@ -51,6 +53,7 @@ export function HazardDetailScreen() {
     setVoted(false);
     setVoteError(null);
     setVotePending(false);
+    setRequestCopied(null);
     fetchHazard(id).then((item) => {
       if (active) setRemoteHazard(item);
     }).catch(() => {
@@ -239,6 +242,22 @@ export function HazardDetailScreen() {
             trailing={hazard.merge_history ?? hazard.status_note ?? '-'}
           />
         </Group>
+
+        <p className="vote-note">{strings.hazard.requestNote}</p>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            void copyText(buildServiceRequestText(hazard)).then(setRequestCopied);
+          }}
+        >
+          {strings.hazard.requestCopy}
+        </Button>
+        {requestCopied !== null ? (
+          <p className="vote-note" role="status">
+            {requestCopied ? strings.hazard.requestCopied : strings.hazard.requestCopyFailed}
+          </p>
+        ) : null}
 
         {voted ? (
           <p className="vote-success" role="status">

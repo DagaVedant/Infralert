@@ -58,6 +58,10 @@ export const strings = {
 
   hazard: {
     share: 'Share hazard',
+    requestNote: 'The app does not contact the city. Copy the text and send it yourself.',
+    requestCopy: 'Copy city request text',
+    requestCopied: 'Copied. Paste it into your city request form or email.',
+    requestCopyFailed: 'Could not copy. Select and copy the details manually.',
     scoreTitle: 'Score breakdown',
     scoreTotal: (total: string, need: string) => `Total ${total} of ${need} needed`,
     firstSeen: 'First seen',
