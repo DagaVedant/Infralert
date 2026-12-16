@@ -18,6 +18,17 @@ import { saveLocalTrip } from '../lib/localDriveTrips';
 import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
 import { HardHitDetector, totalG } from '../lib/hardHit';
 import { newIncidentId, saveIncident } from '../lib/incidentReports';
+import { ImuDetector } from '../../../packages/core/detector.ts';
+import { pairEvents, tripEventFromImu } from '../lib/driveEvents';
+import { bearingDeg, haversineM } from '../lib/geo';
+import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
+import { HazardAlerter } from '../lib/navigation/hazardAlerts';
+import { SpeechQueue } from '../lib/navigation/speech';
+import { spokenMeters } from '../lib/navigation/format';
+import { getSettings } from '../lib/settings';
+import { backendConfigured } from '../lib/backend';
+import { uuid } from '../lib/uuid';
+import type { Hazard } from '../data/types';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
 import {
   requestMotionAccess,
@@ -25,7 +36,7 @@ import {
   type DriveCameraSession,
 } from '../lib/vision/driveCamera';
 import { startEventClipBuffer, type EventClipBuffer } from '../lib/vision/eventClipRecorder';
-import { strings } from '../strings';
+import { severityLabel, strings } from '../strings';
 
 const HOLD_MS = 1000;
 const CALIBRATE_MS = 2000;
@@ -34,6 +45,13 @@ const AHEAD_M = 80;
 type Phase = 'ready' | 'calibrating' | 'watching' | 'paused' | 'summary';
 
 const INCIDENT_PHOTO_WIDTH = 480;
+/** Spec 7.1: fewer than 30 motion samples a second for 3 s turns the IMU off. */
+const MIN_MOTION_HZ = 30;
+const MOTION_CHECK_S = 3;
+/** GPS course is noise below this speed (spec 7.2). */
+const MIN_HEADING_KMH = 5;
+/** A spoken hazard alert stays on screen this long. */
+const HAZARD_ALERT_MS = 8_000;
 
 /** A small JPEG of the current camera frame for an incident report, or null. */
 function grabFrame(video: HTMLVideoElement | null): string | null {
@@ -57,6 +75,7 @@ function makeTripSnapshot(
   startedAt: number,
   events: TripEvent[],
   motionActive: boolean,
+  mountShifts = 0,
 ): Trip {
   return {
     id,
@@ -65,7 +84,7 @@ function makeTripSnapshot(
     vehicle_type: getVehicleType(),
     imu_active: motionActive,
     camera_active: true,
-    mount_shifts: 0,
+    mount_shifts: mountShifts,
     paused_s: 0,
     duration_s: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
     events: [...events],
@@ -105,6 +124,8 @@ export function DriveScreen() {
   const [motionAvailable, setMotionAvailable] = useState(false);
   const [locationAvailable, setLocationAvailable] = useState(false);
   const [incidentCount, setIncidentCount] = useState(0);
+  const [imuTooSlow, setImuTooSlow] = useState(false);
+  const [hazardAlert, setHazardAlert] = useState<{ hazard: Hazard; distanceM: number } | null>(null);
 
   const markSensorMissing = useCallback((sensor: 'motion' | 'location') => {
     setMissingSensors((prev) => (prev.includes(sensor) ? prev : [...prev, sensor]));
@@ -136,6 +157,15 @@ export function DriveScreen() {
   const accuracyRef = useRef<number | null>(null);
   const speedRef = useRef<number | null>(null);
   const hardHitRef = useRef<HardHitDetector | null>(null);
+  const detectorRef = useRef<ImuDetector | null>(null);
+  const motionStartRef = useRef<number | null>(null);
+  const imuOffRef = useRef(false);
+  const headingRef = useRef<number | null>(null);
+  const lastFixRef = useRef<{ lat: number; lon: number } | null>(null);
+  const alerterRef = useRef(new HazardAlerter());
+  const speechRef = useRef<SpeechQueue | null>(null);
+  const hazardsRef = useRef<Hazard[]>([]);
+  const alertTimerRef = useRef<number | null>(null);
   const liveTripIdRef = useRef('');
   const liveEventsRef = useRef<TripEvent[]>([]);
   const clipBufferRef = useRef<EventClipBuffer | null>(null);
@@ -149,7 +179,8 @@ export function DriveScreen() {
           liveTripIdRef.current,
           startedAtRef.current,
           liveEventsRef.current,
-          motionAvailable,
+          motionAvailable && !imuOffRef.current,
+          detectorRef.current?.gravity.mountShifts ?? 0,
         ),
       );
     } catch {
@@ -181,8 +212,79 @@ export function DriveScreen() {
     }
   }, []);
 
+  const addEvent = useCallback((event: TripEvent) => {
+    const before = liveEventsRef.current.length;
+    liveEventsRef.current = pairEvents(liveEventsRef.current, event);
+    setLiveEventCount(liveEventsRef.current.length);
+    persistCurrentTrip();
+    if (liveEventsRef.current.length > before) {
+      clipBufferRef.current?.capture(
+        event.id,
+        () => undefined,
+        () => setCameraError(true),
+      );
+    }
+  }, [persistCurrentTrip]);
+
+  const showHazardAlert = useCallback((hazard: Hazard, distanceM: number) => {
+    setHazardAlert({ hazard, distanceM });
+    const text = strings.drive.ahead(strings.category[hazard.category], formatDistance(distanceM));
+    setLiveAnnounce(text);
+    if (getSettings().spokenAlerts) {
+      speechRef.current ??= new SpeechQueue();
+      speechRef.current.say(
+        strings.drive.aheadSpoken(strings.category[hazard.category], spokenMeters(distanceM)),
+        'hazard',
+      );
+    }
+    if (alertTimerRef.current !== null) window.clearTimeout(alertTimerRef.current);
+    alertTimerRef.current = window.setTimeout(() => setHazardAlert(null), HAZARD_ALERT_MS);
+  }, []);
+
+  const onFix = useCallback((lat: number, lon: number, speedKmh: number | null, rawHeading: number | null) => {
+    const here = { lat, lon };
+    if (speedKmh !== null && speedKmh >= MIN_HEADING_KMH && rawHeading !== null && Number.isFinite(rawHeading)) {
+      headingRef.current = rawHeading;
+      lastFixRef.current = here;
+    } else if (!lastFixRef.current) {
+      lastFixRef.current = here;
+    } else if (haversineM(lastFixRef.current, here) >= 10) {
+      headingRef.current = bearingDeg(lastFixRef.current, here);
+      lastFixRef.current = here;
+    } else if (speedKmh !== null && speedKmh < MIN_HEADING_KMH) {
+      headingRef.current = null;
+    }
+    if (phaseRef.current !== 'watching') return;
+    const alerts = alerterRef.current.check(here, headingRef.current, speedKmh, hazardsRef.current, getVehicleType());
+    if (alerts[0]) showHazardAlert(alerts[0].hazard, alerts[0].distanceM);
+  }, [showHazardAlert]);
+
+  // confirmed hazards for spoken alerts, from the server or the last saved list
+  useEffect(() => {
+    if (demoMode || !backendConfigured) return;
+    let active = true;
+    hazardsRef.current = loadHazardCache()?.hazards ?? [];
+    fetchHazardsCached()
+      .then(({ hazards }) => {
+        if (active) hazardsRef.current = hazards;
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [demoMode]);
+
   const stopCamera = useCallback(() => {
     driveAliveRef.current = false;
+    const last = imuOffRef.current ? null : detectorRef.current?.flush();
+    if (last && liveTripIdRef.current) {
+      liveEventsRef.current = pairEvents(liveEventsRef.current, tripEventFromImu(last, uuid(), getVehicleType()));
+      persistCurrentTrip();
+    }
+    speechRef.current?.clear();
+    if (alertTimerRef.current !== null) window.clearTimeout(alertTimerRef.current);
+    alertTimerRef.current = null;
+    setHazardAlert(null);
     clipBufferRef.current?.stop();
     clipBufferRef.current = null;
     cameraSessionRef.current?.stop();
@@ -200,7 +302,7 @@ export function DriveScreen() {
     if (wakeLock) void wakeLock.release().catch(() => undefined);
     setCameraStarted(false);
     setCameraStarting(false);
-  }, []);
+  }, [persistCurrentTrip]);
 
   const onCameraDetections = useCallback((detections: CameraDetection[]) => {
     if (!demoMode && phaseRef.current !== 'watching') return;
@@ -213,10 +315,14 @@ export function DriveScreen() {
       !hadDetectionRef.current &&
       liveTripIdRef.current
     ) {
-      const eventId = globalThis.crypto?.randomUUID?.() ?? `event-${Date.now()}`;
+      const eventId = uuid();
       const location = currentLocationRef.current;
       const event: TripEvent = {
         id: eventId,
+        kind: 'camera',
+        accuracy_m: location ? accuracyRef.current : null,
+        heading: headingRef.current,
+        speed_kmh: speedRef.current,
         category: current.category,
         shape: current.category === 'pothole' ? 'pothole' : 'spike',
         severity: 'medium',
@@ -230,18 +336,11 @@ export function DriveScreen() {
         model_conf: current.confidence,
         keep: true,
       };
-      liveEventsRef.current = [...liveEventsRef.current, event];
-      setLiveEventCount(liveEventsRef.current.length);
-      persistCurrentTrip();
-      clipBufferRef.current?.capture(
-        eventId,
-        () => undefined,
-        () => setCameraError(true),
-      );
+      addEvent(event);
       setLiveAnnounce(strings.drive.ahead(strings.category[current.category], formatDistance(0)));
     }
     hadDetectionRef.current = Boolean(current);
-  }, [demoMode, persistCurrentTrip]);
+  }, [demoMode, addEvent]);
 
   useEffect(() => {
     if (forced) setPhase(forced);
@@ -367,6 +466,13 @@ export function DriveScreen() {
       accuracyRef.current = null;
       speedRef.current = null;
       hardHitRef.current = new HardHitDetector({ thresholdG: getVehicleProfile().reportFromG });
+      detectorRef.current = new ImuDetector({}, startedAtRef.current);
+      motionStartRef.current = null;
+      imuOffRef.current = false;
+      setImuTooSlow(false);
+      headingRef.current = null;
+      lastFixRef.current = null;
+      alerterRef.current.reset();
       setLiveDurationS(0);
       setMotionSamples([]);
       setCameraDetection(null);
@@ -396,6 +502,34 @@ export function DriveScreen() {
               speedRef.current,
             );
             if (hit) recordIncident(hit.peakOver1g, hit.troughOver1g, hit.shape);
+          }
+          const detector = detectorRef.current;
+          if (
+            detector &&
+            !imuOffRef.current &&
+            typeof acceleration?.x === 'number' &&
+            typeof acceleration?.y === 'number'
+          ) {
+            const t = (event.timeStamp - (motionStartRef.current ??= event.timeStamp)) / 1000;
+            const rate = event.rotationRate;
+            const location = currentLocationRef.current;
+            const imuEvent = detector.push({
+              t,
+              a: [acceleration.x / 9.80665, acceleration.y / 9.80665, value / 9.80665],
+              w: [rate?.beta ?? 0, rate?.gamma ?? 0, rate?.alpha ?? 0],
+              speedKmh: speedRef.current,
+              lat: location?.lat,
+              lon: location?.lon,
+              accuracyM: location ? accuracyRef.current ?? undefined : undefined,
+              heading: headingRef.current,
+            });
+            if (t >= MOTION_CHECK_S && detector.sampleHz < MIN_MOTION_HZ) {
+              imuOffRef.current = true;
+              setImuTooSlow(true);
+            } else if (imuEvent && phaseRef.current === 'watching' && liveTripIdRef.current) {
+              addEvent(tripEventFromImu(imuEvent, uuid(), getVehicleType()));
+              setLiveAnnounce(strings.drive.jolt(imuEvent.shape));
+            }
           }
           const samples = [...motionSamplesRef.current.slice(-63), value / 9.80665];
           motionSamplesRef.current = samples;
@@ -429,6 +563,7 @@ export function DriveScreen() {
                 accuracyRef.current = next.coords.accuracy;
                 speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
                 setCurrentSpeedKmh(speedRef.current);
+                onFix(next.coords.latitude, next.coords.longitude, speedRef.current, next.coords.heading);
               },
               () => {
                 if (!driveAliveRef.current) return;
@@ -639,6 +774,12 @@ export function DriveScreen() {
             <div>{strings.drive.sensorNoticeBody(sensorNoticeNames)}</div>
           </Banner>
         ) : null}
+        {imuTooSlow ? (
+          <Banner variant="info">
+            <strong>{strings.drive.imuSlowTitle}</strong>
+            <div>{strings.drive.imuSlowBody}</div>
+          </Banner>
+        ) : null}
         {wakeLockNotice ? (
           <Banner variant="info">
             <strong>{strings.drive.wakeLockNoticeTitle}</strong>
@@ -745,7 +886,20 @@ export function DriveScreen() {
             </div>
 
             <div className="hazard-zone">
-              {alertShown ? (
+              {!demoMode && hazardAlert ? (
+                <AlertPill
+                  title={strings.drive.ahead(
+                    strings.category[hazardAlert.hazard.category],
+                    severityLabel(hazardAlert.hazard.severity),
+                  )}
+                  distance={formatDistance(hazardAlert.distanceM)}
+                  lane={strings.drive.unknownValue}
+                  distanceLabel={strings.drive.distanceLabel}
+                  laneLabel={strings.drive.laneLabel}
+                  expandLabel={strings.drive.showAlertDetails}
+                  collapseLabel={strings.drive.hideAlertDetails}
+                />
+              ) : alertShown ? (
                 <AlertPill
                   title={strings.drive.detectionTitle(
                     strings.category[cameraDetection?.category ?? 'pothole'],

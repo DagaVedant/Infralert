@@ -74,6 +74,18 @@ export interface TripEvent {
   model_class: string | null;
   model_conf: number | null;
   keep: boolean;
+  /** which sensors saw it (spec 9.4); missing on older saved trips */
+  kind?: 'paired' | 'camera' | 'imu';
+  accuracy_m?: number | null;
+  heading?: number | null;
+  speed_kmh?: number | null;
+  peak_g?: number;
+  trough_g?: number;
+  p2p_g?: number;
+  duration_s?: number;
+  gyro_peak_dps?: number;
+  /** vertical deviation trace around the hit, in g, kept for shape matching */
+  imu_window?: number[];
 }
 
 export interface Trip {

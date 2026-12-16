@@ -120,6 +120,11 @@ export const strings = {
     speed: 'speed',
     traceTitle: 'vertical acceleration, live',
     ahead: (category: string, distance: string) => `${category} ahead, ${distance}`,
+    aheadSpoken: (category: string, meters: number) => `${category} ahead, ${meters} meters`,
+    jolt: (shape: 'pothole' | 'bump' | 'spike') =>
+      shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
+    imuSlowTitle: 'Motion sensor too slow',
+    imuSlowBody: 'Camera only for this trip. The motion sensor sends fewer than 30 readings a second.',
     aheadConfirmedBy: (trips: number) =>
       `, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
     holdToStop: 'Hold to stop',
@@ -394,6 +399,8 @@ export const strings = {
     upload: (n: number) => `Upload ${n} kept event${n === 1 ? '' : 's'}`,
     uploading: 'Uploading',
     uploaded: (n: number) => `${n} event${n === 1 ? '' : 's'} uploaded`,
+    queued: (n: number) => `${n} event${n === 1 ? '' : 's'} saved. They upload when you are back online.`,
+    uploadError: 'The events could not be uploaded. Try again.',
     privacy: 'Event clips stay on this device and are never uploaded. Uploading kept events does not include clip bytes.',
     emptyTitle: 'No events in this trip',
     emptyBody: 'Return to drive mode to capture another trip.',

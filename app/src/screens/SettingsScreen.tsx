@@ -19,6 +19,8 @@ import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
 import { clearIncidents } from '../lib/incidentReports';
+import { clearTripOutbox } from '../lib/tripUpload';
+import { clearHazardCache } from '../lib/hazardCache';
 import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings } from '../lib/settings';
 import { usePermissionStates } from '../lib/permissions';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
@@ -29,6 +31,8 @@ import './SettingsScreen.css';
 async function clearLocalDriveData(): Promise<void> {
   clearLocalTrips();
   clearIncidents();
+  clearTripOutbox();
+  clearHazardCache();
   await clearAllTripClips();
 }
 

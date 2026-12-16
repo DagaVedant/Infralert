@@ -192,6 +192,25 @@ export async function submitReport(input: {
   );
 }
 
+export type IngestResult = {
+  accepted: number;
+  duplicates: number;
+  results: { clientId: string; hazardId: number | null; outcome: string }[];
+};
+
+/** Sends one trip's kept events (spec 11.1). Re-sending the same events is safe. */
+export async function submitTrip(body: unknown): Promise<IngestResult> {
+  return request<IngestResult>(
+    'ingest',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    true,
+  );
+}
+
 export async function fetchMyReports(): Promise<
   { id: string; reportId: string; category: HazardCategory; notes: string; createdAt: string }[]
 > {

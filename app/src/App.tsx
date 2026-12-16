@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
+import { startTripOutboxListener } from './lib/tripUpload';
 import { BenchScreen } from './screens/BenchScreen';
 import { DemoScreen } from './screens/DemoScreen';
 import { DriveScreen } from './screens/DriveScreen';
@@ -27,6 +28,7 @@ import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
 import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen';
 
 startReportQueueListener();
+startTripOutboxListener();
 
 const TAB_PREFIXES = ['/map', '/list', '/hazard', '/report', '/reports', '/settings'];
 const showDeveloperTools = import.meta.env.DEV;
