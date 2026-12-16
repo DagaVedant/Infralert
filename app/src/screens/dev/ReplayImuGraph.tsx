@@ -1,12 +1,18 @@
 ﻿import { useEffect, useRef, useState } from 'react';
 import type { DetectionMarker } from './detect';
 
+/** A user mark under the trace; hit is null for labels that do not count. */
+export type GraphMark = { index: number; hit: boolean | null };
+
 type ReplayImuGraphProps = {
   samples: number[];
   threshold: number;
   markers: DetectionMarker[];
   playhead: number;
   label: string;
+  marks?: GraphMark[];
+  /** tap on the graph to move the playhead, 0 to 1 */
+  onSeek?: (fraction: number) => void;
   width?: number;
   height?: number;
 };
@@ -49,6 +55,8 @@ export function ReplayImuGraph({
   markers,
   playhead,
   label,
+  marks = [],
+  onSeek,
   width: widthProp,
   height: heightProp,
 }: ReplayImuGraphProps) {
@@ -118,6 +126,10 @@ export function ReplayImuGraph({
         height={height}
         role="img"
         aria-label={label}
+        onClick={onSeek ? (event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          if (box.width > 0) onSeek(Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)));
+        } : undefined}
       >
         <line
           className="replay-imu__threshold"
@@ -135,6 +147,17 @@ export function ReplayImuGraph({
         />
         <polyline className="replay-imu__line" points={points} />
         <line className="replay-imu__playhead" x1={playX} y1={0} x2={playX} y2={height} />
+        {marks.map((mark, idx) => {
+          const x = mark.index * step;
+          const tone = mark.hit === null ? '' : mark.hit ? ' replay-imu__mark--hit' : ' replay-imu__mark--miss';
+          return (
+            <path
+              key={`mark-${idx}`}
+              className={`replay-imu__mark${tone}`}
+              d={`M${x.toFixed(1)} ${height - 9} l5 8 h-10 z`}
+            />
+          );
+        })}
         {ordered.map((o, idx) => {
           const labelX = labelXs[idx] ?? o.x;
           return (

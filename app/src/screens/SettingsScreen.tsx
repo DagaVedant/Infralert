@@ -22,6 +22,7 @@ import { clearIncidents } from '../lib/incidentReports';
 import { clearTripOutbox } from '../lib/tripUpload';
 import { clearHazardCache } from '../lib/hazardCache';
 import { clearVotes } from '../lib/votes';
+import { clearRuns } from '../lib/runs/runStore';
 import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings } from '../lib/settings';
 import { usePermissionStates } from '../lib/permissions';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
@@ -35,6 +36,7 @@ async function clearLocalDriveData(): Promise<void> {
   clearTripOutbox();
   clearHazardCache();
   clearVotes();
+  await clearRuns().catch(() => undefined);
   await clearAllTripClips();
 }
 

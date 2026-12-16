@@ -104,6 +104,8 @@ export class ImuDetector {
   private lastT: number | null = null;
   private times: number[] = [];
   distanceM = 0;
+  /** Vertical deviation of the last sample in g, for graphs. Null while gravity calibrates. */
+  lastDev: number | null = null;
 
   constructor(params: Partial<DetectorParams> = {}, tripStartMs = Date.now(), gravity?: GravityEstimator) {
     this.params = { ...DETECTOR_PARAMS, ...params };
@@ -135,6 +137,7 @@ export class ImuDetector {
 
     // 2. vertical deviation, 3. gyro perpendicular to vertical
     const dev = dot(sample.a, gHat) - gNorm;
+    this.lastDev = dev;
     const wv = dot(sample.w, gHat);
     const wPerpVec: Vec3 = [sample.w[0] - wv * gHat[0], sample.w[1] - wv * gHat[1], sample.w[2] - wv * gHat[2]];
     const wPerp = Math.sqrt(dot(wPerpVec, wPerpVec));

@@ -116,6 +116,18 @@
   stroke-width: 1.5;
 }
 
+.replay-imu__mark {
+  fill: var(--muted);
+}
+
+.replay-imu__mark--hit {
+  fill: var(--green);
+}
+
+.replay-imu__mark--miss {
+  fill: var(--red);
+}
+
 .replay-imu__marker-tick {
   stroke: var(--muted);
   stroke-width: 1;
@@ -296,4 +308,62 @@
   .replay-sheet-backdrop {
     display: none !important;
   }
+}
+
+/* Recorded run replay */
+.replay-results {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+}
+
+.replay-results__cell {
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: var(--s2) var(--s3);
+}
+
+.replay-results__label {
+  display: block;
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.replay-results__value {
+  font: var(--t-headline);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-note {
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
+.replay-select {
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font: var(--t-cap);
+  color: var(--ink);
+  padding: 0 var(--s2);
+}
+
+.replay-mark-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+}
+
+.replay-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: var(--t-sub);
+}
+
+.replay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
 }
