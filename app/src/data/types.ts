@@ -84,6 +84,10 @@ export interface Trip {
   duration_s: number;
   events: TripEvent[];
   passes: number;
+  /** Metres travelled. Older saved trips omit this. */
+  distance_m?: number;
+  /** Hard impacts. Older saved trips omit this and the review screen counts high-severity events. */
+  hard_hits?: number;
 }
 
 export interface ManualReport {

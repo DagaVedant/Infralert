@@ -14,6 +14,7 @@ import type { Trip, TripEvent } from '../data/types';
 import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
+import { distanceBetweenM } from '../lib/smoothness';
 import { saveLocalTrip } from '../lib/localDriveTrips';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
 import {
@@ -35,6 +36,7 @@ function makeTripSnapshot(
   startedAt: number,
   events: TripEvent[],
   motionActive: boolean,
+  distanceM: number,
 ): Trip {
   return {
     id,
@@ -47,6 +49,7 @@ function makeTripSnapshot(
     duration_s: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
     events: [...events],
     passes: 0,
+    distance_m: Math.round(distanceM),
   };
 }
 
@@ -109,6 +112,7 @@ export function DriveScreen() {
   const phaseRef = useRef(phase);
   const motionSamplesRef = useRef<number[]>([]);
   const currentLocationRef = useRef<{ lat: number; lon: number } | null>(null);
+  const distanceRef = useRef(0);
   const liveTripIdRef = useRef('');
   const liveEventsRef = useRef<TripEvent[]>([]);
   const clipBufferRef = useRef<EventClipBuffer | null>(null);
@@ -123,6 +127,7 @@ export function DriveScreen() {
           startedAtRef.current,
           liveEventsRef.current,
           motionAvailable,
+          distanceRef.current,
         ),
       );
     } catch {
@@ -307,6 +312,7 @@ export function DriveScreen() {
       setCameraStarted(true);
       startedAtRef.current = Date.now();
       liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
+      distanceRef.current = 0;
       liveEventsRef.current = [];
       motionSamplesRef.current = [];
       currentLocationRef.current = null;
@@ -353,10 +359,13 @@ export function DriveScreen() {
             locationWatchRef.current = navigator.geolocation.watchPosition(
               (next) => {
                 if (!driveAliveRef.current) return;
-                currentLocationRef.current = {
-                  lat: next.coords.latitude,
-                  lon: next.coords.longitude,
-                };
+                const point = { lat: next.coords.latitude, lon: next.coords.longitude };
+                const prev = currentLocationRef.current;
+                if (prev) {
+                  const step = distanceBetweenM(prev, point);
+                  if (step < 500) distanceRef.current += step;
+                }
+                currentLocationRef.current = point;
                 setCurrentSpeedKmh(
                   next.coords.speed == null ? null : next.coords.speed * 3.6,
                 );

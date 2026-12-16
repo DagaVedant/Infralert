@@ -17,6 +17,7 @@ import { getLocalTrip } from '../lib/localDriveTrips';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
+import { TripSummary } from './review/TripSummary';
 import './TripReviewScreen.css';
 
 const EVENT_PHOTOS = [photos.overpass, photos.dirtRoad, photos.lane] as const;
@@ -173,11 +174,29 @@ export function TripReviewScreen() {
     );
   }
 
-  if (empty || !trip || events.length === 0) {
+  if (empty || !trip) {
     return (
       <div className="screen">
         <AppBar showBack title={strings.tripReview.title} />
         <div className="screen-scroll">
+          <EmptyState
+            icon="videocam_off"
+            title={strings.tripReview.emptyTitle}
+            body={strings.tripReview.emptyBody}
+            actionLabel={strings.tripReview.emptyAction}
+            onAction={() => navigate('/drive')}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (events.length === 0) {
+    return (
+      <div className="screen">
+        <AppBar showBack title={strings.tripReview.title} />
+        <div className="screen-scroll">
+          <TripSummary trip={trip} />
           <EmptyState
             icon="videocam_off"
             title={strings.tripReview.emptyTitle}
@@ -221,6 +240,8 @@ export function TripReviewScreen() {
           title={strings.tripReview.title}
           subtitle={strings.tripReview.subtitle(events.length, minutes)}
         />
+
+        <TripSummary trip={trip} />
 
         {active ? (
           <ClipPlayer

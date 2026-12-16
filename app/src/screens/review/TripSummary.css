@@ -1,0 +1,16 @@
+.trip-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.trip-summary__formula {
+  margin: 0;
+  font: var(--t-foot);
+  color: var(--muted);
+}
+
+.trip-summary__score {
+  font: var(--t-headline);
+  color: var(--ink);
+}
