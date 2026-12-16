@@ -71,6 +71,8 @@ export interface TripEvent {
   model_class: string | null;
   model_conf: number | null;
   keep: boolean;
+  /** Camera lighting when the event was detected. Older events omit this. */
+  lighting?: 'good' | 'dim' | 'dark';
 }
 
 export interface Trip {

@@ -8,6 +8,8 @@ import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
+import { lightingFromLuma, type Lighting } from '../lib/vision/frameStats';
+import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
 import { liveTrace, trips } from '../data/mock';
 import type { Trip, TripEvent } from '../data/types';
@@ -77,6 +79,8 @@ export function DriveScreen() {
   const [cameraError, setCameraError] = useState(false);
   const [missingSensors, setMissingSensors] = useState<Array<'motion' | 'location'>>([]);
   const [wakeLockNotice, setWakeLockNotice] = useState(false);
+  const [lighting, setLighting] = useState<Lighting>('good');
+  const lightingRef = useRef<Lighting>('good');
   const [cameraDetection, setCameraDetection] = useState<CameraDetection | null>(null);
   const [motionSamples, setMotionSamples] = useState<number[]>([]);
   const [liveDurationS, setLiveDurationS] = useState(0);
@@ -183,6 +187,7 @@ export function DriveScreen() {
         model_class: current.category,
         model_conf: current.confidence,
         keep: true,
+        lighting: lightingRef.current,
       };
       liveEventsRef.current = [...liveEventsRef.current, event];
       setLiveEventCount(liveEventsRef.current.length);
@@ -300,6 +305,22 @@ export function DriveScreen() {
           }
           cameraSessionRef.current = early;
         },
+        (stats) => {
+          if (!driveAliveRef.current) return;
+          const next = lightingFromLuma(stats.luma);
+          if (next !== lightingRef.current) {
+            lightingRef.current = next;
+            setLighting(next);
+            if (next !== 'good') {
+              setLiveAnnounce(driveQualityStrings.lowLightSpoken);
+              try {
+                window.speechSynthesis?.speak(new SpeechSynthesisUtterance(driveQualityStrings.lowLightSpoken));
+              } catch {
+                // speech is optional
+              }
+            }
+          }
+        },
       );
       if (!driveAliveRef.current) {
         session.stop();
@@ -313,6 +334,8 @@ export function DriveScreen() {
       startedAtRef.current = Date.now();
       liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
       distanceRef.current = 0;
+      lightingRef.current = 'good';
+      setLighting('good');
       liveEventsRef.current = [];
       motionSamplesRef.current = [];
       currentLocationRef.current = null;
@@ -575,6 +598,12 @@ export function DriveScreen() {
           <Banner variant="info">
             <strong>{strings.drive.sensorNoticeTitle}</strong>
             <div>{strings.drive.sensorNoticeBody(sensorNoticeNames)}</div>
+          </Banner>
+        ) : null}
+        {lighting !== 'good' && cameraStarted ? (
+          <Banner variant="info">
+            <strong>{driveQualityStrings.lowLightTitle}</strong>
+            <div>{driveQualityStrings.lowLightBody}</div>
           </Banner>
         ) : null}
         {wakeLockNotice ? (

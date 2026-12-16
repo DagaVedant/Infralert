@@ -1,4 +1,5 @@
 import { createCameraDetector } from './cameraDetector';
+import { analyzeFrame, type FrameStats } from './frameStats';
 import type { CameraDetection } from './modelPostprocess';
 
 export type DriveCameraSession = {
@@ -11,6 +12,7 @@ export async function startDriveCamera(
   onDetections: (detections: CameraDetection[]) => void,
   onError: (message: string) => void,
   onSession?: (session: DriveCameraSession) => void,
+  onFrameStats?: (stats: FrameStats) => void,
 ): Promise<DriveCameraSession> {
   if (!navigator.mediaDevices?.getUserMedia) {
     throw new Error('Camera capture is not supported by this browser');
@@ -28,6 +30,22 @@ export async function startDriveCamera(
   let running = true;
   let animationFrame = 0;
   let lastFrameAt = 0;
+  let lastStatsAt = 0;
+  const statsCanvas = onFrameStats ? document.createElement('canvas') : null;
+  if (statsCanvas) {
+    statsCanvas.width = 32;
+    statsCanvas.height = 24;
+  }
+  const sampleStats = () => {
+    try {
+      const ctx = statsCanvas?.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      ctx.drawImage(video, 0, 0, 32, 24);
+      onFrameStats?.(analyzeFrame(ctx.getImageData(0, 0, 32, 24).data, 32, 24));
+    } catch {
+      // stats are optional, never break detection
+    }
+  };
   let rejectStopped: ((error: Error) => void) | undefined;
   const stopped = new Promise<never>((_, reject) => {
     rejectStopped = reject;
@@ -66,6 +84,10 @@ export async function startDriveCamera(
 
     const processFrame = (now: number) => {
       if (!running) return;
+      if (onFrameStats && now - lastStatsAt >= 2000 && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        lastStatsAt = now;
+        sampleStats();
+      }
       if (
         now - lastFrameAt >= 500 &&
         video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
