@@ -1,3 +1,4 @@
+import { howItWorksStrings } from './HowItWorksScreen.strings';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
@@ -240,6 +241,7 @@ export function SettingsScreen() {
         ) : null}
 
         <Group heading={strings.settings.groupAbout}>
+          <Row title={howItWorksStrings.title} chevron to="/settings/how-it-works" />
           <Row title={strings.settings.privacyPolicy} chevron to="/settings/privacy" />
           <Row title={strings.settings.licenses} chevron to="/settings/licenses" />
           <Row title={strings.settings.termsOfUse} chevron to="/settings/terms" />

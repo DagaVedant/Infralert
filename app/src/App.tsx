@@ -18,6 +18,7 @@ import { ReportScreen } from './screens/ReportScreen';
 import { ReportsScreen } from './screens/ReportsScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { TripReviewScreen } from './screens/TripReviewScreen';
+import { HowItWorksScreen } from './screens/HowItWorksScreen';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
@@ -80,6 +81,7 @@ export function App() {
         <Route path="/reports" element={<ReportsScreen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/privacy" element={<PrivacyPolicyScreen />} />
+        <Route path="/settings/how-it-works" element={<HowItWorksScreen />} />
         <Route path="/settings/licenses" element={<LicensesScreen />} />
         <Route path="/settings/terms" element={<TermsOfUseScreen />} />
         <Route
