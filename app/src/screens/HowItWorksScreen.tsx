@@ -17,7 +17,7 @@ export function HowItWorksScreen() {
             {section.heading === t.sections[1].heading ? (
               <>
                 <p>
-                  Results are from photo tests at a confidence threshold of {m.confidenceThreshold.toFixed(2)}.
+                  Results are from photo tests at a confidence threshold of {m.confidenceThreshold.toFixed(2)}. The app counts a pothole from 0.30 and a crack from 0.40.
                 </p>
                 <p>
                   Precision is {m.overallPrecision} on {m.heldOutImages} held-out test images from {m.countryCount} countries.

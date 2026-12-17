@@ -35,8 +35,7 @@ function eventPhotoLabel(event: TripEvent): string {
   if (event.model_class && event.model_conf != null) {
     return `${event.model_class} ${event.model_conf.toFixed(2)}`;
   }
-  if (event.shape === 'pothole') return 'pothole 0.82';
-  return event.shape;
+  return eventName(event);
 }
 
 function eventName(event: TripEvent): string {
@@ -265,6 +264,9 @@ export function TripReviewScreen() {
           <ClipPlayer
             samples={active.imu_samples}
             shape={active.shape}
+            shapeText={
+              active.model_class === 'crack' && active.peak_g === undefined ? strings.category.crack : undefined
+            }
             clip={storedClip}
             illustrativePreview={demoMode}
             photo={

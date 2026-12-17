@@ -8,7 +8,8 @@ export type CameraDetection = {
 
 export const MODEL_SIZE = 640;
 export const DEFAULT_CONFIDENCE_THRESHOLDS: Record<CameraHazardCategory, number> = {
-  pothole: 0.4,
+  // picked from a sweep on US validation photos. Cracks stay higher to limit false alerts
+  pothole: 0.3,
   crack: 0.4,
 };
 

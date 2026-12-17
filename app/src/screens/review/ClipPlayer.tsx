@@ -10,6 +10,8 @@ import { strings } from '../../strings';
 type ClipPlayerProps = {
   samples: number[];
   shape: EventShape;
+  /** replaces the motion shape name, for camera only events such as cracks */
+  shapeText?: string;
   photo: RoadPhoto;
   clip: Blob | null;
   illustrativePreview: boolean;
@@ -33,6 +35,7 @@ function shapeLabel(shape: EventShape): string {
 export function ClipPlayer({
   samples,
   shape,
+  shapeText,
   photo,
   clip,
   illustrativePreview,
@@ -191,7 +194,7 @@ export function ClipPlayer({
               aria-hidden="true"
             />
           </div>
-          <p className="review-shape">{shapeLabel(shape)}</p>
+          <p className="review-shape">{shapeText ?? shapeLabel(shape)}</p>
         </div>
       )}
     </div>

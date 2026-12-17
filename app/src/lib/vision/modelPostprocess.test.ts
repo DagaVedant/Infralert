@@ -36,7 +36,7 @@ describe('YOLO output decoding', () => {
       { cx: 320, cy: 320, w: 120, h: 100, pothole: 0.8, crack: 0.1 },
       { cx: 325, cy: 320, w: 120, h: 100, pothole: 0.7, crack: 0.1 },
       { cx: 320, cy: 320, w: 60, h: 80, pothole: 0.1, crack: 0.6 },
-      { cx: 120, cy: 120, w: 40, h: 40, pothole: 0.3, crack: 0.1 },
+      { cx: 120, cy: 120, w: 40, h: 40, pothole: 0.28, crack: 0.1 },
     ]);
 
     const detections = decodeYoloOutput(
