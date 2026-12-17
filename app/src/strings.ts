@@ -343,12 +343,40 @@ export const strings = {
       },
       {
         title: 'Permissions and safe mounting',
-        body: 'Camera access is needed for road-image detection; motion access helps recognize road impacts; location adds a place to reports. We ask only when you start a feature that needs access. If you deny access, that feature cannot run; change the permission in your browser or device settings, or continue without it. Secure the phone mount before starting, and never handle the phone while moving.',
+        body: 'Infralert asks only when you start something that needs access. You can say no and still use the map.',
       },
       {
         title: 'Pick your vehicle',
         body: 'A pothole that a truck rolls over can damage a motorcycle. Your vehicle sets which hazards you are warned about and how hard a hit must be to save an incident report. You can change it later in Settings.',
       },
+    ],
+    permissionsHeading: 'What we ask for',
+    blocked: 'Blocked',
+    permissions: [
+      {
+        key: 'camera' as const,
+        title: 'Camera',
+        why: 'Looks for potholes and cracks while you drive. Video stays on the phone.',
+        denied: 'If blocked, open your browser site settings, allow Camera and reload. Manual reports still work.',
+      },
+      {
+        key: 'motion' as const,
+        title: 'Motion',
+        why: 'Feels the jolt when you hit something.',
+        denied: 'If blocked, on iPhone close the tab, reopen Infralert and tap Start again. Camera detection still works.',
+      },
+      {
+        key: 'location' as const,
+        title: 'Location',
+        why: 'Puts each hazard on the map and warns you about ones ahead.',
+        denied: 'If blocked, allow Location in your browser and phone settings. You can still place a report on the map by hand.',
+      },
+    ],
+    mountHeading: 'Mount and safety',
+    mount: [
+      'Fix the phone firmly to the dash or windshield, camera facing the road.',
+      'Do not block your view of the road or an airbag.',
+      'Set up before you move. Never touch the phone while driving.',
     ],
     emptyTitle: 'Onboarding is empty',
     emptyBody: 'Continue to the map to start watching the road.',

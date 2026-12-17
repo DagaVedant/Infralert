@@ -5,6 +5,9 @@ import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
+import { Group } from '../components/Group';
+import { Row } from '../components/Row';
+import { usePermissionStates } from '../lib/permissions';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
 import { VehiclePicker } from '../components/VehiclePicker';
@@ -23,6 +26,7 @@ function finishAndGo(navigate: (path: string) => void) {
 
 const STEPS = strings.onboarding.steps;
 const VEHICLE_STEP = STEPS.length - 1;
+const PERMISSION_STEP = VEHICLE_STEP - 1;
 const VERIFY_TRACE = [0.08, 0.05, 0.02, -0.55, 0.42, 0.1, 0.04];
 
 function OnboardingArt({ step }: { step: number }) {
@@ -163,6 +167,38 @@ function OnboardingArt({ step }: { step: number }) {
   );
 }
 
+function PermissionHelp() {
+  const states = usePermissionStates(true);
+  return (
+    <>
+      <Group heading={strings.onboarding.permissionsHeading}>
+        {strings.onboarding.permissions.map((item) => (
+          <Row
+            key={item.key}
+            title={item.title}
+            subtitle={
+              <>
+                {item.why}
+                <br />
+                {item.denied}
+              </>
+            }
+            trailing={states?.[item.key] === 'off' ? strings.onboarding.blocked : undefined}
+          />
+        ))}
+      </Group>
+      <section>
+        <h2 className="group__heading">{strings.onboarding.mountHeading}</h2>
+        <ul className="onboarding-mount">
+          {strings.onboarding.mount.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
+
 export function OnboardingScreen() {
   const state = useDemoState();
   const navigate = useNavigate();
@@ -225,11 +261,12 @@ export function OnboardingScreen() {
     <div className="screen onboarding-screen">
       <div className="screen-scroll onboarding-layout">
         <div className="onboarding-main">
-          {step === VEHICLE_STEP ? null : <OnboardingArt step={step} />}
+          {step >= PERMISSION_STEP ? null : <OnboardingArt step={step} />}
           <div className="onboarding-copy">
             <h1 className="onboarding-title">{current.title}</h1>
             <p className="onboarding-body">{current.body}</p>
           </div>
+          {step === PERMISSION_STEP ? <PermissionHelp /> : null}
           {step === VEHICLE_STEP ? (
             <VehiclePicker
               value={vehicle}

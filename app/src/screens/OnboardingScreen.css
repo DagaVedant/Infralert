@@ -129,3 +129,13 @@
     max-width: 480px;
   }
 }
+
+.onboarding-mount {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  font: var(--t-body);
+  color: var(--muted);
+}
