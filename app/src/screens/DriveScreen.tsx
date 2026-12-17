@@ -139,7 +139,7 @@ export function DriveScreen() {
   const [locationAvailable, setLocationAvailable] = useState(false);
   const [incidentCount, setIncidentCount] = useState(0);
   const [imuTooSlow, setImuTooSlow] = useState(false);
-  const [hazardAlert, setHazardAlert] = useState<{ hazard: Hazard; distanceM: number } | null>(null);
+  const [hazardAlert, setHazardAlert] = useState<{ hazard: Hazard; distanceM: number; seq: number } | null>(null);
 
   const markSensorMissing = useCallback((sensor: 'motion' | 'location') => {
     setMissingSensors((prev) => (prev.includes(sensor) ? prev : [...prev, sensor]));
@@ -180,6 +180,7 @@ export function DriveScreen() {
   const speechRef = useRef<SpeechQueue | null>(null);
   const hazardsRef = useRef<Hazard[]>([]);
   const alertTimerRef = useRef<number | null>(null);
+  const alertSeqRef = useRef(0);
   const liveTripIdRef = useRef('');
   const liveEventsRef = useRef<TripEvent[]>([]);
   const clipBufferRef = useRef<EventClipBuffer | null>(null);
@@ -275,7 +276,8 @@ export function DriveScreen() {
   }, [persistCurrentTrip]);
 
   const showHazardAlert = useCallback((hazard: Hazard, distanceM: number) => {
-    setHazardAlert({ hazard, distanceM });
+    alertSeqRef.current += 1;
+    setHazardAlert({ hazard, distanceM, seq: alertSeqRef.current });
     const text = strings.drive.ahead(strings.category[hazard.category], formatDistance(distanceM));
     setLiveAnnounce(text);
     if (getSettings().spokenAlerts) {
@@ -994,6 +996,7 @@ export function DriveScreen() {
             <div className="hazard-zone">
               {!demoMode && hazardAlert ? (
                 <AlertPill
+                  autoExpandSignal={hazardAlert.seq}
                   title={strings.drive.ahead(
                     strings.category[hazardAlert.hazard.category],
                     severityLabel(hazardAlert.hazard.severity),
