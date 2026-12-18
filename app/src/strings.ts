@@ -540,6 +540,20 @@ export const strings = {
     ],
   },
 
+  assistant: {
+    title: 'Ask the app',
+    intro: 'Answers come only from hazards saved on this phone and from the app help. Nothing is generated.',
+    label: 'Question',
+    placeholder: 'For example pothole or how does it work',
+    ask: 'Search',
+    unknown: 'I do not know. Nothing in the saved hazards or the app help matches this well enough.',
+    noCache: 'No hazard list is saved on this phone yet, so hazards cannot be searched.',
+    sourceHazards: 'Saved hazard list',
+    simulated: 'Simulated',
+    officialTitle: 'Official city pages',
+    officialEmpty: 'No official city pages are linked yet.',
+  },
+
   tripReview: {
     title: 'Trip review',
     roadShare: 'Share road smoothness',

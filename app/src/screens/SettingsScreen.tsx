@@ -332,6 +332,7 @@ export function SettingsScreen() {
 
         <Group heading={strings.settings.groupAbout}>
           <Row title={strings.howItWorks.title} chevron to="/settings/how-it-works" />
+          <Row title={strings.assistant.title} chevron to="/settings/assistant" />
           <Row title={strings.settings.privacyPolicy} chevron to="/settings/privacy" />
           <Row title={strings.settings.licenses} chevron to="/settings/licenses" />
           <Row title={strings.settings.termsOfUse} chevron to="/settings/terms" />
