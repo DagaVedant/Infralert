@@ -51,6 +51,10 @@
   margin-top: var(--s1);
 }
 
+.priority-route-toggle {
+  margin: var(--s2) 0;
+}
+
 .priority-downloads {
   display: grid;
   grid-template-columns: 1fr 1fr;

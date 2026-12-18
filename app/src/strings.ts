@@ -693,6 +693,12 @@ export const strings = {
     streetsEmptyBody: 'Road names are looked up one at a time, so this list fills in as names are found.',
     simulatedLabel: 'Simulated',
     simulatedNote: 'Simulated data for the demo. No driver reported these hazards.',
+    routeShow: 'Plan crew route',
+    routeHide: 'Hide crew route',
+    routeTitle: 'Suggested crew route',
+    routeNote: (stops: number, km: number, fromHere: boolean) =>
+      `${stops} stops, about ${km.toFixed(1)} km straight line, starting ${fromHere ? 'at your location' : 'at the most urgent hazard'}. Road distance will be longer.`,
+    routeStop: (stop: number, rank: number, category: string) => `Stop ${stop}, priority ${rank}, ${category}`,
   },
 
   neighborhood: {
