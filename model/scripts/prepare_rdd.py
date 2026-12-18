@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 import cv2
 
@@ -87,6 +87,7 @@ def voc_box_to_yolo(
 def parse_voc_xml(
     xml_path: Path,
     image_path: Optional[Path] = None,
+    mapper: Callable[[str], Optional[int]] = map_class,
 ) -> tuple[int, int, list[tuple[int, float, float, float, float]]]:
     """Parse a Pascal VOC xml into (width, height, yolo_boxes).
 
@@ -112,7 +113,7 @@ def parse_voc_xml(
     boxes: list[tuple[int, float, float, float, float]] = []
     for obj in root.findall("object"):
         name = (obj.findtext("name") or "").strip()
-        cls_id = map_class(name)
+        cls_id = mapper(name)
         if cls_id is None:
             continue
         bnd = obj.find("bndbox")
@@ -170,7 +171,11 @@ def _country_paths(rdd_root: Path, country: str) -> tuple[Path, Path]:
     return base / "images", base / "annotations" / "xmls"
 
 
-def collect_country_records(rdd_root: Path, country: str) -> list[dict]:
+def collect_country_records(
+    rdd_root: Path,
+    country: str,
+    mapper: Callable[[str], Optional[int]] = map_class,
+) -> list[dict]:
     """Load image/xml pairs for one country and map boxes."""
     images_dir, xmls_dir = _country_paths(rdd_root, country)
     records: list[dict] = []
@@ -181,7 +186,7 @@ def collect_country_records(rdd_root: Path, country: str) -> list[dict]:
         xml_path = xmls_dir / f"{img_path.stem}.xml"
         if not xml_path.is_file():
             continue
-        _w, _h, boxes = parse_voc_xml(xml_path, img_path)
+        _w, _h, boxes = parse_voc_xml(xml_path, img_path, mapper)
         records.append(
             {
                 "country": country,
