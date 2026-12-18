@@ -1046,6 +1046,30 @@ export const en = {
     venueLine: (label: string, lat: string, lon: string) => `${label} at ${lat}, ${lon}`,
   },
 
+  guidedDemo: {
+    title: 'Guided demo',
+    start: 'Start guided demo',
+    stop: 'Stop guided demo',
+    simulatedTag: 'Simulated',
+    steps: {
+      crowd: {
+        title: 'Crowd reports',
+        body: 'Simulated drivers send pothole reports. The map merges repeat reports into one spot.',
+      },
+      alert: {
+        title: 'Drive alert',
+        body: 'A simulated drive warns 200 meters before a pothole, so the driver can slow down.',
+      },
+      route: {
+        title: 'Route choice',
+        body: 'Simulated routes. The smoother route adds one minute and avoids two reported spots.',
+      },
+      incident: {
+        title: 'Incident report',
+        body: 'A simulated hard hit at 40 km/h is kept on this device for review and is not uploaded.',
+      },
+    },
+  },
   crowdDemo: {
     title: 'Crowd demo',
     simulated: 'Simulated data',

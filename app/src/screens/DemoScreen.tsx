@@ -13,6 +13,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { severityLabel, strings } from '../strings';
 import { CrowdSim, type SimLogEntry, type SimTally, type SimVehicleState } from '../lib/sim/crowdSim';
 import { formatDuration } from '../lib/format';
+import { GUIDED_STEP_MS, nextGuidedStep, type GuidedStep } from '../lib/guidedDemo';
 import { toSimHazards, type SimHazard } from './dev/demoSim';
 import './DemoScreen.css';
 
@@ -41,6 +42,7 @@ export function DemoScreen() {
   const [log, setLog] = useState<SimLogEntry[]>([]);
   const [tally, setTally] = useState<SimTally | null>(null);
   const [mapFailed, setMapFailed] = useState(false);
+  const [guided, setGuided] = useState<GuidedStep | null>(null);
   const simRef = useRef<CrowdSim | null>(null);
   const vehiclesRef = useRef<SimVehicleState[]>([]);
   const hazardsRef = useRef<SimHazard[]>([]);
@@ -82,6 +84,15 @@ export function DemoScreen() {
   useEffect(() => {
     runningRef.current = running;
   }, [running]);
+
+  // Guided demo: only the crowd step runs the simulator; each step ends after GUIDED_STEP_MS.
+  useEffect(() => {
+    setRunning(guided === 'crowd');
+    if (!guided) return;
+    const timer = window.setTimeout(() => setGuided(nextGuidedStep(guided)), GUIDED_STEP_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guided]);
 
   useEffect(() => {
     speedRef.current = speedMul;
@@ -380,6 +391,30 @@ export function DemoScreen() {
         {strings.crowdDemo.simulated}
       </p>
       <p className="demo-sim-disclaimer">{strings.crowdDemo.simulatedDisclaimer}</p>
+
+      <div className="demo-banner-wrap">
+        <Button
+          variant={guided ? 'secondary' : 'primary'}
+          size="sm"
+          onClick={() => {
+            if (guided) {
+              setGuided(null);
+            } else {
+              resetSim(seed, vehicleCount);
+              setGuided(nextGuidedStep(null));
+            }
+          }}
+        >
+          {guided ? strings.guidedDemo.stop : strings.guidedDemo.start}
+        </Button>
+        {guided ? (
+          <section className="demo-guided" aria-live="polite">
+            <p className="demo-sim-label">{strings.guidedDemo.simulatedTag}</p>
+            <h2>{strings.guidedDemo.steps[guided].title}</h2>
+            <p>{strings.guidedDemo.steps[guided].body}</p>
+          </section>
+        ) : null}
+      </div>
 
       {(offline || mapFailed) && (
         <div className="demo-banner-wrap">

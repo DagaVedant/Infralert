@@ -1062,6 +1062,30 @@ export const es: Strings = {
     venueLine: (label: string, lat: string, lon: string) => `${label} en ${lat}, ${lon}`,
   },
 
+  guidedDemo: {
+    title: 'Demo guiada',
+    start: 'Iniciar demo guiada',
+    stop: 'Detener demo guiada',
+    simulatedTag: 'Simulado',
+    steps: {
+      crowd: {
+        title: 'Reportes de la comunidad',
+        body: 'Conductores simulados envían reportes de baches. El mapa une los reportes repetidos en un solo punto.',
+      },
+      alert: {
+        title: 'Alerta de conducción',
+        body: 'Una conducción simulada avisa 200 metros antes de un bache para que el conductor reduzca la velocidad.',
+      },
+      route: {
+        title: 'Elección de ruta',
+        body: 'Rutas simuladas. La ruta más suave agrega un minuto y evita dos puntos reportados.',
+      },
+      incident: {
+        title: 'Reporte de incidente',
+        body: 'Un golpe fuerte simulado a 40 km/h se guarda en este dispositivo para revisión y no se sube.',
+      },
+    },
+  },
   crowdDemo: {
     title: 'Demo de la comunidad',
     simulated: 'Datos simulados',
