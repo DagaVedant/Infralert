@@ -300,7 +300,10 @@ export function PriorityListScreen() {
                 {p.downloadGeoJson}
               </Button>
             </div>
-            <p className="priority-note">{p.roadNote} {p.placesNote} {p.photosNote}</p>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/priority/report')}>
+              {p.reportLink}
+            </Button>
+                        <p className="priority-note">{p.roadNote} {p.placesNote} {p.photosNote}</p>
           </>
         )}
       </div>

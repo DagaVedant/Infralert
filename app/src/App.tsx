@@ -23,6 +23,7 @@ import { HowItWorksScreen } from './screens/HowItWorksScreen';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
+import { NeighborhoodReportScreen } from './screens/priority/NeighborhoodReportScreen';
 import { PriorityListScreen } from './screens/priority/PriorityListScreen';
 import { NavigateScreen } from './screens/navigate/NavigateScreen';
 import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
@@ -83,6 +84,7 @@ export function App() {
         <Route path="/drive" element={<DriveScreen />} />
         <Route path="/navigate" element={<NavigateScreen />} />
         <Route path="/priority" element={<PriorityListScreen />} />
+        <Route path="/priority/report" element={<NeighborhoodReportScreen />} />
         <Route path="/trip/:id/review" element={<TripReviewScreen />} />
         <Route path="/replay/:id" element={<ReplayScreen />} />
         <Route path="/report" element={<ReportScreen />} />

@@ -1,0 +1,118 @@
+.report-area-map {
+  margin: var(--s2) 0 var(--s3);
+}
+
+.report-actions {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s3) 0;
+}
+
+.report-sheet {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.report-sheet__title {
+  font: var(--t-sub);
+  margin: 0 0 var(--s2);
+}
+
+.report-sheet__heading {
+  font: var(--t-sub);
+  margin: var(--s3) 0 var(--s2);
+}
+
+.report-sheet__meta,
+.report-sheet__simulated,
+.report-sheet__notice {
+  font: var(--t-foot);
+  color: var(--muted);
+  margin: 0 0 var(--s1);
+}
+
+.report-sheet__notice {
+  margin-top: var(--s3);
+}
+
+.report-snapshot {
+  display: none;
+}
+
+.report-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s2);
+  margin: 0;
+}
+
+.report-counts dt {
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.report-counts dd {
+  font: var(--t-sub);
+  margin: 0;
+}
+
+.report-worst {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s1);
+}
+
+.report-worst li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  font: var(--t-foot);
+}
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .app-main,
+  .screen,
+  .screen-scroll {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .report-sheet,
+  .report-sheet * {
+    visibility: visible;
+  }
+
+  .report-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: #000;
+    background: #fff;
+  }
+
+  .report-snapshot {
+    display: block;
+    width: 100%;
+    height: 85mm;
+    object-fit: cover;
+  }
+}

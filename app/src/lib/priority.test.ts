@@ -5,6 +5,7 @@ import {
   filterPriority,
   type Place,
   medianOf,
+  neighborhoodSummary,
   priorityCsv,
   priorityGeoJson,
   priorityScore,
@@ -107,5 +108,23 @@ describe('priority list', () => {
     expect(rows[1]!.reasons.map((r) => r.kind)).toEqual(['bike_lane']);
     expect(rows[2]!.reasons).toEqual([]);
     expect(rows[2]!.priority).toBeCloseTo(priorityScore(rows[2]!.hazard));
+  });
+});
+
+describe('neighborhood report summary', () => {
+  it('counts only hazards inside the area and ranks the worst first', () => {
+    const center = { lat: 40, lon: -75 };
+    const rows = rankHazards([
+      hazard('near-high', { lat: 40.001, severity: 'high', severity_score: 2, trips: 4 }),
+      hazard('near-low', { lat: 40.002, severity: 'low', severity_score: 0.4, trips: 1 }),
+      hazard('near-medium', { lat: 40.003, severity: 'medium', severity_score: 1, trips: 3 }),
+      hazard('far-high', { lat: 40.2, severity: 'high', severity_score: 3, trips: 9 }),
+      hazard('near-candidate', { lat: 40.001, status: 'candidate', severity: 'high', severity_score: 5 }),
+    ]);
+    const summary = neighborhoodSummary(rows, center, 1, 2);
+    expect(summary.total).toBe(3);
+    expect(summary.bySeverity).toEqual({ high: 1, medium: 1, low: 1 });
+    expect(summary.worst.map((r) => r.hazard.id)).toEqual(['near-high', 'near-medium']);
+    expect(neighborhoodSummary(rows, center, 50, 10).total).toBe(4);
   });
 });

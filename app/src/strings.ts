@@ -657,6 +657,7 @@ export const strings = {
     photosNote: 'Hazard photos are not shown yet.',
     emptyTitle: 'No confirmed hazards',
     emptyBody: 'Nothing matches these filters. Try all areas or all severities.',
+    reportLink: 'Neighborhood report to print',
     errorTitle: 'The list could not load',
     errorBody: 'Check your connection, then try again.',
     streetsRow: 'Worst streets',
@@ -672,6 +673,30 @@ export const strings = {
     streetsEmptyBody: 'Road names are looked up one at a time, so this list fills in as names are found.',
     simulatedLabel: 'Simulated',
     simulatedNote: 'Simulated data for the demo. No driver reported these hazards.',
+  },
+
+  neighborhood: {
+    title: 'Neighborhood report',
+    intro: 'Drag the pin to pick an area, then print a one page summary to bring to a council meeting.',
+    radius: 'Radius',
+    within: (km: number) => `${km} km`,
+    print: 'Print report',
+    printHint: 'In the print dialog, choose Save as PDF to keep a copy.',
+    noHazards: 'No confirmed hazards to report yet.',
+    noHazardsBody: 'Confirmed hazards appear here once the community confirms them.',
+    sheetTitle: 'Road hazards in this neighborhood',
+    area: (lat: string, lon: string, km: number) => `Area center ${lat}, ${lon}, within ${km} km`,
+    generated: (date: string) => `Generated ${date}`,
+    simulated: 'Simulated data',
+    simulatedNotice: 'This page shows simulated demo data. It is not real reports.',
+    communityNotice:
+      'Community-reported data. Hazards were reported by app users and may be incomplete. They are not filed service requests.',
+    countsTitle: 'Confirmed hazards in this area',
+    total: 'Total',
+    worstTitle: 'Worst hazards',
+    worstRow: (n: number, category: string, severity: string) => `${n}. ${category}, ${severity}`,
+    worstDetail: (road: string, trips: number) => `${road}, ${trips} trip${trips === 1 ? '' : 's'}`,
+    mapTitle: 'Map of the area',
   },
 
   navigate: {

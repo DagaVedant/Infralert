@@ -126,6 +126,28 @@ export function rankStreets(rows: PriorityRow[], roads: Record<string, string | 
     .map((street, i) => ({ ...street, rank: i + 1 }));
 }
 
+export type NeighborhoodSummary = {
+  total: number;
+  bySeverity: Record<Severity, number>;
+  /** worst hazards in the area, most urgent first */
+  worst: PriorityRow[];
+};
+
+/** Counts and worst hazards inside one circle, for the printed neighborhood report. */
+export function neighborhoodSummary(
+  rows: PriorityRow[],
+  center: LatLon,
+  radiusKm: number,
+  worstCount: number,
+): NeighborhoodSummary {
+  const inArea = filterPriority(rows, { severity: 'all', area: { center, radiusKm } });
+  const bySeverity: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
+  for (const { hazard } of inArea) {
+    if (hazard.severity) bySeverity[hazard.severity] += 1;
+  }
+  return { total: inArea.length, bySeverity, worst: inArea.slice(0, worstCount) };
+}
+
 export function mapLink(hazard: Pick<Hazard, 'lat' | 'lon'>): string {
   const lat = hazard.lat.toFixed(5);
   const lon = hazard.lon.toFixed(5);
