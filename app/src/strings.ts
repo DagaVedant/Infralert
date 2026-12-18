@@ -72,6 +72,8 @@ export const strings = {
     requestCopy: 'Copy city request text',
     requestCopied: 'Copied. Paste it into your city request form or email.',
     requestCopyFailed: 'Could not copy. Select and copy the details manually.',
+    shareCopied: 'Link copied. Paste it to share this hazard.',
+    shareFailed: 'Could not copy the link. Copy the address from the browser bar.',
     scoreTitle: 'Score breakdown',
     scoreLabels: { model: 'Model', crowd: 'Crowd', shape: 'Shape match', recency: 'Recency' },
     scoreTotal: (total: string, need: string) => `Total ${total} of ${need} needed`,

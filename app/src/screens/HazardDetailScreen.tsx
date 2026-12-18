@@ -17,6 +17,7 @@ import { photos } from '../data/photos';
 import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
+import { hazardShareUrl, shareHazardLink, type ShareResult } from '../lib/hazardShare';
 import { buildServiceRequestText, copyText } from '../lib/serviceRequestText';
 import { loadHazardCache } from '../lib/hazardCache';
 import { getTodaysVote, saveVote, voteErrorMessage, voteLabel, type VoteChoice } from '../lib/votes';
@@ -45,6 +46,7 @@ export function HazardDetailScreen() {
   const [voteError, setVoteError] = useState<string | null>(null);
   const [votePending, setVotePending] = useState(false);
   const [requestCopied, setRequestCopied] = useState<boolean | null>(null);
+  const [shareResult, setShareResult] = useState<ShareResult | null>(null);
   const activeId = useRef(id);
   activeId.current = id;
 
@@ -172,18 +174,7 @@ export function HazardDetailScreen() {
             className="icon-btn"
             aria-label={strings.hazard.share}
             onClick={() => {
-              const url = window.location.href;
-              const title = hazard.title;
-              const share = async () => {
-                if (navigator.share) {
-                  await navigator.share({ title, url });
-                  return;
-                }
-                await navigator.clipboard.writeText(url);
-              };
-              void share().catch(() => {
-                void navigator.clipboard?.writeText(url);
-              });
+              void shareHazardLink(hazard.title, hazardShareUrl(id, window.location.origin)).then(setShareResult);
             }}
           >
             <Icon name="share" />
@@ -191,6 +182,11 @@ export function HazardDetailScreen() {
         }
       />
       <div className="screen-scroll">
+        {shareResult === 'copied' || shareResult === 'failed' ? (
+          <p className="vote-note" role="status">
+            {shareResult === 'copied' ? strings.hazard.shareCopied : strings.hazard.shareFailed}
+          </p>
+        ) : null}
         {offline ? (
           <Banner variant="offline">
             <strong>{strings.hazard.offlineTitle}</strong>
