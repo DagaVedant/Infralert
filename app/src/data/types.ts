@@ -69,6 +69,8 @@ export interface Hazard {
   detection_box?: { x: number; y: number; w: number; h: number };
 }
 
+export type PotholeSizeBand = 'small' | 'medium' | 'large' | 'unknown';
+
 export interface TripEvent {
   id: string;
   category?: HazardCategory;
@@ -84,6 +86,8 @@ export interface TripEvent {
   model_conf: number | null;
   /** camera box in the source frame, 0..1, top left origin. Missing on older events. */
   detection_box?: { x: number; y: number; w: number; h: number };
+  /** rough pothole width band from the box, camera settings at detection time. Missing on older events. */
+  size_band?: PotholeSizeBand;
   keep: boolean;
   /** Camera lighting when the event was detected. Older events omit this. */
   lighting?: 'good' | 'dim' | 'dark';

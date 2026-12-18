@@ -317,6 +317,7 @@ export function TripReviewScreen() {
             modelClass={active.model_class}
             modelConf={active.model_conf}
             box={active.detection_box}
+            sizeBand={active.size_band}
           />
         ) : null}
         {clipError ? (

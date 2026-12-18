@@ -599,6 +599,10 @@ export const strings = {
     explainNoBox: 'The box was not saved for this event.',
     explainNoConfidence: 'The camera confidence was not saved for this event.',
     explainMotionOnly: 'No camera detection. This event came from motion only.',
+    sizeBands: { small: 'small', medium: 'medium', large: 'large' },
+    sizeKnown: (band: string) =>
+      `Estimated size is ${band}. An estimate from the box, mount height and field of view, not a measurement.`,
+    sizeUnknown: 'Estimated size is unknown. The box is too close to the horizon or the camera settings were not saved.',
   },
 
   notFound: {

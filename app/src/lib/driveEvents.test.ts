@@ -27,6 +27,7 @@ describe('pairEvents', () => {
       model_class: 'pothole',
       model_conf: 0.7,
       detection_box: { x: 0.1, y: 0.5, w: 0.2, h: 0.1 },
+      size_band: 'medium',
     };
     const jolt: TripEvent = { ...base, id: 'imu', kind: 'imu', peak_g: 1.4, recorded_at: '2026-01-01T10:00:02.000Z' };
 
@@ -36,6 +37,7 @@ describe('pairEvents', () => {
       kind: 'paired',
       model_conf: 0.7,
       detection_box: { x: 0.1, y: 0.5, w: 0.2, h: 0.1 },
+      size_band: 'medium',
     });
   });
 });

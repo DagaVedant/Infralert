@@ -1,4 +1,5 @@
 import { Group } from '../../components/Group';
+import type { PotholeSizeBand } from '../../data/types';
 import { explainDetection } from '../../lib/vision/detectionExplain';
 import { strings } from '../../strings';
 import './DetectionExplain.css';
@@ -7,10 +8,11 @@ type Props = {
   modelClass: string | null;
   modelConf: number | null;
   box?: { x: number; y: number; w: number; h: number };
+  sizeBand?: PotholeSizeBand;
 };
 
 /** Shows the saved camera box and why the detection was or was not counted. */
-export function DetectionExplain({ modelClass, modelConf, box }: Props) {
+export function DetectionExplain({ modelClass, modelConf, box, sizeBand }: Props) {
   const s = strings.tripReview;
   const verdict = explainDetection(modelClass, modelConf);
 
@@ -56,6 +58,13 @@ export function DetectionExplain({ modelClass, modelConf, box }: Props) {
             ? s.explainCounted(verdict.category, threshold)
             : s.explainNotCounted(verdict.category, threshold)}
         </p>
+        {modelClass === 'pothole' ? (
+          <p className="detection-explain__text">
+            {sizeBand && sizeBand !== 'unknown'
+              ? s.sizeKnown(s.sizeBands[sizeBand])
+              : s.sizeUnknown}
+          </p>
+        ) : null}
       </div>
     </Group>
   );

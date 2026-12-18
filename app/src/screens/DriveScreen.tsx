@@ -36,6 +36,7 @@ import { backendConfigured } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
+import { estimatePotholeSize } from '../lib/vision/potholeSize';
 import {
   requestMotionAccess,
   startDriveCamera,
@@ -374,6 +375,7 @@ export function DriveScreen() {
     ) {
       const eventId = uuid();
       const location = currentLocationRef.current;
+      const settings = getSettings();
       const event: TripEvent = {
         id: eventId,
         kind: 'camera',
@@ -397,6 +399,14 @@ export function DriveScreen() {
           w: current.box.width,
           h: current.box.height,
         },
+        size_band:
+          current.category === 'pothole'
+            ? estimatePotholeSize({
+                box: current.box,
+                mountHeightCm: settings.mountHeightCm,
+                cameraFovDeg: settings.cameraFovDeg,
+              }).band
+            : undefined,
         keep: true,
         lighting: lightingRef.current,
       };
