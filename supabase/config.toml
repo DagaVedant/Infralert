@@ -59,6 +59,9 @@ verify_jwt = false
 [functions.export]
 verify_jwt = false
 
+[functions.crew-stats]
+verify_jwt = false
+
 [functions.delete-me]
 verify_jwt = false
 

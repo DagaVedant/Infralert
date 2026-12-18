@@ -23,13 +23,21 @@ export type ReportState = 'draft' | 'queued' | 'submitted' | 'failed';
 export type Vehicle = 'car' | 'bike' | 'walk' | 'bench';
 
 /** Vehicle profile picked at onboarding (spec 30.2). */
-export type VehicleType = 'sedan' | 'sports' | 'suv' | 'truck' | 'motorcycle';
+export type VehicleType = 'sedan' | 'sports' | 'suv' | 'truck' | 'motorcycle' | 'bike';
 
 interface ScoreParts {
   model: number;
   crowd: number;
   shape: number;
   recency: number;
+}
+
+/** One stored status change. Only changes after the status log was added are known. */
+export interface StatusChange {
+  from: HazardStatus | null;
+  to: HazardStatus;
+  note: string | null;
+  changed_at: string;
 }
 
 export interface Hazard {
@@ -55,6 +63,7 @@ export interface Hazard {
   distance_m?: number;
   mine?: boolean;
   merge_history?: string;
+  status_history?: StatusChange[];
   photo_label?: string;
   photo_url?: string;
   detection_box?: { x: number; y: number; w: number; h: number };
@@ -106,6 +115,8 @@ export interface Trip {
   distance_m?: number;
   /** Hard impacts. Older saved trips omit this and the review screen counts high-severity events. */
   hard_hits?: number;
+  /** Metres driven in each road cell, keyed "latIdx:lonIdx". Older saved trips omit this. */
+  segment_m?: Record<string, number>;
 }
 
 export interface ManualReport {

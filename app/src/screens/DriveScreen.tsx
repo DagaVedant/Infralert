@@ -19,6 +19,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { formatDistance, formatDuration } from '../lib/format';
 import { distanceBetweenM } from '../lib/smoothness';
 import { saveLocalTrip } from '../lib/localDriveTrips';
+import { addSegmentDistance } from '../lib/roadSegments';
 import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
 import { HardHitDetector, totalG } from '../lib/hardHit';
 import { newIncidentId, saveIncident } from '../lib/incidentReports';
@@ -27,6 +28,7 @@ import { pairEvents, tripEventFromImu } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
+import { useRainWarning } from '../lib/weather';
 import { SpeechQueue } from '../lib/navigation/speech';
 import { spokenMeters } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
@@ -82,6 +84,7 @@ function makeTripSnapshot(
   motionActive: boolean,
   distanceM: number,
   mountShifts = 0,
+  segmentM: Record<string, number> = {},
 ): Trip {
   return {
     id,
@@ -96,6 +99,7 @@ function makeTripSnapshot(
     events: [...events],
     passes: 0,
     distance_m: Math.round(distanceM),
+    segment_m: { ...segmentM },
   };
 }
 
@@ -169,6 +173,7 @@ export function DriveScreen() {
   const motionSamplesRef = useRef<number[]>([]);
   const currentLocationRef = useRef<{ lat: number; lon: number } | null>(null);
   const distanceRef = useRef(0);
+  const segmentMRef = useRef<Record<string, number>>({});
   const accuracyRef = useRef<number | null>(null);
   const hardHitRef = useRef<HardHitDetector | null>(null);
   const detectorRef = useRef<ImuDetector | null>(null);
@@ -179,6 +184,7 @@ export function DriveScreen() {
   const alerterRef = useRef(new HazardAlerter());
   const speechRef = useRef<SpeechQueue | null>(null);
   const hazardsRef = useRef<Hazard[]>([]);
+  const raining = useRainWarning(() => currentLocationRef.current, !demoMode);
   const alertTimerRef = useRef<number | null>(null);
   const alertSeqRef = useRef(0);
   const liveTripIdRef = useRef('');
@@ -230,6 +236,7 @@ export function DriveScreen() {
           motionAvailable && !imuOffRef.current,
           distanceRef.current,
           detectorRef.current?.gravity.mountShifts ?? 0,
+          segmentMRef.current,
         ),
       );
     } catch {
@@ -534,6 +541,7 @@ export function DriveScreen() {
       startedAtRef.current = Date.now();
       liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
       distanceRef.current = 0;
+      segmentMRef.current = {};
       lightingRef.current = 'good';
       setLighting('good');
       mountCountRef.current = 0;
@@ -641,7 +649,10 @@ export function DriveScreen() {
                 const prev = currentLocationRef.current;
                 if (prev) {
                   const step = distanceBetweenM(prev, point);
-                  if (step < 500) distanceRef.current += step;
+                  if (step < 500) {
+                    distanceRef.current += step;
+                    addSegmentDistance(segmentMRef.current, point.lat, point.lon, step);
+                  }
                 }
                 currentLocationRef.current = point;
                 accuracyRef.current = next.coords.accuracy;
@@ -880,6 +891,12 @@ export function DriveScreen() {
           <Banner variant="info">
             <strong>{driveQualityStrings.lowLightTitle}</strong>
             <div>{driveQualityStrings.lowLightBody}</div>
+          </Banner>
+        ) : null}
+        {raining ? (
+          <Banner variant="info">
+            <strong>{strings.weather.rainTitle}</strong>
+            <div>{strings.weather.rainBody}</div>
           </Banner>
         ) : null}
         {imuTooSlow ? (

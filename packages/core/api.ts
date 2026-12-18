@@ -30,6 +30,19 @@ export interface IngestRequest {
   passes: IngestPass[];
 }
 
+export interface SegmentCell {
+  latIdx: number;
+  lonIdx: number;
+  distanceM: number;
+  hazards: number;
+  hardHits: number;
+}
+
+export interface SegmentRequest {
+  tripId: string;
+  cells: SegmentCell[];
+}
+
 export interface IngestEvent {
   clientId: string;
   kind: EventKind;

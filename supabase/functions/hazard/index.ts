@@ -36,6 +36,19 @@ serve(async (request: Request): Promise<Response> => {
     const detail = data as Record<string, unknown>;
     delete detail.photoPath;
     detail.photoUrl = null;
+    const { data: log, error: logError } = await createServiceClient()
+      .from("hazard_status_log")
+      .select("from_status, to_status, note, changed_at")
+      .eq("hazard_id", id)
+      .order("changed_at", { ascending: true })
+      .order("id", { ascending: true });
+    if (logError) throw new Error("hazard status history query failed");
+    detail.statusHistory = (log ?? []).map((row) => ({
+      from: row.from_status,
+      to: row.to_status,
+      note: row.note,
+      changedAt: row.changed_at
+    }));
     return jsonResponse(detail);
   } catch (error) {
     return failureResponse(error);

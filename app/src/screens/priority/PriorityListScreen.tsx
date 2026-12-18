@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../../components/AppBar';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
@@ -7,22 +7,28 @@ import { EmptyState } from '../../components/EmptyState';
 import { Group } from '../../components/Group';
 import { HazardGlyph } from '../../components/HazardGlyph';
 import { Row } from '../../components/Row';
+import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
 import { hazards as demoHazards } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
-import { backendConfigured, fetchHazards } from '../../lib/backend';
+import { backendConfigured, fetchFixedDays, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import { formatRelativeDate } from '../../lib/format';
 import type { LatLon } from '../../lib/geo';
 import {
+  crewStats,
   downloadText,
   filterPriority,
   mapLink,
   priorityCsv,
   priorityGeoJson,
   rankHazards,
+  rankStreets,
   roadKey,
+  type PriorityRow,
+  type StreetRow,
 } from '../../lib/priority';
+import { tileKey, useNearbyPlaces } from '../../lib/places';
 import { useRoadNames } from '../../lib/roadNames';
 import { severityLabel, strings } from '../../strings';
 import './PriorityListScreen.css';
@@ -31,12 +37,50 @@ const p = strings.priority;
 const AREAS = [5, 25] as const;
 type Area = 'all' | (typeof AREAS)[number];
 
+function StreetList({ streets }: { streets: StreetRow[] }) {
+  if (streets.length === 0) {
+    return <EmptyState icon="checklist" title={p.streetsEmptyTitle} body={p.streetsEmptyBody} />;
+  }
+  return (
+    <Group>
+      {streets.map((street) => (
+        <Row
+          key={street.road}
+          title={p.streetRowTitle(street.rank, street.road)}
+          subtitle={
+            <>
+              <span>{p.streetRowDetail(street.hazards.length, street.score)}</span>
+              <span className="priority-street-links">
+                {street.hazards.map(({ hazard, rank }: PriorityRow) => (
+                  <a
+                    key={hazard.id}
+                    className="priority-map-link"
+                    href={mapLink(hazard)}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={p.mapLinkLabel(rank)}
+                  >
+                    {p.mapLink} {rank}
+                  </a>
+                ))}
+              </span>
+            </>
+          }
+        />
+      ))}
+    </Group>
+  );
+}
+
 export function PriorityListScreen() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'streets' ? 'streets' : 'hazards';
   const demo = useDemoState();
   const live = isLive(demo);
   const backendUnavailable = live && !backendConfigured;
   const [remote, setRemote] = useState<Hazard[] | null>(null);
+  const [fixedDays, setFixedDays] = useState<number[]>([]);
   const [error, setError] = useState(false);
   const [severity, setSeverity] = useState<Severity | 'all'>('all');
   const [area, setArea] = useState<Area>('all');
@@ -47,9 +91,11 @@ export function PriorityListScreen() {
   useEffect(() => {
     if (!live || !backendConfigured) return;
     let active = true;
-    fetchHazards()
-      .then((items) => {
-        if (active) setRemote(items);
+    Promise.all([fetchHazards(), fetchFixedDays()])
+      .then(([items, days]) => {
+        if (!active) return;
+        setRemote(items);
+        setFixedDays(days);
       })
       .catch(() => {
         if (active) setError(true);
@@ -83,7 +129,13 @@ export function PriorityListScreen() {
     );
   };
 
-  const all = useMemo(() => rankHazards(live ? remote ?? [] : demoHazards), [live, remote]);
+  const hazardList = useMemo(() => (live ? remote ?? [] : demoHazards), [live, remote]);
+  const tiles = useMemo(() => [...new Set(hazardList.map(tileKey))], [hazardList]);
+  const places = useNearbyPlaces(tiles);
+  const all = useMemo(
+    () => rankHazards(hazardList, (hazard) => places[tileKey(hazard)] ?? []),
+    [hazardList, places],
+  );
   const rows = useMemo(
     () =>
       filterPriority(all, {
@@ -92,15 +144,22 @@ export function PriorityListScreen() {
       }),
     [all, severity, area, here],
   );
+  const stats = useMemo(() => crewStats(all.length, live ? fixedDays : []), [all, live, fixedDays]);
   const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
+  const streets = useMemo(() => rankStreets(rows, roads), [rows, roads]);
   const loading = live && backendConfigured && remote === null && !error;
 
   return (
     <div className="screen">
       <AppBar title={p.title} showBack onBack={() => navigate(-1)} />
       <div className="screen-scroll">
-        <p className="priority-note">{p.intro}</p>
+        <p className="priority-note">{view === 'streets' ? p.streetsIntro : p.intro}</p>
         <Banner variant="info">{p.notice}</Banner>
+        {live ? null : (
+          <Banner variant="info">
+            <strong>{p.simulatedLabel}</strong> {p.simulatedNote}
+          </Banner>
+        )}
 
         {backendUnavailable || error ? (
           <EmptyState
@@ -114,6 +173,15 @@ export function PriorityListScreen() {
           <Skeleton rows={6} />
         ) : (
           <>
+            <Segmented
+              label={p.viewLabel}
+              value={view}
+              onChange={(next) => setParams(next === 'streets' ? { view: 'streets' } : {}, { replace: true })}
+              options={[
+                { value: 'hazards', label: p.viewHazards },
+                { value: 'streets', label: p.viewStreets },
+              ]}
+            />
             <div className="priority-filters">
               <span className="priority-filters__label">{p.filterSeverity}</span>
               <div className="chip-row" role="toolbar" aria-label={p.filterSeverity}>
@@ -147,9 +215,27 @@ export function PriorityListScreen() {
             {locating ? <p className="priority-note" role="status">{p.locating}</p> : null}
             {locationFailed ? <Banner variant="info">{p.locationFailed}</Banner> : null}
 
+            <dl className="priority-stats" aria-label={p.statsLabel}>
+              <div>
+                <dt>{p.statsOpen}</dt>
+                <dd>{stats.open}</dd>
+              </div>
+              <div>
+                <dt>{p.statsFixed}</dt>
+                <dd>{stats.fixed}</dd>
+              </div>
+              <div>
+                <dt>{p.statsMedian}</dt>
+                <dd>{p.medianDays(stats.medianDaysToFix)}</dd>
+              </div>
+            </dl>
+            {live ? null : <p className="priority-note">{p.statsSimulated}</p>}
+
             <p className="priority-count">{p.count(rows.length, all.length)}</p>
 
-            {rows.length === 0 ? (
+            {view === 'streets' ? (
+              <StreetList streets={streets} />
+            ) : rows.length === 0 ? (
               <EmptyState icon="checklist" title={p.emptyTitle} body={p.emptyBody} />
             ) : (
               <Group>
@@ -167,6 +253,14 @@ export function PriorityListScreen() {
                           <span>{road}</span>
                           <br />
                           <span>{p.rowDetail(hazard.trips, formatRelativeDate(hazard.first_seen))}</span>
+                          {row.reasons.map((reason) => (
+                            <span key={reason.kind} className="priority-reason">
+                              <br />
+                              {reason.kind === 'school'
+                                ? p.reasonSchool(reason.distanceM)
+                                : p.reasonBikeLane(reason.distanceM)}
+                            </span>
+                          ))}
                         </>
                       }
                       trailing={
@@ -206,7 +300,10 @@ export function PriorityListScreen() {
                 {p.downloadGeoJson}
               </Button>
             </div>
-            <p className="priority-note">{p.roadNote} {p.photosNote}</p>
+            <Button variant="secondary" size="sm" onClick={() => navigate('/priority/report')}>
+              {p.reportLink}
+            </Button>
+                        <p className="priority-note">{p.roadNote} {p.placesNote} {p.photosNote}</p>
           </>
         )}
       </div>

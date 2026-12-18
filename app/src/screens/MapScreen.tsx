@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import maplibregl from 'maplibre-gl';
+import maplibregl, { type GeoJSONSource } from 'maplibre-gl';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
@@ -13,7 +13,7 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
-import { backendConfigured } from '../lib/backend';
+import { backendConfigured, fetchRoadCells } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
 import {
@@ -28,6 +28,7 @@ import {
   NO_FILTERS,
   type HazardFilters,
 } from '../lib/hazardFilters';
+import { CELL_DEG, roadCellFeatures } from '../lib/roadSegments';
 import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
 
@@ -138,6 +139,48 @@ export function MapScreen() {
     };
   }, [loading, empty, error, firstHazard]);
 
+  // Road smoothness: colored cells from server totals, refreshed when the view stops moving.
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!mapReady || !map || !backendConfigured) return;
+    const sourceId = 'road-smoothness';
+    if (!map.getSource(sourceId)) {
+      map.addSource(sourceId, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addLayer({
+        id: 'road-smoothness-fill',
+        type: 'fill',
+        source: sourceId,
+        paint: { 'fill-color': ['get', 'fill'], 'fill-opacity': 0.35 },
+      });
+    }
+    const source = map.getSource<GeoJSONSource>(sourceId);
+    let latest = 0;
+    const refresh = () => {
+      const request = ++latest;
+      if (map.getZoom() < 10) {
+        source?.setData(roadCellFeatures([]));
+        return;
+      }
+      const bounds = map.getBounds();
+      fetchRoadCells({
+        minLatIdx: Math.floor(bounds.getSouth() / CELL_DEG),
+        maxLatIdx: Math.floor(bounds.getNorth() / CELL_DEG),
+        minLonIdx: Math.floor(bounds.getWest() / CELL_DEG),
+        maxLonIdx: Math.floor(bounds.getEast() / CELL_DEG),
+      })
+        .then((cells) => {
+          if (request === latest) source?.setData(roadCellFeatures(cells));
+        })
+        .catch(() => undefined);
+    };
+    refresh();
+    map.on('moveend', refresh);
+    return () => {
+      map.off('moveend', refresh);
+      latest += 1;
+    };
+  }, [mapReady]);
+
   // Markers follow the filters without rebuilding the map.
   useEffect(() => {
     const map = mapInstance.current;
@@ -232,6 +275,8 @@ export function MapScreen() {
           </Banner>
         </div>
       )}
+
+      {!mapFailed && backendConfigured ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
 
       {!mapFailed && (
         <>

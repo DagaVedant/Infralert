@@ -1,4 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
+import type { LatLon } from './geo';
 import type { IncidentWeather } from './incidentReports';
+
+const RAIN_CHECK_MS = 15 * 60_000;
+const RAIN_POLL_MS = 30_000;
 
 /**
  * Open-Meteo (open-meteo.com): free weather for a place and hour, no API key.
@@ -102,4 +107,46 @@ export async function weatherAt(
   } finally {
     globalThis.clearTimeout(timer);
   }
+}
+
+/** Rain hides hazards under water. Any measurable precipitation this hour counts. */
+export function isRainy(weather: IncidentWeather | null): boolean {
+  return (weather?.precipitationMm ?? 0) > 0;
+}
+
+/**
+ * True while it is raining at the point from getPoint. Checks about every 15 minutes
+ * in the background and never throws; a failed or slow lookup just leaves the warning off.
+ */
+export function useRainWarning(getPoint: () => LatLon | null, enabled: boolean): boolean {
+  const [raining, setRaining] = useState(false);
+  const getPointRef = useRef(getPoint);
+  getPointRef.current = getPoint;
+  useEffect(() => {
+    if (!enabled) return;
+    let lastAt = 0;
+    const controller = new AbortController();
+    const check = () => {
+      const point = getPointRef.current();
+      const now = Date.now();
+      if (!point || (lastAt && now - lastAt < RAIN_CHECK_MS)) return;
+      lastAt = now;
+      weatherAt(point.lat, point.lon, new Date(now).toISOString(), controller.signal)
+        .then((weather) => {
+          if (!controller.signal.aborted) setRaining(isRainy(weather));
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          setRaining(false);
+          lastAt = 0;
+        });
+    };
+    check();
+    const timer = window.setInterval(check, RAIN_POLL_MS);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+    };
+  }, [enabled]);
+  return enabled && raining;
 }

@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
+import type { SegmentRequest } from '../../../packages/core/api.ts';
+import type { RoadCell } from './roadSegments';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -104,6 +106,7 @@ type HazardDetailResponse = HazardSummary & {
   photoUrl: string | null;
   confirmedAt: string | null;
   merges: { gone: number; mergedAt: string }[];
+  statusHistory: { from: HazardStatus | null; to: HazardStatus; note: string | null; changedAt: string }[];
 };
 
 const emptyScoreParts: Hazard['score_parts'] = {
@@ -139,6 +142,12 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
       ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
       : undefined,
     photo_url: detail?.photoUrl ?? undefined,
+    status_history: detail?.statusHistory.map((change) => ({
+      from: change.from,
+      to: change.to,
+      note: change.note,
+      changed_at: change.changedAt,
+    })),
   };
 }
 
@@ -146,6 +155,13 @@ export async function fetchHazards(): Promise<Hazard[]> {
   const rows = await request<HazardSummary[]>('hazards');
   if (!Array.isArray(rows)) throw new Error('Hazard list response was invalid');
   return rows.map((row) => toHazard(row));
+}
+
+/** Days from first seen to fixed for each hazard the crews have marked fixed. */
+export async function fetchFixedDays(): Promise<number[]> {
+  const body = await request<{ fixedDays: number[] }>('crew-stats');
+  if (!body || !Array.isArray(body.fixedDays)) throw new Error('Crew stats response was invalid');
+  return body.fixedDays;
 }
 
 export async function fetchHazard(id: string): Promise<Hazard> {
@@ -211,6 +227,43 @@ export async function submitTrip(body: unknown): Promise<IngestResult> {
     },
     true,
   );
+}
+
+export async function submitRoadSegments(body: SegmentRequest): Promise<{ accepted: number }> {
+  return request<{ accepted: number }>(
+    'segments',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    true,
+  );
+}
+
+/** Cell totals for a map window, with at least two phones per cell. Returns no rows when the backend is off. */
+export async function fetchRoadCells(bounds: {
+  minLatIdx: number;
+  maxLatIdx: number;
+  minLonIdx: number;
+  maxLonIdx: number;
+}): Promise<RoadCell[]> {
+  if (!backendConfigured) return [];
+  const { data, error } = await getClient().rpc('road_segment_totals', {
+    p_min_lat_idx: bounds.minLatIdx,
+    p_max_lat_idx: bounds.maxLatIdx,
+    p_min_lon_idx: bounds.minLonIdx,
+    p_max_lon_idx: bounds.maxLonIdx,
+  });
+  if (error) throw new Error(`Could not load road smoothness: ${error.message}`);
+  return (data ?? []).map((row: Record<string, unknown>) => ({
+    latIdx: Number(row.lat_idx),
+    lonIdx: Number(row.lon_idx),
+    devices: Number(row.devices),
+    distanceM: Number(row.distance_m),
+    hazards: Number(row.hazards),
+    hardHits: Number(row.hard_hits),
+  }));
 }
 
 export async function fetchMyReports(): Promise<

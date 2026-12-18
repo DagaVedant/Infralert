@@ -1,15 +1,27 @@
 import type { Hazard, Severity } from '../data/types';
-import { haversineM, type LatLon } from './geo';
+import { distanceToSegmentM, haversineM, type LatLon } from './geo';
 
 /**
  * Priority list for road crews (spec 30.8): confirmed hazards ranked by
- * severity_score x log2(1 + trips), ties broken by oldest first.
+ * severity_score x log2(1 + trips) x safety boost, ties broken by oldest first.
+ * A school or bike lane near a hazard is a reason to act first, so it raises the score.
  */
+export type PlaceKind = 'school' | 'bike_lane';
+
+/** A school point or a bike lane line from OpenStreetMap. */
+export type Place = { kind: PlaceKind; line: LatLon[] };
+
+export type PlaceReason = { kind: PlaceKind; distanceM: number };
+
 export type PriorityRow = {
   rank: number;
   hazard: Hazard;
   priority: number;
+  reasons: PlaceReason[];
 };
+
+export const SCHOOL_RADIUS_M = 300;
+export const BIKE_LANE_RADIUS_M = 50;
 
 export type PriorityFilters = {
   severity: Severity | 'all';
@@ -24,10 +36,57 @@ export function priorityScore(hazard: Pick<Hazard, 'severity_score' | 'trips'>):
   return (hazard.severity_score ?? 0) * Math.log2(1 + Math.max(0, hazard.trips));
 }
 
-export function rankHazards(hazards: Hazard[]): PriorityRow[] {
+export type CrewStats = { open: number; fixed: number; medianDaysToFix: number | null };
+
+export function medianOf(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Open count is confirmed hazards; fixedDays is first seen to fixed, in days, per fixed hazard. */
+export function crewStats(openCount: number, fixedDays: number[]): CrewStats {
+  return { open: openCount, fixed: fixedDays.length, medianDaysToFix: medianOf(fixedDays) };
+}
+
+function distanceToPlaceM(point: LatLon, line: LatLon[]): number {
+  if (line.length === 1) return haversineM(point, line[0]!);
+  let best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    best = Math.min(best, distanceToSegmentM(point, line[i]!, line[i + 1]!).distanceM);
+  }
+  return best;
+}
+
+/** The nearest school and the nearest bike lane, when each is inside its radius. */
+export function nearbyReasons(point: LatLon, places: Place[]): PlaceReason[] {
+  const reasons: PlaceReason[] = [];
+  for (const kind of ['school', 'bike_lane'] as const) {
+    const radius = kind === 'school' ? SCHOOL_RADIUS_M : BIKE_LANE_RADIUS_M;
+    let nearest = Infinity;
+    for (const place of places) {
+      if (place.kind === kind) nearest = Math.min(nearest, distanceToPlaceM(point, place.line));
+    }
+    if (nearest <= radius) reasons.push({ kind, distanceM: Math.round(nearest) });
+  }
+  return reasons;
+}
+
+export function safetyBoost(reasons: PlaceReason[]): number {
+  return reasons.reduce((boost, reason) => boost + (reason.kind === 'school' ? 0.5 : 0.25), 1);
+}
+
+export function rankHazards(
+  hazards: Hazard[],
+  placesNear: (hazard: Hazard) => Place[] = () => [],
+): PriorityRow[] {
   return hazards
     .filter((hazard) => hazard.status === 'confirmed')
-    .map((hazard) => ({ hazard, priority: priorityScore(hazard) }))
+    .map((hazard) => {
+      const reasons = nearbyReasons(hazard, placesNear(hazard));
+      return { hazard, reasons, priority: priorityScore(hazard) * safetyBoost(reasons) };
+    })
     .sort(
       (a, b) =>
         b.priority - a.priority ||
@@ -42,6 +101,51 @@ export function filterPriority(rows: PriorityRow[], filters: PriorityFilters): P
     if (filters.area && haversineM(filters.area.center, hazard) > filters.area.radiusKm * 1000) return false;
     return true;
   });
+}
+
+export type StreetRow = {
+  rank: number;
+  road: string;
+  score: number;
+  hazards: PriorityRow[];
+};
+
+/** Streets ranked by the summed priority of their confirmed hazards. Hazards without a road name are left out. */
+export function rankStreets(rows: PriorityRow[], roads: Record<string, string | null>): StreetRow[] {
+  const byRoad = new Map<string, StreetRow>();
+  for (const row of rows) {
+    const road = roads[roadKey(row.hazard)];
+    if (!road) continue;
+    const street = byRoad.get(road) ?? { rank: 0, road, score: 0, hazards: [] };
+    street.score += row.priority;
+    street.hazards.push(row);
+    byRoad.set(road, street);
+  }
+  return [...byRoad.values()]
+    .sort((a, b) => b.score - a.score || a.road.localeCompare(b.road))
+    .map((street, i) => ({ ...street, rank: i + 1 }));
+}
+
+export type NeighborhoodSummary = {
+  total: number;
+  bySeverity: Record<Severity, number>;
+  /** worst hazards in the area, most urgent first */
+  worst: PriorityRow[];
+};
+
+/** Counts and worst hazards inside one circle, for the printed neighborhood report. */
+export function neighborhoodSummary(
+  rows: PriorityRow[],
+  center: LatLon,
+  radiusKm: number,
+  worstCount: number,
+): NeighborhoodSummary {
+  const inArea = filterPriority(rows, { severity: 'all', area: { center, radiusKm } });
+  const bySeverity: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
+  for (const { hazard } of inArea) {
+    if (hazard.severity) bySeverity[hazard.severity] += 1;
+  }
+  return { total: inArea.length, bySeverity, worst: inArea.slice(0, worstCount) };
 }
 
 export function mapLink(hazard: Pick<Hazard, 'lat' | 'lon'>): string {

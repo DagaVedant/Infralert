@@ -27,6 +27,7 @@ export const strings = {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
+    roadLegend: 'Road smoothness. Green is smoother, red is rougher, gray means not enough data.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
@@ -72,6 +73,8 @@ export const strings = {
     requestCopy: 'Copy city request text',
     requestCopied: 'Copied. Paste it into your city request form or email.',
     requestCopyFailed: 'Could not copy. Select and copy the details manually.',
+    shareCopied: 'Link copied. Paste it to share this hazard.',
+    shareFailed: 'Could not copy the link. Copy the address from the browser bar.',
     scoreTitle: 'Score breakdown',
     scoreLabels: { model: 'Model', crowd: 'Crowd', shape: 'Shape match', recency: 'Recency' },
     scoreTotal: (total: string, need: string) => `Total ${total} of ${need} needed`,
@@ -81,6 +84,13 @@ export const strings = {
     tripsValue: (trips: number, devices: number) =>
       `${trips} trip${trips === 1 ? '' : 's'} from ${devices} device${devices === 1 ? '' : 's'}`,
     history: 'History',
+    timelineTitle: 'Timeline',
+    timelineSimulated: 'Simulated',
+    timelineEmpty: 'No dated steps yet',
+    timelineFirstSeen: 'Spotted first',
+    timelineConfirmed: 'Confirmed',
+    timelineFixed: 'Marked fixed',
+    timelineReopened: 'Reopened',
     voteNote: 'These buttons are available when parked.',
     voteDriving: 'Voting is paused while driving.',
     stillThere: 'Still there',
@@ -110,6 +120,10 @@ export const strings = {
     },
   },
 
+  weather: {
+    rainTitle: 'Rain may hide hazards',
+    rainBody: 'Potholes and cracks can be hidden under water. Slow down and watch the road ahead.',
+  },
   drive: {
     readyTitle: 'Ready to watch the road',
     readyBody: 'Start only while the vehicle is stopped.',
@@ -528,6 +542,11 @@ export const strings = {
 
   tripReview: {
     title: 'Trip review',
+    roadShare: 'Share road smoothness',
+    roadSharing: 'Sharing road smoothness...',
+    roadShared: 'Road smoothness shared for this trip.',
+    roadShareError: 'Road smoothness could not be shared. Try again when you are online.',
+    roadPrivacy: 'Only one row per map cell leaves this phone: distance, event count and hard-hit count. No route, times or motion data.',
     share: 'Share trip',
     subtitle: (events: number, minutes: number) =>
       `${events} event${events === 1 ? '' : 's'}, ${minutes} min`,
@@ -611,7 +630,7 @@ export const strings = {
     title: 'Road crew priority list',
     settingsRow: 'Road crew priority list',
     intro:
-      'Confirmed hazards, most urgent first. Ranked by severity score times log2(1 + trips), oldest first when tied. No sign-in needed.',
+      'Confirmed hazards, most urgent first. Ranked by severity score times log2(1 + trips), raised for hazards within 300 m of a school or 50 m of a bike lane, then oldest first when tied. No sign-in needed.',
     notice: 'Community-reported data. It may be incomplete and is not a filed service request.',
     filterSeverity: 'Severity',
     filterArea: 'Area',
@@ -621,21 +640,69 @@ export const strings = {
     locating: 'Finding your location',
     locationFailed: 'Your location is unavailable, so every area is shown.',
     count: (shown: number, total: number) => `${shown} of ${total} confirmed hazards`,
+    statsOpen: 'Open',
+    statsFixed: 'Fixed',
+    statsMedian: 'Median days to fix',
+    statsLabel: 'Hazard fix stats',
+    medianDays: (days: number | null) =>
+      days === null ? 'None yet' : `${Number(days.toFixed(1))} day${days === 1 ? '' : 's'}`,
+    statsSimulated: 'Simulated data',
     rowTitle: (rank: number, category: string, severity: string) => `${rank}. ${category}, ${severity}`,
     rowDetail: (trips: number, firstSeen: string) =>
       `${trips} trip${trips === 1 ? '' : 's'}, first seen ${firstSeen}`,
     roadLooking: 'Looking up road',
     roadUnknown: 'Road unknown',
+    reasonSchool: (metres: number) => `Near a school, ${metres} m away`,
+    reasonBikeLane: (metres: number) => `Near a bike lane, ${metres} m away`,
     mapLink: 'Open map',
     mapLinkLabel: (rank: number) => `Open hazard ${rank} on OpenStreetMap`,
     downloadCsv: 'Download CSV',
     downloadGeoJson: 'Download GeoJSON',
     roadNote: 'Road names come from Photon (komoot), which receives the hazard locations, not yours.',
+    placesNote: 'School and bike lane places come from OpenStreetMap through Overpass, which receives the map area around the hazards, not yours.',
     photosNote: 'Hazard photos are not shown yet.',
     emptyTitle: 'No confirmed hazards',
     emptyBody: 'Nothing matches these filters. Try all areas or all severities.',
+    reportLink: 'Neighborhood report to print',
     errorTitle: 'The list could not load',
     errorBody: 'Check your connection, then try again.',
+    streetsRow: 'Worst streets',
+    viewLabel: 'View',
+    viewHazards: 'Hazards',
+    viewStreets: 'Streets',
+    streetsIntro:
+      'Named streets ranked by the summed priority of their confirmed hazards. Hazards without a known road name are not counted.',
+    streetRowTitle: (rank: number, road: string) => `${rank}. ${road}`,
+    streetRowDetail: (hazards: number, score: number) =>
+      `${hazards} confirmed hazard${hazards === 1 ? '' : 's'}, score ${score.toFixed(1)}`,
+    streetsEmptyTitle: 'No named streets yet',
+    streetsEmptyBody: 'Road names are looked up one at a time, so this list fills in as names are found.',
+    simulatedLabel: 'Simulated',
+    simulatedNote: 'Simulated data for the demo. No driver reported these hazards.',
+  },
+
+  neighborhood: {
+    title: 'Neighborhood report',
+    intro: 'Drag the pin to pick an area, then print a one page summary to bring to a council meeting.',
+    radius: 'Radius',
+    within: (km: number) => `${km} km`,
+    print: 'Print report',
+    printHint: 'In the print dialog, choose Save as PDF to keep a copy.',
+    noHazards: 'No confirmed hazards to report yet.',
+    noHazardsBody: 'Confirmed hazards appear here once the community confirms them.',
+    sheetTitle: 'Road hazards in this neighborhood',
+    area: (lat: string, lon: string, km: number) => `Area center ${lat}, ${lon}, within ${km} km`,
+    generated: (date: string) => `Generated ${date}`,
+    simulated: 'Simulated data',
+    simulatedNotice: 'This page shows simulated demo data. It is not real reports.',
+    communityNotice:
+      'Community-reported data. Hazards were reported by app users and may be incomplete. They are not filed service requests.',
+    countsTitle: 'Confirmed hazards in this area',
+    total: 'Total',
+    worstTitle: 'Worst hazards',
+    worstRow: (n: number, category: string, severity: string) => `${n}. ${category}, ${severity}`,
+    worstDetail: (road: string, trips: number) => `${road}, ${trips} trip${trips === 1 ? '' : 's'}`,
+    mapTitle: 'Map of the area',
   },
 
   navigate: {
@@ -659,6 +726,15 @@ export const strings = {
     reasonFewer: (fewer: number, minutes: number) =>
       `${fewer} fewer pothole${fewer === 1 ? '' : 's'}, ${minutes} minute${minutes === 1 ? '' : 's'} longer`,
     hazardsOnRoute: 'Hazards on this route',
+    savedHeading: 'Saved routes',
+    newHazardsRow: (count: number) => (count === 0 ? 'No new hazards' : `${count} new hazard${count === 1 ? '' : 's'}`),
+    newSinceLast: (count: number) =>
+      count === 0
+        ? 'No new hazards since you last looked'
+        : `${count} new hazard${count === 1 ? '' : 's'} since you last looked`,
+    saveRoute: 'Save route',
+    removeSavedRoute: 'Remove saved route',
+    saveFailed: 'This route could not be saved. Free up space on this phone and try again.',
     hazardsWeighted: (vehicle: string) => `Weighted by severity for a ${vehicle.toLowerCase()}.`,
     start: 'Start guidance',
     changeDestination: 'Change destination',
@@ -748,6 +824,7 @@ export const strings = {
       suv: 'SUV',
       truck: 'Truck or pickup',
       motorcycle: 'Motorcycle',
+      bike: 'Bike',
     },
     alertsFrom: {
       low: 'Warns about every confirmed hazard',
@@ -984,7 +1061,7 @@ export const strings = {
       },
       {
         heading: 'Where information goes',
-        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
+        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. While Drive or Directions is open, your location, rounded to about 11 meters, is sent to Open-Meteo about every 15 minutes to check for rain. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
       },
       {
         heading: 'Storage and deletion',

@@ -14,16 +14,19 @@ export type VehicleProfile = {
   alertsFrom: Severity;
   /** peak g over 1 g that creates an incident report */
   reportFromG: number;
+  /** route weight multiplier for potholes, so bikes avoid them harder */
+  potholeWeight: number;
 };
 
-export const VEHICLE_TYPES: readonly VehicleType[] = ['sedan', 'sports', 'suv', 'truck', 'motorcycle'];
+export const VEHICLE_TYPES: readonly VehicleType[] = ['sedan', 'sports', 'suv', 'truck', 'motorcycle', 'bike'];
 
 export const VEHICLE_PROFILES: Record<VehicleType, VehicleProfile> = {
-  sedan: { type: 'sedan', forceFactor: 1.0, alertsFrom: 'medium', reportFromG: 2.0 },
-  sports: { type: 'sports', forceFactor: 0.85, alertsFrom: 'low', reportFromG: 1.7 },
-  suv: { type: 'suv', forceFactor: 1.15, alertsFrom: 'medium', reportFromG: 2.3 },
-  truck: { type: 'truck', forceFactor: 1.3, alertsFrom: 'high', reportFromG: 2.6 },
-  motorcycle: { type: 'motorcycle', forceFactor: 0.9, alertsFrom: 'low', reportFromG: 1.6 },
+  sedan: { type: 'sedan', forceFactor: 1.0, alertsFrom: 'medium', reportFromG: 2.0, potholeWeight: 1 },
+  sports: { type: 'sports', forceFactor: 0.85, alertsFrom: 'low', reportFromG: 1.7, potholeWeight: 1 },
+  suv: { type: 'suv', forceFactor: 1.15, alertsFrom: 'medium', reportFromG: 2.3, potholeWeight: 1 },
+  truck: { type: 'truck', forceFactor: 1.3, alertsFrom: 'high', reportFromG: 2.6, potholeWeight: 1 },
+  motorcycle: { type: 'motorcycle', forceFactor: 0.9, alertsFrom: 'low', reportFromG: 1.6, potholeWeight: 1 },
+  bike: { type: 'bike', forceFactor: 0.8, alertsFrom: 'low', reportFromG: 1.4, potholeWeight: 2 },
 };
 
 export const DEFAULT_VEHICLE: VehicleType = 'sedan';

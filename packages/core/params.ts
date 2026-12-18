@@ -48,6 +48,7 @@ export const PARAMS = {
     eventsPerHour: 300,
     passesPerHour: 2000,
     reportsPerDay: 30,
-    votesPerDay: 100
+    votesPerDay: 100,
+    segmentUploadsPerHour: 60
   }
 } as const;

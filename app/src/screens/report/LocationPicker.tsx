@@ -6,9 +6,11 @@ type LocationPickerProps = {
   lat: number;
   lon: number;
   onMove: (lat: number, lon: number) => void;
+  /** keep the last frame readable with toDataURL, needed to print the map */
+  preserveDrawing?: boolean;
 };
 
-export function LocationPicker({ lat, lon, onMove }: LocationPickerProps) {
+export function LocationPicker({ lat, lon, onMove, preserveDrawing = false }: LocationPickerProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
@@ -24,6 +26,7 @@ export function LocationPicker({ lat, lon, onMove }: LocationPickerProps) {
       center: [lon, lat],
       zoom: 15,
       attributionControl: { compact: true },
+      canvasContextAttributes: { preserveDrawingBuffer: preserveDrawing },
     });
     mapInstance.current = map;
 

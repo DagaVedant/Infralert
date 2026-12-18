@@ -53,7 +53,8 @@ type ValhallaResponse = {
   error?: string;
 };
 
-export function costingFor(vehicle: VehicleType): 'auto' | 'motorcycle' | 'truck' {
+export function costingFor(vehicle: VehicleType): 'auto' | 'bicycle' | 'motorcycle' | 'truck' {
+  if (vehicle === 'bike') return 'bicycle';
   if (vehicle === 'motorcycle') return 'motorcycle';
   if (vehicle === 'truck') return 'truck';
   return 'auto';

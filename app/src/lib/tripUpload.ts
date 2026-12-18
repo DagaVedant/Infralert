@@ -1,5 +1,6 @@
 import type { Trip, TripEvent } from '../data/types';
-import { backendConfigured, submitTrip } from './backend';
+import { backendConfigured, submitRoadSegments, submitTrip } from './backend';
+import { tripSegmentCells } from './roadSegments';
 
 /**
  * Builds the ingest request for a trip's kept events and sends it, or keeps
@@ -156,6 +157,21 @@ export function pendingTripUploads(): number {
 
 export function clearTripOutbox(): void {
   writeOutbox([]);
+}
+
+/**
+ * Sends one trip per-cell road scores (distance, hazard count, hard-hit count per map cell).
+ * Nothing is queued: the review screen asks again when offline. Returns the number of cells sent.
+ */
+export async function uploadRoadSegments(
+  trip: Trip,
+  isKept?: (event: TripEvent) => boolean,
+): Promise<number> {
+  const cells = tripSegmentCells(trip, isKept);
+  if (cells.length === 0) return 0;
+  if (!backendConfigured || !navigator.onLine) throw new Error('Road smoothness needs a connection');
+  const result = await submitRoadSegments({ tripId: trip.id, cells });
+  return result.accepted;
 }
 
 export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
