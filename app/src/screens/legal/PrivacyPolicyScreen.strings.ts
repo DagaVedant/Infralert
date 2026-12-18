@@ -51,7 +51,7 @@ export const privacyPolicyStrings = {
     {
       heading: 'Maps and other services',
       paragraphs: [
-        'Place search uses Photon from komoot. It receives your search text, and the road crew list sends it hazard places, not yours, to show road names. Directions send your start point and destination to a Valhalla routing server run by the OpenStreetMap community. Opening an incident report sends its place to Photon for the road name and to Open-Meteo for the weather that hour. Infralert does not store these requests on its own server.',
+        'Place search uses Photon from komoot. It receives your search text, and the road crew list sends it hazard places, not yours, to show road names. Directions send your start point and destination to a Valhalla routing server run by the OpenStreetMap community. Opening an incident report sends its place to Photon for the road name and to Open-Meteo for the weather that hour. While Drive or Directions is open, your location rounded to about 11 m is sent to Open-Meteo about every 15 minutes to check for rain. Infralert does not store these requests on its own server.',
         'Maps use OpenFreeMap tiles drawn with MapLibre. A downloaded hazard file can include a Google Maps link for each place. Opening that link sends the coordinates to Google Maps. The app is hosted on Vercel.',
       ],
     },
