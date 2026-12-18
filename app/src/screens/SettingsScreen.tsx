@@ -23,7 +23,7 @@ import { clearTripOutbox } from '../lib/tripUpload';
 import { clearHazardCache } from '../lib/hazardCache';
 import { clearVotes } from '../lib/votes';
 import { clearRuns } from '../lib/runs/runStore';
-import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings } from '../lib/settings';
+import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings, type Language } from '../lib/settings';
 import { usePermissionStates } from '../lib/permissions';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
 import type { VehicleType } from '../data/types';
@@ -230,6 +230,25 @@ export function SettingsScreen() {
                   { value: 'imperial', label: strings.settings.unitImperial },
                 ]}
                 onChange={(v) => updateSettings({ distanceUnit: v as 'metric' | 'imperial' })}
+              />
+            }
+          />
+          <Row
+            title={strings.settings.language}
+            trailing={
+              <Segmented
+                label={strings.settings.language}
+                value={settings.language}
+                options={[
+                  { value: 'en', label: strings.settings.languageEnglish },
+                  { value: 'es', label: strings.settings.languageSpanish },
+                ]}
+                onChange={(v) => {
+                  if (v === settings.language) return;
+                  updateSettings({ language: v as Language });
+                  // strings are read at load, so a reload applies the new language everywhere
+                  window.location.reload();
+                }}
               />
             }
           />

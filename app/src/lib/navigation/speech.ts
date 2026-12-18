@@ -2,10 +2,24 @@
  * Spoken guidance. Turn instructions go first; a hazard alert waits in the
  * queue and is never dropped (spec 30.4).
  */
+import { getSettings, LANGUAGE_TAG } from '../settings';
+
 export type SpeechKind = 'turn' | 'hazard' | 'info';
 
 type Synth = Pick<SpeechSynthesis, 'speak' | 'cancel'>;
 type UtteranceFactory = (text: string) => SpeechSynthesisUtterance;
+
+/** An utterance in the language saved in Settings, with a matching voice when the device has one. */
+export function makeSpeechUtterance(text: string): SpeechSynthesisUtterance {
+  const { language } = getSettings();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = LANGUAGE_TAG[language];
+  if (language === 'es' && typeof speechSynthesis !== 'undefined') {
+    const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith('es'));
+    if (voice) utterance.voice = voice;
+  }
+  return utterance;
+}
 
 export class SpeechQueue {
   private queue: { text: string; kind: SpeechKind }[] = [];
@@ -16,7 +30,7 @@ export class SpeechQueue {
     private readonly synth: Synth | null = typeof window !== 'undefined' && 'speechSynthesis' in window
       ? window.speechSynthesis
       : null,
-    private readonly makeUtterance: UtteranceFactory = (text) => new SpeechSynthesisUtterance(text),
+    private readonly makeUtterance: UtteranceFactory = makeSpeechUtterance,
   ) {}
 
   setEnabled(enabled: boolean): void {

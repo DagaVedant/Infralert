@@ -50,7 +50,10 @@ export type SmoothnessTrip = {
   hard_hits?: unknown;
 };
 
-export function smoothnessFormulaText(): string {
+export function smoothnessFormulaText(language: 'en' | 'es' = 'en'): string {
+  if (language === 'es') {
+    return `La puntuación es 100 menos ${HAZARD_WEIGHT} por peligros por km menos ${HARD_HIT_WEIGHT} por golpes fuertes por km. Se mantiene entre 0 y 100.`;
+  }
   return `Score is 100 minus ${HAZARD_WEIGHT} times hazards per km minus ${HARD_HIT_WEIGHT} times hard hits per km. It stays between 0 and 100.`;
 }
 

@@ -29,7 +29,7 @@ import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
 import { useRainWarning } from '../lib/weather';
-import { SpeechQueue } from '../lib/navigation/speech';
+import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
 import { spokenMeters } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
 import { backendConfigured } from '../lib/backend';
@@ -531,7 +531,7 @@ export function DriveScreen() {
             if (next !== 'good') {
               setLiveAnnounce(driveQualityStrings.lowLightSpoken);
               try {
-                window.speechSynthesis?.speak(new SpeechSynthesisUtterance(driveQualityStrings.lowLightSpoken));
+                window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
               } catch {
                 // speech is optional
               }

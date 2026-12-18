@@ -2,10 +2,15 @@ import { useEffect, useState } from 'react';
 
 /** Settings kept on this phone. Every screen reads them through here. */
 export type DistanceUnit = 'metric' | 'imperial';
+export type Language = 'en' | 'es';
+
+/** BCP 47 tags for speech, directions and the document language. */
+export const LANGUAGE_TAG: Record<Language, string> = { en: 'en-US', es: 'es-ES' };
 
 export type AppSettings = {
   spokenAlerts: boolean;
   distanceUnit: DistanceUnit;
+  language: Language;
   /** phone mount height for projecting camera detections (spec 9.3) */
   mountHeightCm: number;
   /** camera vertical field of view (spec 9.3) */
@@ -17,6 +22,7 @@ export type AppSettings = {
 export const DEFAULT_SETTINGS: AppSettings = {
   spokenAlerts: true,
   distanceUnit: 'metric',
+  language: 'en',
   mountHeightCm: 120,
   cameraFovDeg: 60,
   replayCapMb: 200,
@@ -38,6 +44,7 @@ function sanitize(raw: Partial<AppSettings>): AppSettings {
   const s = { ...DEFAULT_SETTINGS };
   if (typeof raw.spokenAlerts === 'boolean') s.spokenAlerts = raw.spokenAlerts;
   if (raw.distanceUnit === 'metric' || raw.distanceUnit === 'imperial') s.distanceUnit = raw.distanceUnit;
+  if (raw.language === 'en' || raw.language === 'es') s.language = raw.language;
   if (typeof raw.mountHeightCm === 'number' && Number.isFinite(raw.mountHeightCm)) {
     s.mountHeightCm = clamp(raw.mountHeightCm, SETTING_LIMITS.mountHeightCm.min, SETTING_LIMITS.mountHeightCm.max);
   }
