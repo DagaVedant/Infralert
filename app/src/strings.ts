@@ -661,6 +661,15 @@ export const strings = {
     reasonFewer: (fewer: number, minutes: number) =>
       `${fewer} fewer pothole${fewer === 1 ? '' : 's'}, ${minutes} minute${minutes === 1 ? '' : 's'} longer`,
     hazardsOnRoute: 'Hazards on this route',
+    savedHeading: 'Saved routes',
+    newHazardsRow: (count: number) => (count === 0 ? 'No new hazards' : `${count} new hazard${count === 1 ? '' : 's'}`),
+    newSinceLast: (count: number) =>
+      count === 0
+        ? 'No new hazards since you last looked'
+        : `${count} new hazard${count === 1 ? '' : 's'} since you last looked`,
+    saveRoute: 'Save route',
+    removeSavedRoute: 'Remove saved route',
+    saveFailed: 'This route could not be saved. Free up space on this phone and try again.',
     hazardsWeighted: (vehicle: string) => `Weighted by severity for a ${vehicle.toLowerCase()}.`,
     start: 'Start guidance',
     changeDestination: 'Change destination',

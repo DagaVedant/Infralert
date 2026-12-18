@@ -32,6 +32,15 @@ import {
 import { clearRoute, loadRoute, saveRoute } from '../../lib/navigation/routeCache';
 import { rankRoutes, type RankedRoutes, type RouteReason } from '../../lib/navigation/routeChoice';
 import { hazardsOnRoute, summarizeRoute, type RouteHazard } from '../../lib/navigation/routeHazards';
+import {
+  addSavedRoute,
+  loadSavedRoutes,
+  markSavedRouteSeen,
+  newHazardIds,
+  removeSavedRoute,
+  samePlace,
+  type SavedRoute,
+} from '../../lib/navigation/savedRoutes';
 import { SpeechQueue } from '../../lib/navigation/speech';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
@@ -125,6 +134,10 @@ export function NavigateScreen() {
   const [holdPct, setHoldPct] = useState(0);
   const [announce, setAnnounce] = useState('');
   const [cached] = useState(loadRoute);
+  const [saved, setSaved] = useState<SavedRoute[]>(loadSavedRoutes);
+  const [savedEntry, setSavedEntry] = useState<SavedRoute | null>(null);
+  const [newSaved, setNewSaved] = useState(0);
+  const [saveError, setSaveError] = useState(false);
 
   const speech = useRef<SpeechQueue | null>(null);
   const alerter = useRef(new HazardAlerter());
@@ -220,6 +233,15 @@ export function NavigateScreen() {
       setPhase('choosing');
       setRanked(null);
       setRoutesError(false);
+      setSaveError(false);
+      // a saved commute: count what is new on it, then mark it as looked at
+      const entry = saved.find((item) => samePlace(item.destination, place)) ?? null;
+      setSavedEntry(entry);
+      if (entry) {
+        setNewSaved(newHazardIds(entry.route, hazards, entry.seenHazardIds).length);
+        if (hazards.length > 0) markSavedRouteSeen(entry.id, hazards);
+        setSaved(loadSavedRoutes());
+      }
       if (!origin) {
         setLocationError(true);
         return;
@@ -234,7 +256,21 @@ export function NavigateScreen() {
         .catch(() => setRoutesError(true))
         .finally(() => setRoutesLoading(false));
     },
-    [origin, hazards, vehicle],
+    [origin, hazards, vehicle, saved],
+  );
+
+  const toggleSaved = useCallback(
+    (destinationPlace: PhotonPlace, route: Route) => {
+      try {
+        if (savedEntry) removeSavedRoute(savedEntry.id);
+        setSavedEntry(savedEntry ? null : addSavedRoute(destinationPlace, route, hazards));
+        setSaved(loadSavedRoutes());
+      } catch {
+        // storage full or blocked: nothing saved or removed, the list is unchanged
+        setSaveError(true);
+      }
+    },
+    [savedEntry, hazards],
   );
 
   const stopTracking = useCallback(() => {
@@ -564,6 +600,8 @@ export function NavigateScreen() {
                 ))}
               </div>
               <p className="nav-note">{t.hazardsWeighted(strings.vehicle.types[vehicle])}</p>
+              {savedEntry ? <p className="nav-note" role="status">{t.newSinceLast(newSaved)}</p> : null}
+              {saveError ? <Banner variant="error">{t.saveFailed}</Banner> : null}
 
               {selected && selected.hazards.length > 0 ? (
                 <Group heading={t.hazardsOnRoute}>
@@ -594,6 +632,15 @@ export function NavigateScreen() {
                     onClick={() => selected && void startGuidance(selected.route, true)}
                   >
                     {t.simulate}
+                  </Button>
+                ) : null}
+                {destination ? (
+                  <Button
+                    variant="secondary"
+                    disabled={!selected}
+                    onClick={() => selected && destination && toggleSaved(destination, selected.route)}
+                  >
+                    {savedEntry ? t.removeSavedRoute : t.saveRoute}
                   </Button>
                 ) : null}
               </div>
@@ -639,6 +686,21 @@ export function NavigateScreen() {
                 void startGuidance(cached.route, false);
               }}
             />
+          </Group>
+        ) : null}
+
+        {saved.length > 0 && query.trim().length === 0 ? (
+          <Group heading={t.savedHeading}>
+            {saved.map((entry) => (
+              <Row
+                key={entry.id}
+                leading={<Icon name="navigation" />}
+                title={entry.destination.name}
+                subtitle={t.newHazardsRow(newHazardIds(entry.route, hazards, entry.seenHazardIds).length)}
+                chevron
+                onClick={() => loadRoutes(entry.destination)}
+              />
+            ))}
           </Group>
         ) : null}
 
