@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateIngestRequest } from "./validate.js";
+import { validateIngestRequest, validateSegmentRequest } from "./validate.js";
 
 const validEvent = {
   clientId: "123e4567-e89b-42d3-a456-426614174000",
@@ -86,5 +86,37 @@ describe("validateIngestRequest", () => {
     }] as typeof invalid.passes;
     expect(validateIngestRequest(invalid, Date.parse("2025-01-01T00:01:00Z")).error)
       .toContain("passes[0]: lat is not allowed");
+  });
+});
+
+describe("validateSegmentRequest", () => {
+  const cell = { latIdx: 4513, lonIdx: -7322, distanceM: 640, hazards: 3, hardHits: 1 };
+  const body = (overrides: Record<string, unknown> = {}) => ({
+    tripId: "trip-42_a",
+    cells: [cell],
+    ...overrides
+  });
+
+  it("accepts per-cell scores and returns only the five known fields", () => {
+    const result = validateSegmentRequest(body({ cells: [{ ...cell }, { ...cell, latIdx: 4514 }] }));
+    expect(result.error).toBeUndefined();
+    expect(result.value?.cells).toHaveLength(2);
+    expect(Object.keys(result.value!.cells[0]!).sort()).toEqual(["distanceM", "hardHits", "hazards", "latIdx", "lonIdx"]);
+  });
+
+  it("rejects position, time or motion fields", () => {
+    expect(validateSegmentRequest(body({ points: [] })).error).toContain("points is not allowed");
+    expect(validateSegmentRequest(body({ cells: [{ ...cell, imuWindow: [0] }] })).error)
+      .toContain("imuWindow is not allowed");
+  });
+
+  it("rejects bad ids, empty lists, out of range values and duplicate cells", () => {
+    expect(validateSegmentRequest(body({ tripId: "../x" })).error).toContain("tripId");
+    expect(validateSegmentRequest(body({ cells: [] })).error).toContain("cells must contain");
+    expect(validateSegmentRequest(body({ cells: [{ ...cell, distanceM: -1 }] })).error).toContain("distanceM");
+    expect(validateSegmentRequest(body({ cells: [{ ...cell, lonIdx: 1.5 }] })).error).toContain("lonIdx");
+    expect(validateSegmentRequest(body({ cells: [{ ...cell, hardHits: 4 }] })).error)
+      .toContain("hardHits must not be more than hazards");
+    expect(validateSegmentRequest(body({ cells: [cell, { ...cell }] })).error).toContain("listed twice");
   });
 });

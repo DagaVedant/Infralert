@@ -27,6 +27,7 @@ export const strings = {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
+    roadLegend: 'Road smoothness. Green is smoother, red is rougher, gray means not enough data.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
@@ -541,6 +542,11 @@ export const strings = {
 
   tripReview: {
     title: 'Trip review',
+    roadShare: 'Share road smoothness',
+    roadSharing: 'Sharing road smoothness...',
+    roadShared: 'Road smoothness shared for this trip.',
+    roadShareError: 'Road smoothness could not be shared. Try again when you are online.',
+    roadPrivacy: 'Only one row per map cell leaves this phone: distance, event count and hard-hit count. No route, times or motion data.',
     share: 'Share trip',
     subtitle: (events: number, minutes: number) =>
       `${events} event${events === 1 ? '' : 's'}, ${minutes} min`,

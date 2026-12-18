@@ -8,6 +8,7 @@ export const privacyPolicyStrings = {
         'A report sends the hazard type, the map point you confirm, whether that point is approximate, optional notes, a random id, and a link when you mark the same hazard. The time is stored when the report is saved.',
         'A vote sends the hazard and your choice of Still there, Fixed, or Not a pothole. Sign-in creates an anonymous account. The app does not ask for your name or phone number.',
         'When you choose to upload kept events from a trip review, each event sends its time, place, GPS accuracy, heading, speed, a short motion trace, and the camera model guess with its confidence. The whole route, video clips, and photos are never sent.',
+        'When you choose Share road smoothness on a trip review, the app sends one row for each map square the trip drove through, about 1 km across. A row has the anonymous account id, a random trip id, the square position, the metres driven in it, the number of kept events in it, and how many of those were hard hits. No times, no order of squares, no GPS points, and no motion samples are sent with it.',
         'On this phone, Infralert can store a report draft, unsent reports, the sign-in session, a finished guide flag, your vehicle type, drive trips, detection places, motion samples, incident reports, and short event clips.',
       ],
     },
@@ -24,6 +25,7 @@ export const privacyPolicyStrings = {
       paragraphs: [
         'The map can read your location once to center the view. That reading is not saved or uploaded. A report uploads only the point you confirm.',
         'During a drive, location is watched so a detection can keep its place. Those places stay in the trip on this phone until you upload kept events. Only the point of each kept event is sent. Location is not uploaded as a continuous history.',
+        'Road smoothness rows are the only other location data sent. Each one is a coarse map square, as described under What is collected. The squares of one trip are stored together under its random trip id, as an unordered set with no times.',
       ],
     },
     {
@@ -37,6 +39,7 @@ export const privacyPolicyStrings = {
       paragraphs: [
         'Reports, votes, and the anonymous account are stored in Supabase. Report notes stay on your account. They are not shown on the public hazard page.',
         'The hazard type and place can appear on the community map and in a community download. Drive trips, motion samples, incident reports, and event clips stay on this phone. Only events you choose to upload leave it.',
+        'Road smoothness rows are stored in Supabase. The map shows a square only when at least two phones have sent rows for it in the last 90 days, and then only the totals for that square, which are the phone count, the metres driven, the hazard count, and the hard-hit count.',
         'Map tiles for the area you view are requested from OpenFreeMap. If you share a hazard, the page link goes to the app you choose.',
       ],
     },
@@ -44,7 +47,8 @@ export const privacyPolicyStrings = {
       heading: 'How long it is kept',
       paragraphs: [
         'Drafts, unsent reports, your vehicle type, drive trips, incident reports, and event clips stay on this phone until you use Delete my data or clear site data. Clearing site data does not delete server records.',
-        'Your reports and votes stay in Supabase until you use Delete my data in Settings. Delete my data also removes server photos tied to your account, signs you out, and recomputes hazards you touched.',
+        'Road smoothness rows stay in Supabase until you use Delete my data in Settings. The map ignores rows not updated in the last 90 days, but they are not deleted automatically.',
+        'Your reports and votes stay in Supabase until you use Delete my data in Settings. Delete my data also removes server photos and road smoothness rows tied to your account, signs you out, and recomputes hazards you touched.',
         'A pending pothole or crack leaves the public map after 30 days without a new sighting. A hazard marked Possibly fixed is archived after 14 days without a new sighting. Hazards other than potholes and cracks leave the public map after 7 days without a new sighting. Those map changes do not delete your report row. Rate limit records are deleted after 1 day.',
       ],
     },

@@ -9,6 +9,7 @@ const backend = vi.hoisted(() => ({
   fetchHazards: vi.fn(),
   fetchHazard: vi.fn(),
   submitVote: vi.fn(),
+  fetchRoadCells: vi.fn(async () => []),
 }));
 
 const markers = vi.hoisted(() => [] as HTMLElement[]);
@@ -21,6 +22,20 @@ vi.mock('maplibre-gl', () => {
     }
     flyTo() {}
     remove() {}
+    off() {
+      return this;
+    }
+    getSource() {
+      return undefined;
+    }
+    addSource() {}
+    addLayer() {}
+    getZoom() {
+      return 13;
+    }
+    getBounds() {
+      return { getSouth: () => 0, getNorth: () => 0, getWest: () => 0, getEast: () => 0 };
+    }
   }
   class FakeMarker {
     constructor(private options: { element: HTMLElement }) {}

@@ -6,6 +6,7 @@ import type {
   IngestEvent,
   IngestPass,
   IngestRequest,
+  SegmentRequest,
   Vehicle,
   VoteType
 } from "./api.ts";
@@ -225,6 +226,56 @@ export function validateVote(input: unknown): ValidationResult<{ hazardId: numbe
     return { error: "reason must be plain text up to 500 characters" };
   }
   return { value: input as { hazardId: number; vote: VoteType; reason?: string } };
+}
+
+const SEGMENT_CELLS_MAX = 500;
+const SEGMENT_DISTANCE_MAX_M = 1_000_000;
+const SEGMENT_COUNT_MAX = 1000;
+
+/** Per-cell road scores from one trip. Only these five fields may be sent: no positions, times or motion samples. */
+export function validateSegmentRequest(input: unknown): ValidationResult<SegmentRequest> {
+  if (!isRecord(input)) return { error: "body must be an object" };
+  const unknownError = rejectUnknown(input, ["tripId", "cells"], "");
+  if (unknownError) return { error: unknownError };
+  if (typeof input.tripId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(input.tripId)) {
+    return { error: "tripId must match ^[A-Za-z0-9_-]{1,64}$" };
+  }
+  if (!Array.isArray(input.cells) || input.cells.length < 1 || input.cells.length > SEGMENT_CELLS_MAX) {
+    return { error: `cells must contain 1 to ${SEGMENT_CELLS_MAX} items` };
+  }
+  const seen = new Set<string>();
+  const cells: SegmentRequest["cells"] = [];
+  for (let i = 0; i < input.cells.length; i++) {
+    const cell = input.cells[i];
+    const label = `cells[${i}]: `;
+    if (!isRecord(cell)) return { error: `${label}must be an object` };
+    const cellError = rejectUnknown(cell, ["latIdx", "lonIdx", "distanceM", "hazards", "hardHits"], label);
+    if (cellError) return { error: cellError };
+    const ranges: [string, number, number][] = [
+      ["latIdx", -9000, 9000], ["lonIdx", -18000, 18000],
+      ["distanceM", 0, SEGMENT_DISTANCE_MAX_M], ["hazards", 0, SEGMENT_COUNT_MAX], ["hardHits", 0, SEGMENT_COUNT_MAX]
+    ];
+    for (const [field, min, max] of ranges) {
+      const v = cell[field];
+      if (!Number.isSafeInteger(v) || (v as number) < min || (v as number) > max) {
+        return { error: `${label}${field} must be an integer from ${min} to ${max}` };
+      }
+    }
+    if ((cell.hardHits as number) > (cell.hazards as number)) {
+      return { error: `${label}hardHits must not be more than hazards` };
+    }
+    const key = `${cell.latIdx}:${cell.lonIdx}`;
+    if (seen.has(key)) return { error: `${label}cell is listed twice` };
+    seen.add(key);
+    cells.push({
+      latIdx: cell.latIdx as number,
+      lonIdx: cell.lonIdx as number,
+      distanceM: cell.distanceM as number,
+      hazards: cell.hazards as number,
+      hardHits: cell.hardHits as number
+    });
+  }
+  return { value: { tripId: input.tripId, cells } };
 }
 
 export function isHazardCategory(value: unknown): value is HazardCategory {

@@ -15,7 +15,8 @@ import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
 import { backendConfigured } from '../lib/backend';
-import { buildIngestBody, uploadTrip } from '../lib/tripUpload';
+import { buildIngestBody, uploadRoadSegments, uploadTrip } from '../lib/tripUpload';
+import { tripSegmentCells } from '../lib/roadSegments';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
@@ -98,6 +99,7 @@ export function TripReviewScreen() {
   const [uploaded, setUploaded] = useState(false);
   const [queuedUpload, setQueuedUpload] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [roadState, setRoadState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [storedClip, setStoredClip] = useState<Blob | null>(null);
   const [clipError, setClipError] = useState<string | null>(null);
   const [deletingClip, setDeletingClip] = useState(false);
@@ -113,6 +115,8 @@ export function TripReviewScreen() {
     [events, keeps],
   );
   const minutes = trip ? Math.max(1, Math.round(trip.duration_s / 60)) : 0;
+  const isKept = (event: TripEvent) => Boolean(keeps[event.id]);
+  const roadCellCount = trip ? tripSegmentCells(trip, isKept).length : 0;
 
   useEffect(() => {
     if (!trip) {
@@ -233,6 +237,14 @@ export function TripReviewScreen() {
         setUploadError(error instanceof Error ? error.message : strings.tripReview.uploadError);
       })
       .finally(() => setUploading(false));
+  };
+
+  const shareRoad = () => {
+    if (!trip || roadState === 'sending') return;
+    setRoadState('sending');
+    uploadRoadSegments(trip, isKept)
+      .then(() => setRoadState('sent'))
+      .catch(() => setRoadState('error'));
   };
 
   return (
@@ -366,6 +378,7 @@ export function TripReviewScreen() {
 
         <div className="review-footer">
         {uploadError ? <Banner variant="error">{uploadError}</Banner> : null}
+        {roadState === 'error' ? <Banner variant="error">{strings.tripReview.roadShareError}</Banner> : null}
         {!demoMode && !backendConfigured ? (
           <p className="review-privacy">{strings.tripReview.localOnly}</p>
         ) : queuedUpload ? (
@@ -387,6 +400,21 @@ export function TripReviewScreen() {
               {uploading ? strings.tripReview.uploading : strings.tripReview.upload(keptCount)}
             </Button>
           )}
+          {!demoMode && backendConfigured && roadCellCount > 0 ? (
+            roadState === 'sent' ? (
+              <p className="review-success" role="status">
+                {strings.tripReview.roadShared}
+              </p>
+            ) : (
+              <>
+                <Button variant="secondary" loading={roadState === 'sending'} onClick={shareRoad}>
+                  <Icon name="route" size={22} />
+                  {roadState === 'sending' ? strings.tripReview.roadSharing : strings.tripReview.roadShare}
+                </Button>
+                <p className="review-privacy">{strings.tripReview.roadPrivacy}</p>
+              </>
+            )
+          ) : null}
           <p className="review-privacy">{strings.tripReview.privacy}</p>
         </div>
       </div>

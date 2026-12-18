@@ -115,6 +115,8 @@ export interface Trip {
   distance_m?: number;
   /** Hard impacts. Older saved trips omit this and the review screen counts high-severity events. */
   hard_hits?: number;
+  /** Metres driven in each road cell, keyed "latIdx:lonIdx". Older saved trips omit this. */
+  segment_m?: Record<string, number>;
 }
 
 export interface ManualReport {
