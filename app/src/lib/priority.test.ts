@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Hazard } from '../data/types';
-import { filterPriority, priorityCsv, priorityGeoJson, priorityScore, rankHazards } from './priority';
+import { filterPriority, priorityCsv, priorityGeoJson, priorityScore, rankHazards, rankStreets } from './priority';
 
 function hazard(id: string, extra: Partial<Hazard>): Hazard {
   return {
@@ -39,6 +39,19 @@ describe('priority list', () => {
     const center = { lat: 40, lon: -75 };
     expect(filterPriority(rows, { severity: 'high', area: null }).map((r) => r.hazard.id).sort()).toEqual(['far', 'near']);
     expect(filterPriority(rows, { severity: 'high', area: { center, radiusKm: 5 } }).map((r) => r.hazard.id)).toEqual(['near']);
+  });
+
+  it('ranks streets by summed hazard priority and skips unnamed spots', () => {
+    const rows = rankHazards([
+      hazard('a', { lat: 40.1, severity_score: 1, trips: 1 }),
+      hazard('b', { lat: 40.2, severity_score: 1, trips: 1 }),
+      hazard('c', { lat: 40.3, severity_score: 1.5, trips: 7 }),
+      hazard('d', { lat: 40.4, severity_score: 9, trips: 9 }),
+    ]);
+    const roads = { '40.10000,-75.00000': 'Elm', '40.20000,-75.00000': 'Elm', '40.30000,-75.00000': 'Oak' };
+    const streets = rankStreets(rows, roads);
+    expect(streets.map((s) => [s.rank, s.road, s.hazards.length])).toEqual([[1, 'Oak', 1], [2, 'Elm', 2]]);
+    expect(streets[0]!.score).toBeCloseTo(4.5);
   });
 
   it('exports CSV and GeoJSON with no identifying fields', () => {

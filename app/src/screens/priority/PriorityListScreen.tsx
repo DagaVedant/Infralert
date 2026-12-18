@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../../components/AppBar';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
@@ -7,6 +7,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Group } from '../../components/Group';
 import { HazardGlyph } from '../../components/HazardGlyph';
 import { Row } from '../../components/Row';
+import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
 import { hazards as demoHazards } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
@@ -21,7 +22,10 @@ import {
   priorityCsv,
   priorityGeoJson,
   rankHazards,
+  rankStreets,
   roadKey,
+  type PriorityRow,
+  type StreetRow,
 } from '../../lib/priority';
 import { useRoadNames } from '../../lib/roadNames';
 import { severityLabel, strings } from '../../strings';
@@ -31,8 +35,45 @@ const p = strings.priority;
 const AREAS = [5, 25] as const;
 type Area = 'all' | (typeof AREAS)[number];
 
+function StreetList({ streets }: { streets: StreetRow[] }) {
+  if (streets.length === 0) {
+    return <EmptyState icon="checklist" title={p.streetsEmptyTitle} body={p.streetsEmptyBody} />;
+  }
+  return (
+    <Group>
+      {streets.map((street) => (
+        <Row
+          key={street.road}
+          title={p.streetRowTitle(street.rank, street.road)}
+          subtitle={
+            <>
+              <span>{p.streetRowDetail(street.hazards.length, street.score)}</span>
+              <span className="priority-street-links">
+                {street.hazards.map(({ hazard, rank }: PriorityRow) => (
+                  <a
+                    key={hazard.id}
+                    className="priority-map-link"
+                    href={mapLink(hazard)}
+                    target="_blank"
+                    rel="noopener"
+                    aria-label={p.mapLinkLabel(rank)}
+                  >
+                    {p.mapLink} {rank}
+                  </a>
+                ))}
+              </span>
+            </>
+          }
+        />
+      ))}
+    </Group>
+  );
+}
+
 export function PriorityListScreen() {
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'streets' ? 'streets' : 'hazards';
   const demo = useDemoState();
   const live = isLive(demo);
   const backendUnavailable = live && !backendConfigured;
@@ -93,14 +134,20 @@ export function PriorityListScreen() {
     [all, severity, area, here],
   );
   const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
+  const streets = useMemo(() => rankStreets(rows, roads), [rows, roads]);
   const loading = live && backendConfigured && remote === null && !error;
 
   return (
     <div className="screen">
       <AppBar title={p.title} showBack onBack={() => navigate(-1)} />
       <div className="screen-scroll">
-        <p className="priority-note">{p.intro}</p>
+        <p className="priority-note">{view === 'streets' ? p.streetsIntro : p.intro}</p>
         <Banner variant="info">{p.notice}</Banner>
+        {live ? null : (
+          <Banner variant="info">
+            <strong>{p.simulatedLabel}</strong> {p.simulatedNote}
+          </Banner>
+        )}
 
         {backendUnavailable || error ? (
           <EmptyState
@@ -114,6 +161,15 @@ export function PriorityListScreen() {
           <Skeleton rows={6} />
         ) : (
           <>
+            <Segmented
+              label={p.viewLabel}
+              value={view}
+              onChange={(next) => setParams(next === 'streets' ? { view: 'streets' } : {}, { replace: true })}
+              options={[
+                { value: 'hazards', label: p.viewHazards },
+                { value: 'streets', label: p.viewStreets },
+              ]}
+            />
             <div className="priority-filters">
               <span className="priority-filters__label">{p.filterSeverity}</span>
               <div className="chip-row" role="toolbar" aria-label={p.filterSeverity}>
@@ -149,7 +205,9 @@ export function PriorityListScreen() {
 
             <p className="priority-count">{p.count(rows.length, all.length)}</p>
 
-            {rows.length === 0 ? (
+            {view === 'streets' ? (
+              <StreetList streets={streets} />
+            ) : rows.length === 0 ? (
               <EmptyState icon="checklist" title={p.emptyTitle} body={p.emptyBody} />
             ) : (
               <Group>

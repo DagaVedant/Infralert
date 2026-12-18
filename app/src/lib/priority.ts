@@ -44,6 +44,29 @@ export function filterPriority(rows: PriorityRow[], filters: PriorityFilters): P
   });
 }
 
+export type StreetRow = {
+  rank: number;
+  road: string;
+  score: number;
+  hazards: PriorityRow[];
+};
+
+/** Streets ranked by the summed priority of their confirmed hazards. Hazards without a road name are left out. */
+export function rankStreets(rows: PriorityRow[], roads: Record<string, string | null>): StreetRow[] {
+  const byRoad = new Map<string, StreetRow>();
+  for (const row of rows) {
+    const road = roads[roadKey(row.hazard)];
+    if (!road) continue;
+    const street = byRoad.get(road) ?? { rank: 0, road, score: 0, hazards: [] };
+    street.score += row.priority;
+    street.hazards.push(row);
+    byRoad.set(road, street);
+  }
+  return [...byRoad.values()]
+    .sort((a, b) => b.score - a.score || a.road.localeCompare(b.road))
+    .map((street, i) => ({ ...street, rank: i + 1 }));
+}
+
 export function mapLink(hazard: Pick<Hazard, 'lat' | 'lon'>): string {
   const lat = hazard.lat.toFixed(5);
   const lon = hazard.lon.toFixed(5);

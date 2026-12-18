@@ -27,6 +27,13 @@
   white-space: nowrap;
 }
 
+.priority-street-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s1);
+}
+
 .priority-downloads {
   display: grid;
   grid-template-columns: 1fr 1fr;

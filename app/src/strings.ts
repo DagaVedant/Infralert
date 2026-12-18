@@ -642,6 +642,19 @@ export const strings = {
     emptyBody: 'Nothing matches these filters. Try all areas or all severities.',
     errorTitle: 'The list could not load',
     errorBody: 'Check your connection, then try again.',
+    streetsRow: 'Worst streets',
+    viewLabel: 'View',
+    viewHazards: 'Hazards',
+    viewStreets: 'Streets',
+    streetsIntro:
+      'Named streets ranked by the summed priority of their confirmed hazards. Hazards without a known road name are not counted.',
+    streetRowTitle: (rank: number, road: string) => `${rank}. ${road}`,
+    streetRowDetail: (hazards: number, score: number) =>
+      `${hazards} confirmed hazard${hazards === 1 ? '' : 's'}, score ${score.toFixed(1)}`,
+    streetsEmptyTitle: 'No named streets yet',
+    streetsEmptyBody: 'Road names are looked up one at a time, so this list fills in as names are found.',
+    simulatedLabel: 'Simulated',
+    simulatedNote: 'Simulated data for the demo. No driver reported these hazards.',
   },
 
   navigate: {
