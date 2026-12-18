@@ -109,7 +109,7 @@ export function App() {
         <Route path="/settings/moderator" element={<ModeratorScreen />} />
         <Route
           path="/demo"
-          element={<DevOnly><DemoScreen /></DevOnly>}
+          element={<DemoScreen />}
         />
         <Route path="*" element={<NotFoundScreen />} />
       </Route>

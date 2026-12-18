@@ -328,7 +328,6 @@ export function SettingsScreen() {
           <Group heading={strings.settings.groupDeveloper}>
             <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
             <Row title={strings.settings.bench} chevron to="/settings/bench" />
-            <Row title={strings.settings.crowdDemo} chevron to="/demo" />
             {backendConfigured || (!isLive(state) && snap.is_team_account) ? (
               <Row
                 title={strings.settings.moderator}
@@ -351,6 +350,7 @@ export function SettingsScreen() {
 
         <Group heading={strings.settings.groupAbout}>
           <Row title={strings.howItWorks.title} chevron to="/settings/how-it-works" />
+          <Row title={strings.settings.crowdDemo} subtitle={strings.settings.crowdDemoNote} chevron to="/demo" />
           <Row title={strings.assistant.title} chevron to="/settings/assistant" />
           <Row title={strings.settings.privacyPolicy} chevron to="/settings/privacy" />
           <Row title={strings.settings.licenses} chevron to="/settings/licenses" />

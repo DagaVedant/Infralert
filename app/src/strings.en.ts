@@ -327,6 +327,7 @@ export const en = {
     deleteUndo: 'Undo',
     exportStarted: 'Export prepared on this phone.',
     crowdDemo: 'Crowd demo',
+    crowdDemoNote: 'Simulated, for the demo',
     teamAccount: 'Team account',
     moderatorAccessRequired: 'Server-verified moderator access required.',
     privacyPolicy: 'Privacy policy',
@@ -1073,7 +1074,7 @@ export const en = {
   crowdDemo: {
     title: 'Crowd demo',
     simulated: 'Simulated data',
-    simulatedDisclaimer: 'Simulated drivers illustrate map aggregation; no real-car motion-detection accuracy is claimed.',
+    simulatedDisclaimer: 'A demonstration with simulated data. Simulated drivers illustrate map aggregation; no real-car motion-detection accuracy is claimed.',
     seed: 'Seed',
     vehicles: 'Vehicles',
     speed: 'Speed',

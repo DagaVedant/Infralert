@@ -327,6 +327,7 @@ export const es: Strings = {
     deleteUndo: 'Deshacer',
     exportStarted: 'Exportación preparada en este teléfono.',
     crowdDemo: 'Demo de la comunidad',
+    crowdDemoNote: 'Simulado, para la demostración',
     teamAccount: 'Cuenta del equipo',
     moderatorAccessRequired: 'Se requiere acceso de moderador verificado por el servidor.',
     privacyPolicy: 'Política de privacidad',
@@ -1090,7 +1091,7 @@ export const es: Strings = {
     title: 'Demo de la comunidad',
     simulated: 'Datos simulados',
     simulatedDisclaimer:
-      'Los conductores simulados ilustran la agregación del mapa. No se afirma ninguna precisión de detección de movimiento en un auto real.',
+      'Una demostración con datos simulados. Los conductores simulados ilustran la agregación del mapa. No se afirma ninguna precisión de detección de movimiento en un auto real.',
     seed: 'Semilla',
     vehicles: 'Vehículos',
     speed: 'Velocidad',
