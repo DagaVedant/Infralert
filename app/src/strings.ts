@@ -112,6 +112,10 @@ export const strings = {
     },
   },
 
+  weather: {
+    rainTitle: 'Rain may hide hazards',
+    rainBody: 'Potholes and cracks can be hidden under water. Slow down and watch the road ahead.',
+  },
   drive: {
     readyTitle: 'Ready to watch the road',
     readyBody: 'Start only while the vehicle is stopped.',
@@ -995,7 +999,7 @@ export const strings = {
       },
       {
         heading: 'Where information goes',
-        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
+        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. While Drive or Directions is open, your location, rounded to about 11 meters, is sent to Open-Meteo about every 15 minutes to check for rain. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
       },
       {
         heading: 'Storage and deletion',

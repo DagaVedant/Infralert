@@ -27,6 +27,7 @@ import { pairEvents, tripEventFromImu } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
+import { useRainWarning } from '../lib/weather';
 import { SpeechQueue } from '../lib/navigation/speech';
 import { spokenMeters } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
@@ -179,6 +180,7 @@ export function DriveScreen() {
   const alerterRef = useRef(new HazardAlerter());
   const speechRef = useRef<SpeechQueue | null>(null);
   const hazardsRef = useRef<Hazard[]>([]);
+  const raining = useRainWarning(() => currentLocationRef.current, !demoMode);
   const alertTimerRef = useRef<number | null>(null);
   const alertSeqRef = useRef(0);
   const liveTripIdRef = useRef('');
@@ -880,6 +882,12 @@ export function DriveScreen() {
           <Banner variant="info">
             <strong>{driveQualityStrings.lowLightTitle}</strong>
             <div>{driveQualityStrings.lowLightBody}</div>
+          </Banner>
+        ) : null}
+        {raining ? (
+          <Banner variant="info">
+            <strong>{strings.weather.rainTitle}</strong>
+            <div>{strings.weather.rainBody}</div>
           </Banner>
         ) : null}
         {imuTooSlow ? (

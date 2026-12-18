@@ -42,6 +42,7 @@ import {
   type SavedRoute,
 } from '../../lib/navigation/savedRoutes';
 import { SpeechQueue } from '../../lib/navigation/speech';
+import { useRainWarning } from '../../lib/weather';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
 import { getVehicleType } from '../../lib/vehicleProfile';
@@ -133,6 +134,7 @@ export function NavigateScreen() {
   const [simulated, setSimulated] = useState(false);
   const [holdPct, setHoldPct] = useState(0);
   const [announce, setAnnounce] = useState('');
+  const raining = useRainWarning(() => position, phase === 'guiding');
   const [cached] = useState(loadRoute);
   const [saved, setSaved] = useState<SavedRoute[]>(loadSavedRoutes);
   const [savedEntry, setSavedEntry] = useState<SavedRoute | null>(null);
@@ -491,6 +493,12 @@ export function NavigateScreen() {
 
         {!online ? <Banner variant="offline">{t.offlineGuidance}</Banner> : null}
         {rerouteError ? <Banner variant="error">{t.rerouteFailed}</Banner> : null}
+        {raining ? (
+          <Banner variant="info">
+            <strong>{strings.weather.rainTitle}</strong>
+            <div>{strings.weather.rainBody}</div>
+          </Banner>
+        ) : null}
         {simulated ? <p className="nav-note">{t.simulatedNote}</p> : null}
 
         <RouteMap
