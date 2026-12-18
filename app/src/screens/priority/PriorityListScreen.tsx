@@ -29,12 +29,14 @@ import {
   type StreetRow,
 } from '../../lib/priority';
 import { tileKey, useNearbyPlaces } from '../../lib/places';
+import { planRoute } from '../../lib/routePlan';
 import { useRoadNames } from '../../lib/roadNames';
 import { severityLabel, strings } from '../../strings';
 import './PriorityListScreen.css';
 
 const p = strings.priority;
 const AREAS = [5, 25] as const;
+const ROUTE_STOPS = 12;
 type Area = 'all' | (typeof AREAS)[number];
 
 function StreetList({ streets }: { streets: StreetRow[] }) {
@@ -87,6 +89,7 @@ export function PriorityListScreen() {
   const [here, setHere] = useState<LatLon | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationFailed, setLocationFailed] = useState(false);
+  const [showRoute, setShowRoute] = useState(false);
 
   useEffect(() => {
     if (!live || !backendConfigured) return;
@@ -145,6 +148,10 @@ export function PriorityListScreen() {
     [all, severity, area, here],
   );
   const stats = useMemo(() => crewStats(all.length, live ? fixedDays : []), [all, live, fixedDays]);
+  const route = useMemo(
+    () => (showRoute ? planRoute(rows.slice(0, ROUTE_STOPS).map(({ hazard }) => hazard), here) : null),
+    [showRoute, rows, here],
+  );
   const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
   const streets = useMemo(() => rankStreets(rows, roads), [rows, roads]);
   const loading = live && backendConfigured && remote === null && !error;
@@ -279,6 +286,48 @@ export function PriorityListScreen() {
                 })}
               </Group>
             )}
+
+            <Button
+              variant="secondary"
+              size="sm"
+              className="priority-route-toggle"
+              disabled={rows.length === 0}
+              onClick={() => setShowRoute((on) => !on)}
+            >
+              {showRoute ? p.routeHide : p.routeShow}
+            </Button>
+
+            {route ? (
+              <>
+                <p className="priority-count">{p.routeTitle}</p>
+                <p className="priority-note">{p.routeNote(route.order.length, route.lengthM / 1000, here !== null)}</p>
+                <Group>
+                  {route.order.map((index, stop) => {
+                    const { hazard, rank } = rows[index]!;
+                    const key = roadKey(hazard);
+                    return (
+                      <Row
+                        key={hazard.id}
+                        leading={<HazardGlyph category={hazard.category} status={hazard.status} severity={hazard.severity} />}
+                        title={p.routeStop(stop + 1, rank, strings.category[hazard.category])}
+                        subtitle={key in roads ? roads[key] ?? p.roadUnknown : p.roadLooking}
+                        trailing={
+                          <a
+                            className="priority-map-link"
+                            href={mapLink(hazard)}
+                            target="_blank"
+                            rel="noopener"
+                            aria-label={p.mapLinkLabel(rank)}
+                          >
+                            {p.mapLink}
+                          </a>
+                        }
+                      />
+                    );
+                  })}
+                </Group>
+              </>
+            ) : null}
 
             <div className="priority-downloads">
               <Button

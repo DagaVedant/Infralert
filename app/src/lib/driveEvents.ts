@@ -63,6 +63,8 @@ export function pairEvents(events: TripEvent[], incoming: TripEvent): TripEvent[
     category: camera.category ?? imu.category,
     model_class: camera.model_class,
     model_conf: camera.model_conf,
+    detection_box: camera.detection_box,
+    size_band: camera.size_band,
     keep: true,
   };
   return events.map((e, i) => (i === index ? paired : e));

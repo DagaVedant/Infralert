@@ -1,6 +1,7 @@
 import type { VehicleType } from '../../data/types';
 import type { LatLon } from '../geo';
 import { haversineM } from '../geo';
+import { getSettings, LANGUAGE_TAG } from '../settings';
 import { decodePolyline } from './polyline';
 
 /**
@@ -121,7 +122,7 @@ export async function fetchRoutes(
     costing: costingFor(vehicle),
     alternates: options.alternates ?? 2,
     units: 'kilometers',
-    directions_options: { units: 'kilometers', language: 'en-US' },
+    directions_options: { units: 'kilometers', language: LANGUAGE_TAG[getSettings().language] },
   };
   const controller = new AbortController();
   const timer = globalThis.setTimeout(() => controller.abort(), TIMEOUT_MS);

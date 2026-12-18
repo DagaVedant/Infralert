@@ -1,0 +1,16 @@
+.detection-explain {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+}
+
+.detection-explain__frame {
+  aspect-ratio: 4 / 3;
+  margin: 0;
+}
+
+.detection-explain__text {
+  margin: 0;
+  font: var(--t-sub);
+  color: var(--muted);
+}

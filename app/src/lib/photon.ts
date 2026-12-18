@@ -2,6 +2,8 @@
  * Photon (photon.komoot.io): free OpenStreetMap search and reverse geocoding.
  * No API key. Only the coordinates or the typed text are sent.
  */
+import { getSettings } from './settings';
+
 const PHOTON_URL = 'https://photon.komoot.io';
 const TIMEOUT_MS = 10_000;
 
@@ -83,7 +85,7 @@ export async function searchPlaces(
   const text = query.trim();
   if (text.length < 3) return [];
   const bias = near ? `&lat=${near.lat.toFixed(4)}&lon=${near.lon.toFixed(4)}` : '';
-  const url = `${PHOTON_URL}/api/?q=${encodeURIComponent(text)}&limit=6&lang=en${bias}`;
+  const url = `${PHOTON_URL}/api/?q=${encodeURIComponent(text)}&limit=6&lang=${getSettings().language}${bias}`;
   return features(await getJson(url, signal))
     .map(placeFrom)
     .filter((place): place is PhotonPlace => place !== null);

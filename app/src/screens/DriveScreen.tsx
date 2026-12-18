@@ -29,13 +29,14 @@ import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
 import { useRainWarning } from '../lib/weather';
-import { SpeechQueue } from '../lib/navigation/speech';
+import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
 import { spokenMeters } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
 import { backendConfigured } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
+import { estimatePotholeSize } from '../lib/vision/potholeSize';
 import {
   requestMotionAccess,
   startDriveCamera,
@@ -374,6 +375,7 @@ export function DriveScreen() {
     ) {
       const eventId = uuid();
       const location = currentLocationRef.current;
+      const settings = getSettings();
       const event: TripEvent = {
         id: eventId,
         kind: 'camera',
@@ -391,6 +393,20 @@ export function DriveScreen() {
         imu_samples: [...motionSamplesRef.current],
         model_class: current.category,
         model_conf: current.confidence,
+        detection_box: {
+          x: current.box.x,
+          y: current.box.y,
+          w: current.box.width,
+          h: current.box.height,
+        },
+        size_band:
+          current.category === 'pothole'
+            ? estimatePotholeSize({
+                box: current.box,
+                mountHeightCm: settings.mountHeightCm,
+                cameraFovDeg: settings.cameraFovDeg,
+              }).band
+            : undefined,
         keep: true,
         lighting: lightingRef.current,
       };
@@ -515,7 +531,7 @@ export function DriveScreen() {
             if (next !== 'good') {
               setLiveAnnounce(driveQualityStrings.lowLightSpoken);
               try {
-                window.speechSynthesis?.speak(new SpeechSynthesisUtterance(driveQualityStrings.lowLightSpoken));
+                window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
               } catch {
                 // speech is optional
               }

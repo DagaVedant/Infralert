@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +12,7 @@ vi.mock('maplibre-gl', () => {
   return { default: { Map: fake(), Marker: fake() }, Map: fake(), Marker: fake() };
 });
 
+import { GUIDED_STEP_MS } from '../src/lib/guidedDemo';
 const { DemoScreen } = await import('../src/screens/DemoScreen');
 
 beforeEach(() => {
@@ -35,5 +36,24 @@ describe('crowd demo', () => {
     render(<MemoryRouter><DemoScreen /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Repair now' }));
     expect(screen.getByText(/Crew repaired a pothole/)).toBeTruthy();
+  })
+
+  it('plays the guided demo steps in order, each labeled Simulated', () => {
+    vi.useFakeTimers();
+    try {
+      render(<MemoryRouter><DemoScreen /></MemoryRouter>);
+      fireEvent.click(screen.getByRole('button', { name: 'Start guided demo' }));
+      const titles = ['Crowd reports', 'Drive alert', 'Route choice', 'Incident report'];
+      for (const title of titles) {
+        expect(screen.getByRole('heading', { name: title })).toBeTruthy();
+        expect(screen.getByText('Simulated', { exact: true })).toBeTruthy();
+        act(() => {
+          vi.advanceTimersByTime(GUIDED_STEP_MS);
+        });
+      }
+      expect(screen.getByRole('button', { name: 'Start guided demo' })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

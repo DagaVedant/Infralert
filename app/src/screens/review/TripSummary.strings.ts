@@ -1,13 +1,6 @@
-import { smoothnessFormulaText } from '../../lib/smoothness';
+import { getSettings } from '../../lib/settings';
+import { tripSummaryEn, type TripSummaryStrings } from './TripSummary.strings.en';
+import { tripSummaryEs } from './TripSummary.strings.es';
 
-export const tripSummaryStrings = {
-  heading: 'Trip summary',
-  distance: 'Distance',
-  hazardsPassed: 'Hazards passed',
-  hardHits: 'Hard hits',
-  score: 'Smoothness score',
-  formula: smoothnessFormulaText(),
-  distanceMissing: 'Not recorded',
-  distanceZero: '0 km',
-  scoreNeedsDistance: 'Needs distance',
-};
+export const tripSummaryStrings: TripSummaryStrings =
+  getSettings().language === 'es' ? tripSummaryEs : tripSummaryEn;

@@ -23,7 +23,7 @@ import { clearTripOutbox } from '../lib/tripUpload';
 import { clearHazardCache } from '../lib/hazardCache';
 import { clearVotes } from '../lib/votes';
 import { clearRuns } from '../lib/runs/runStore';
-import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings } from '../lib/settings';
+import { REPLAY_CAP_OPTIONS, SETTING_LIMITS, useSettings, type Language } from '../lib/settings';
 import { usePermissionStates } from '../lib/permissions';
 import { getVehicleProfile, getVehicleType, setVehicleType } from '../lib/vehicleProfile';
 import type { VehicleType } from '../data/types';
@@ -234,6 +234,25 @@ export function SettingsScreen() {
             }
           />
           <Row
+            title={strings.settings.language}
+            trailing={
+              <Segmented
+                label={strings.settings.language}
+                value={settings.language}
+                options={[
+                  { value: 'en', label: strings.settings.languageEnglish },
+                  { value: 'es', label: strings.settings.languageSpanish },
+                ]}
+                onChange={(v) => {
+                  if (v === settings.language) return;
+                  updateSettings({ language: v as Language });
+                  // strings are read at load, so a reload applies the new language everywhere
+                  window.location.reload();
+                }}
+              />
+            }
+          />
+          <Row
             title={strings.settings.mountHeight}
             subtitle={strings.settings.mountHeightValue(formatNumber(settings.mountHeightCm, 0))}
             trailing={
@@ -309,7 +328,6 @@ export function SettingsScreen() {
           <Group heading={strings.settings.groupDeveloper}>
             <Row title={strings.settings.recorder} chevron to="/settings/recorder" />
             <Row title={strings.settings.bench} chevron to="/settings/bench" />
-            <Row title={strings.settings.crowdDemo} chevron to="/demo" />
             {backendConfigured || (!isLive(state) && snap.is_team_account) ? (
               <Row
                 title={strings.settings.moderator}
@@ -332,6 +350,8 @@ export function SettingsScreen() {
 
         <Group heading={strings.settings.groupAbout}>
           <Row title={strings.howItWorks.title} chevron to="/settings/how-it-works" />
+          <Row title={strings.settings.crowdDemo} subtitle={strings.settings.crowdDemoNote} chevron to="/demo" />
+          <Row title={strings.assistant.title} chevron to="/settings/assistant" />
           <Row title={strings.settings.privacyPolicy} chevron to="/settings/privacy" />
           <Row title={strings.settings.licenses} chevron to="/settings/licenses" />
           <Row title={strings.settings.termsOfUse} chevron to="/settings/terms" />

@@ -46,4 +46,15 @@ describe('road crew priority list', () => {
     expect(click).toHaveBeenCalled();
     expect(created[0]!.type).toContain('text/csv');
   });
+
+  it('plans a crew route over the top hazards when asked', () => {
+    renderList();
+    fireEvent.click(screen.getByRole('button', { name: 'Plan crew route' }));
+    expect(screen.getByText('Suggested crew route')).toBeTruthy();
+    const confirmed = hazards.filter((h) => h.status === 'confirmed').length;
+    expect(screen.getAllByText(/^Stop \d+, priority/)).toHaveLength(Math.min(12, confirmed));
+    expect(screen.getByText(/starting at the most urgent hazard/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Hide crew route' }));
+    expect(screen.queryByText('Suggested crew route')).toBeNull();
+  });
 });
