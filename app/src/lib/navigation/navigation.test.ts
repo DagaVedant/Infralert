@@ -81,6 +81,16 @@ describe('hazards on a route', () => {
     expect(summarizeRoute(r, hazards, 'sedan').hazardScore).toBe(3);
     expect(summarizeRoute(r, [hazard('m', 40.003)], 'truck').hazardScore).toBe(1);
   });
+
+  it('weights potholes double for a bike and uses bicycle routing', () => {
+    const r = route('a', 100);
+    const pothole = [hazard('p', 40.003, -75, { severity: 'medium' })];
+    const crack = [hazard('c', 40.003, -75, { severity: 'medium', category: 'crack' })];
+    expect(summarizeRoute(r, pothole, 'bike').hazardScore).toBe(4);
+    expect(summarizeRoute(r, crack, 'bike').hazardScore).toBe(2);
+    expect(summarizeRoute(r, pothole, 'sedan').hazardScore).toBe(2);
+    expect(costingFor('bike')).toBe('bicycle');
+  });
 });
 
 function summary(id: string, durationS: number, hazardCount: number): RouteSummary {

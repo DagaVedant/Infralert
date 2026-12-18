@@ -23,7 +23,7 @@ export type ReportState = 'draft' | 'queued' | 'submitted' | 'failed';
 export type Vehicle = 'car' | 'bike' | 'walk' | 'bench';
 
 /** Vehicle profile picked at onboarding (spec 30.2). */
-export type VehicleType = 'sedan' | 'sports' | 'suv' | 'truck' | 'motorcycle';
+export type VehicleType = 'sedan' | 'sports' | 'suv' | 'truck' | 'motorcycle' | 'bike';
 
 interface ScoreParts {
   model: number;

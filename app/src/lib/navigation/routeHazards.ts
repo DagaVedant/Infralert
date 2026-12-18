@@ -1,6 +1,6 @@
 import type { Hazard, VehicleType } from '../../data/types';
 import { bearingDeg, distanceToSegmentM, headingDiffDeg } from '../geo';
-import { hazardWeight } from '../vehicleProfile';
+import { hazardWeight, VEHICLE_PROFILES } from '../vehicleProfile';
 import type { Route } from './valhalla';
 
 /** A hazard this close to the route line counts as on the route. */
@@ -47,6 +47,11 @@ export function hazardsOnRoute(route: Route, hazards: Hazard[]): RouteHazard[] {
 
 export function summarizeRoute(route: Route, hazards: Hazard[], vehicle: VehicleType): RouteSummary {
   const onRoute = hazardsOnRoute(route, hazards);
-  const hazardScore = onRoute.reduce((sum, { hazard }) => sum + hazardWeight(hazard.severity, vehicle), 0);
+  const potholeWeight = VEHICLE_PROFILES[vehicle].potholeWeight;
+  const hazardScore = onRoute.reduce(
+    (sum, { hazard }) =>
+      sum + hazardWeight(hazard.severity, vehicle) * (hazard.category === 'pothole' ? potholeWeight : 1),
+    0,
+  );
   return { route, hazards: onRoute, hazardScore };
 }

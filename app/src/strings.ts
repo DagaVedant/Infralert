@@ -763,6 +763,7 @@ export const strings = {
       suv: 'SUV',
       truck: 'Truck or pickup',
       motorcycle: 'Motorcycle',
+      bike: 'Bike',
     },
     alertsFrom: {
       low: 'Warns about every confirmed hazard',
