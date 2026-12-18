@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { Hazard } from '../data/types';
-import { filterPriority, priorityCsv, priorityGeoJson, priorityScore, rankHazards, rankStreets } from './priority';
+import {
+  crewStats,
+  filterPriority,
+  medianOf,
+  priorityCsv,
+  priorityGeoJson,
+  priorityScore,
+  rankHazards,
+  rankStreets,
+} from './priority';
 
 function hazard(id: string, extra: Partial<Hazard>): Hazard {
   return {
@@ -52,6 +61,14 @@ describe('priority list', () => {
     const streets = rankStreets(rows, roads);
     expect(streets.map((s) => [s.rank, s.road, s.hazards.length])).toEqual([[1, 'Oak', 1], [2, 'Elm', 2]]);
     expect(streets[0]!.score).toBeCloseTo(4.5);
+  });
+
+  it('takes the median days to fix and counts open and fixed hazards', () => {
+    expect(medianOf([])).toBeNull();
+    expect(medianOf([9, 1, 4])).toBe(4);
+    expect(medianOf([1, 2, 3, 10])).toBe(2.5);
+    expect(crewStats(3, [2, 10, 4])).toEqual({ open: 3, fixed: 3, medianDaysToFix: 4 });
+    expect(crewStats(0, [])).toEqual({ open: 0, fixed: 0, medianDaysToFix: null });
   });
 
   it('exports CSV and GeoJSON with no identifying fields', () => {

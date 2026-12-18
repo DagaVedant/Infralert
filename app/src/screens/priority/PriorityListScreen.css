@@ -20,6 +20,23 @@
   margin: var(--s2) 0;
 }
 
+.priority-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
+  margin: var(--s3) 0 var(--s2);
+}
+
+.priority-stats dt {
+  font: var(--t-cap);
+  color: var(--muted);
+}
+
+.priority-stats dd {
+  font: var(--t-sub);
+  margin: 0;
+}
+
 .priority-map-link {
   color: var(--accent);
   text-decoration: underline;

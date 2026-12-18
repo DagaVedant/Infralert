@@ -634,6 +634,13 @@ export const strings = {
     locating: 'Finding your location',
     locationFailed: 'Your location is unavailable, so every area is shown.',
     count: (shown: number, total: number) => `${shown} of ${total} confirmed hazards`,
+    statsOpen: 'Open',
+    statsFixed: 'Fixed',
+    statsMedian: 'Median days to fix',
+    statsLabel: 'Hazard fix stats',
+    medianDays: (days: number | null) =>
+      days === null ? 'None yet' : `${Number(days.toFixed(1))} day${days === 1 ? '' : 's'}`,
+    statsSimulated: 'Simulated data',
     rowTitle: (rank: number, category: string, severity: string) => `${rank}. ${category}, ${severity}`,
     rowDetail: (trips: number, firstSeen: string) =>
       `${trips} trip${trips === 1 ? '' : 's'}, first seen ${firstSeen}`,

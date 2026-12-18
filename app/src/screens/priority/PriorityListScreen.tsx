@@ -11,11 +11,12 @@ import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
 import { hazards as demoHazards } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
-import { backendConfigured, fetchHazards } from '../../lib/backend';
+import { backendConfigured, fetchFixedDays, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import { formatRelativeDate } from '../../lib/format';
 import type { LatLon } from '../../lib/geo';
 import {
+  crewStats,
   downloadText,
   filterPriority,
   mapLink,
@@ -78,6 +79,7 @@ export function PriorityListScreen() {
   const live = isLive(demo);
   const backendUnavailable = live && !backendConfigured;
   const [remote, setRemote] = useState<Hazard[] | null>(null);
+  const [fixedDays, setFixedDays] = useState<number[]>([]);
   const [error, setError] = useState(false);
   const [severity, setSeverity] = useState<Severity | 'all'>('all');
   const [area, setArea] = useState<Area>('all');
@@ -88,9 +90,11 @@ export function PriorityListScreen() {
   useEffect(() => {
     if (!live || !backendConfigured) return;
     let active = true;
-    fetchHazards()
-      .then((items) => {
-        if (active) setRemote(items);
+    Promise.all([fetchHazards(), fetchFixedDays()])
+      .then(([items, days]) => {
+        if (!active) return;
+        setRemote(items);
+        setFixedDays(days);
       })
       .catch(() => {
         if (active) setError(true);
@@ -133,6 +137,7 @@ export function PriorityListScreen() {
       }),
     [all, severity, area, here],
   );
+  const stats = useMemo(() => crewStats(all.length, live ? fixedDays : []), [all, live, fixedDays]);
   const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
   const streets = useMemo(() => rankStreets(rows, roads), [rows, roads]);
   const loading = live && backendConfigured && remote === null && !error;
@@ -202,6 +207,22 @@ export function PriorityListScreen() {
             </div>
             {locating ? <p className="priority-note" role="status">{p.locating}</p> : null}
             {locationFailed ? <Banner variant="info">{p.locationFailed}</Banner> : null}
+
+            <dl className="priority-stats" aria-label={p.statsLabel}>
+              <div>
+                <dt>{p.statsOpen}</dt>
+                <dd>{stats.open}</dd>
+              </div>
+              <div>
+                <dt>{p.statsFixed}</dt>
+                <dd>{stats.fixed}</dd>
+              </div>
+              <div>
+                <dt>{p.statsMedian}</dt>
+                <dd>{p.medianDays(stats.medianDaysToFix)}</dd>
+              </div>
+            </dl>
+            {live ? null : <p className="priority-note">{p.statsSimulated}</p>}
 
             <p className="priority-count">{p.count(rows.length, all.length)}</p>
 

@@ -24,6 +24,20 @@ export function priorityScore(hazard: Pick<Hazard, 'severity_score' | 'trips'>):
   return (hazard.severity_score ?? 0) * Math.log2(1 + Math.max(0, hazard.trips));
 }
 
+export type CrewStats = { open: number; fixed: number; medianDaysToFix: number | null };
+
+export function medianOf(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Open count is confirmed hazards; fixedDays is first seen to fixed, in days, per fixed hazard. */
+export function crewStats(openCount: number, fixedDays: number[]): CrewStats {
+  return { open: openCount, fixed: fixedDays.length, medianDaysToFix: medianOf(fixedDays) };
+}
+
 export function rankHazards(hazards: Hazard[]): PriorityRow[] {
   return hazards
     .filter((hazard) => hazard.status === 'confirmed')

@@ -155,6 +155,13 @@ export async function fetchHazards(): Promise<Hazard[]> {
   return rows.map((row) => toHazard(row));
 }
 
+/** Days from first seen to fixed for each hazard the crews have marked fixed. */
+export async function fetchFixedDays(): Promise<number[]> {
+  const body = await request<{ fixedDays: number[] }>('crew-stats');
+  if (!body || !Array.isArray(body.fixedDays)) throw new Error('Crew stats response was invalid');
+  return body.fixedDays;
+}
+
 export async function fetchHazard(id: string): Promise<Hazard> {
   const detail = await request<HazardDetailResponse>(`hazard?id=${encodeURIComponent(id)}`);
   return toHazard(detail, detail);
