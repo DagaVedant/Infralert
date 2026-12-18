@@ -10,7 +10,7 @@ export function Group({ heading, children, className = '' }: GroupProps) {
   return (
     <section className={className}>
       {heading ? <h2 className="group__heading">{heading}</h2> : null}
-      <div className="group" role="list">
+      <div className="group">
         {children}
       </div>
     </section>

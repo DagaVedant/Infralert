@@ -1,3 +1,5 @@
+import { strings } from '../strings';
+
 type TraceProps = {
   samples: number[];
   threshold?: number;
@@ -11,7 +13,7 @@ export function Trace({
   threshold,
   width = 340,
   height = 72,
-  label = 'IMU trace',
+  label = strings.app.imuTrace,
 }: TraceProps) {
   const mid = height / 2;
   const amp = height * 0.38;

@@ -68,7 +68,7 @@ export function ListScreen() {
       <AppBar title={strings.list.title} centerTitle />
       <div className="screen-scroll">
         <Segmented
-          label="View"
+          label={strings.app.viewLabel}
           value="list"
           options={[
             { value: 'map', label: strings.map.segmentMap },

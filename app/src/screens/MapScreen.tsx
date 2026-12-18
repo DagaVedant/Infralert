@@ -210,7 +210,7 @@ export function MapScreen() {
 
   return (
     <div className="screen map-screen">
-      <div ref={mapRef} className="map-canvas" role="application" aria-label="Interactive street map" />
+      <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
       {(mapFailed || offline || locationFailed) && (
         <div className="map-banner-slot">
@@ -270,7 +270,7 @@ export function MapScreen() {
 
           <div className="map-top-controls map-top-controls--below-search">
             <Segmented
-              label="View"
+              label={strings.app.viewLabel}
               value="map"
               options={[
                 { value: 'map', label: strings.map.segmentMap },
@@ -324,7 +324,7 @@ export function MapScreen() {
           </p>
         ) : null}
         <Link to="/list" className="map-sheet__list-btn">
-          Show all as list
+          {strings.map.showAllAsList}
         </Link>
       </div>
     </div>

@@ -765,7 +765,7 @@ export function DriveScreen() {
           <button
             type="button"
             className="icon-btn drive-close"
-            aria-label="Close drive mode"
+            aria-label={strings.drive.closeDrive}
             onClick={closeDrive}
           >
             <Icon name="close" />
@@ -787,7 +787,7 @@ export function DriveScreen() {
           <button
             type="button"
             className="icon-btn drive-close"
-            aria-label="Close drive mode"
+            aria-label={strings.drive.closeDrive}
             onClick={closeDrive}
           >
             <Icon name="close" />
@@ -843,7 +843,7 @@ export function DriveScreen() {
         <button
           type="button"
           className="icon-btn drive-close"
-          aria-label="Close drive mode"
+          aria-label={strings.drive.closeDrive}
           onClick={closeDrive}
         >
           <Icon name="close" />

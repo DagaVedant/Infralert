@@ -41,7 +41,7 @@ export function Row({
 
   if (to) {
     return (
-      <Link className="row" to={to} role="listitem">
+      <Link className="row" to={to}>
         {body}
       </Link>
     );
@@ -49,14 +49,14 @@ export function Row({
 
   if (onClick) {
     return (
-      <button type="button" className="row" onClick={onClick} disabled={disabled} role="listitem">
+      <button type="button" className="row" onClick={onClick} disabled={disabled}>
         {body}
       </button>
     );
   }
 
   return (
-    <div className="row" role="listitem">
+    <div className="row">
       {body}
     </div>
   );

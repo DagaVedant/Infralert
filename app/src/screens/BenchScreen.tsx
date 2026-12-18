@@ -87,42 +87,38 @@ function useBenchSensors(onEvent: (result: BenchResult) => void) {
 function ModelEvaluation() {
   return (
     <section className="bench-model-evaluation" aria-labelledby="bench-model-evaluation-title">
-      <h2 id="bench-model-evaluation-title">Model evaluation</h2>
+      <h2 id="bench-model-evaluation-title">{strings.benchScreen.modelTitle}</h2>
       <p className="bench-model-evaluation__intro">
-        Reported photo-test results at a confidence threshold of{' '}
-        {modelEvaluation.confidenceThreshold.toFixed(2)}.
+        {strings.benchScreen.modelIntro(modelEvaluation.confidenceThreshold.toFixed(2))}
       </p>
       <div className="bench-model-evaluation__metrics">
         <div>
-          <span className="bench-model-evaluation__label">Overall precision</span>
+          <span className="bench-model-evaluation__label">{strings.benchScreen.precisionLabel}</span>
           <strong>{modelEvaluation.overallPrecision}</strong>
           <span>
-            When the model flags road damage, it is right about {modelEvaluation.overallPrecision}{' '}
-            of the time on {modelEvaluation.heldOutImages} held-out test images from{' '}
-            {modelEvaluation.countryCount} countries.
+            {strings.benchScreen.precisionNote(
+              modelEvaluation.overallPrecision,
+              modelEvaluation.heldOutImages,
+              modelEvaluation.countryCount,
+            )}
           </span>
         </div>
         <div>
-          <span className="bench-model-evaluation__label">US crack precision</span>
+          <span className="bench-model-evaluation__label">{strings.benchScreen.usCrackLabel}</span>
           <strong>{modelEvaluation.usCrackPrecision}</strong>
-          <span>On {modelEvaluation.usTestImages} US test images.</span>
+          <span>{strings.benchScreen.usCrackNote(modelEvaluation.usTestImages)}</span>
         </div>
       </div>
       <p className="bench-model-evaluation__recall">
-        <strong>Low recall: {modelEvaluation.overallRecall} overall.</strong> At this threshold, the
-        model misses many instances of damage in a single frame.
+        <strong>{strings.benchScreen.recallLead(modelEvaluation.overallRecall)}</strong>{' '}
+        {strings.benchScreen.recallBody}
       </p>
       <p className="bench-model-evaluation__caveat">
-        On the separate Czech test split, precision is {modelEvaluation.czechPrecision} and recall is{' '}
-        {modelEvaluation.czechRecall}, so the multi-country random split does not establish
-        cross-region performance.
+        {strings.benchScreen.czechNote(modelEvaluation.czechPrecision, modelEvaluation.czechRecall)}
       </p>
-      <p className="bench-model-evaluation__caveat">
-        These are tests on road-damage photos, not phone-through-windshield driving results. This
-        bench simulator is separate: it does not load the model or perform inference.
-      </p>
+      <p className="bench-model-evaluation__caveat">{strings.benchScreen.scopeNote}</p>
       <p className="bench-model-evaluation__sources">
-        Sources: {modelEvaluation.sources.join(' · ')}
+        {strings.benchScreen.sourcesNote(modelEvaluation.sources.join(', '))}
       </p>
     </section>
   );
@@ -221,8 +217,11 @@ export function BenchScreen() {
 
         <p className="bench-blurb">{strings.benchScreen.blurb}</p>
         <p className="bench-venue">
-          {benchVenue.label}: {formatNumber(benchVenue.lat, 4)},{' '}
-          {formatNumber(benchVenue.lon, 4)}
+          {strings.benchScreen.venueLine(
+            benchVenue.label,
+            formatNumber(benchVenue.lat, 4),
+            formatNumber(benchVenue.lon, 4),
+          )}
         </p>
 
         <section className="bench-inject">
