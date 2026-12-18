@@ -82,6 +82,8 @@ export interface TripEvent {
   imu_samples: number[];
   model_class: string | null;
   model_conf: number | null;
+  /** camera box in the source frame, 0..1, top left origin. Missing on older events. */
+  detection_box?: { x: number; y: number; w: number; h: number };
   keep: boolean;
   /** Camera lighting when the event was detected. Older events omit this. */
   lighting?: 'good' | 'dim' | 'dark';

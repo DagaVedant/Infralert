@@ -589,6 +589,16 @@ export const strings = {
     errorBody: 'Check your connection, then try again.',
     offlineTitle: 'Trip saved on this phone',
     offlineBody: 'Uploading will wait until you are online.',
+    explainHeading: 'Why this was detected',
+    explainBoxLabel: 'Saved camera box for this event',
+    explainConfidence: (value: string) => `Model confidence ${value}`,
+    explainCounted: (category: string, threshold: string) =>
+      `Counted. The ${category} threshold is ${threshold} and this detection met it.`,
+    explainNotCounted: (category: string, threshold: string) =>
+      `Not counted. The ${category} threshold is ${threshold} and this detection fell below it.`,
+    explainNoBox: 'The box was not saved for this event.',
+    explainNoConfidence: 'The camera confidence was not saved for this event.',
+    explainMotionOnly: 'No camera detection. This event came from motion only.',
   },
 
   notFound: {

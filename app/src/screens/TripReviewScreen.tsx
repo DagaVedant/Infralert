@@ -20,6 +20,7 @@ import { tripSegmentCells } from '../lib/roadSegments';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
 import { ClipPlayer } from './review/ClipPlayer';
+import { DetectionExplain } from './review/DetectionExplain';
 import { TripSummary } from './review/TripSummary';
 import './TripReviewScreen.css';
 
@@ -309,6 +310,13 @@ export function TripReviewScreen() {
               }
             }}
             onClipError={handleClipError}
+          />
+        ) : null}
+        {active ? (
+          <DetectionExplain
+            modelClass={active.model_class}
+            modelConf={active.model_conf}
+            box={active.detection_box}
           />
         ) : null}
         {clipError ? (

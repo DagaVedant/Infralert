@@ -391,6 +391,12 @@ export function DriveScreen() {
         imu_samples: [...motionSamplesRef.current],
         model_class: current.category,
         model_conf: current.confidence,
+        detection_box: {
+          x: current.box.x,
+          y: current.box.y,
+          w: current.box.width,
+          h: current.box.height,
+        },
         keep: true,
         lighting: lightingRef.current,
       };
