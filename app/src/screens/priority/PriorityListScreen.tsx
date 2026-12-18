@@ -28,6 +28,7 @@ import {
   type PriorityRow,
   type StreetRow,
 } from '../../lib/priority';
+import { tileKey, useNearbyPlaces } from '../../lib/places';
 import { useRoadNames } from '../../lib/roadNames';
 import { severityLabel, strings } from '../../strings';
 import './PriorityListScreen.css';
@@ -128,7 +129,13 @@ export function PriorityListScreen() {
     );
   };
 
-  const all = useMemo(() => rankHazards(live ? remote ?? [] : demoHazards), [live, remote]);
+  const hazardList = useMemo(() => (live ? remote ?? [] : demoHazards), [live, remote]);
+  const tiles = useMemo(() => [...new Set(hazardList.map(tileKey))], [hazardList]);
+  const places = useNearbyPlaces(tiles);
+  const all = useMemo(
+    () => rankHazards(hazardList, (hazard) => places[tileKey(hazard)] ?? []),
+    [hazardList, places],
+  );
   const rows = useMemo(
     () =>
       filterPriority(all, {
@@ -246,6 +253,14 @@ export function PriorityListScreen() {
                           <span>{road}</span>
                           <br />
                           <span>{p.rowDetail(hazard.trips, formatRelativeDate(hazard.first_seen))}</span>
+                          {row.reasons.map((reason) => (
+                            <span key={reason.kind} className="priority-reason">
+                              <br />
+                              {reason.kind === 'school'
+                                ? p.reasonSchool(reason.distanceM)
+                                : p.reasonBikeLane(reason.distanceM)}
+                            </span>
+                          ))}
                         </>
                       }
                       trailing={
@@ -285,7 +300,7 @@ export function PriorityListScreen() {
                 {p.downloadGeoJson}
               </Button>
             </div>
-            <p className="priority-note">{p.roadNote} {p.photosNote}</p>
+            <p className="priority-note">{p.roadNote} {p.placesNote} {p.photosNote}</p>
           </>
         )}
       </div>

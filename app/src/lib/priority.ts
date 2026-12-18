@@ -1,15 +1,27 @@
 import type { Hazard, Severity } from '../data/types';
-import { haversineM, type LatLon } from './geo';
+import { distanceToSegmentM, haversineM, type LatLon } from './geo';
 
 /**
  * Priority list for road crews (spec 30.8): confirmed hazards ranked by
- * severity_score x log2(1 + trips), ties broken by oldest first.
+ * severity_score x log2(1 + trips) x safety boost, ties broken by oldest first.
+ * A school or bike lane near a hazard is a reason to act first, so it raises the score.
  */
+export type PlaceKind = 'school' | 'bike_lane';
+
+/** A school point or a bike lane line from OpenStreetMap. */
+export type Place = { kind: PlaceKind; line: LatLon[] };
+
+export type PlaceReason = { kind: PlaceKind; distanceM: number };
+
 export type PriorityRow = {
   rank: number;
   hazard: Hazard;
   priority: number;
+  reasons: PlaceReason[];
 };
+
+export const SCHOOL_RADIUS_M = 300;
+export const BIKE_LANE_RADIUS_M = 50;
 
 export type PriorityFilters = {
   severity: Severity | 'all';
@@ -38,10 +50,43 @@ export function crewStats(openCount: number, fixedDays: number[]): CrewStats {
   return { open: openCount, fixed: fixedDays.length, medianDaysToFix: medianOf(fixedDays) };
 }
 
-export function rankHazards(hazards: Hazard[]): PriorityRow[] {
+function distanceToPlaceM(point: LatLon, line: LatLon[]): number {
+  if (line.length === 1) return haversineM(point, line[0]!);
+  let best = Infinity;
+  for (let i = 0; i + 1 < line.length; i++) {
+    best = Math.min(best, distanceToSegmentM(point, line[i]!, line[i + 1]!).distanceM);
+  }
+  return best;
+}
+
+/** The nearest school and the nearest bike lane, when each is inside its radius. */
+export function nearbyReasons(point: LatLon, places: Place[]): PlaceReason[] {
+  const reasons: PlaceReason[] = [];
+  for (const kind of ['school', 'bike_lane'] as const) {
+    const radius = kind === 'school' ? SCHOOL_RADIUS_M : BIKE_LANE_RADIUS_M;
+    let nearest = Infinity;
+    for (const place of places) {
+      if (place.kind === kind) nearest = Math.min(nearest, distanceToPlaceM(point, place.line));
+    }
+    if (nearest <= radius) reasons.push({ kind, distanceM: Math.round(nearest) });
+  }
+  return reasons;
+}
+
+export function safetyBoost(reasons: PlaceReason[]): number {
+  return reasons.reduce((boost, reason) => boost + (reason.kind === 'school' ? 0.5 : 0.25), 1);
+}
+
+export function rankHazards(
+  hazards: Hazard[],
+  placesNear: (hazard: Hazard) => Place[] = () => [],
+): PriorityRow[] {
   return hazards
     .filter((hazard) => hazard.status === 'confirmed')
-    .map((hazard) => ({ hazard, priority: priorityScore(hazard) }))
+    .map((hazard) => {
+      const reasons = nearbyReasons(hazard, placesNear(hazard));
+      return { hazard, reasons, priority: priorityScore(hazard) * safetyBoost(reasons) };
+    })
     .sort(
       (a, b) =>
         b.priority - a.priority ||

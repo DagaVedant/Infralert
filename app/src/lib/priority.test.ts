@@ -3,6 +3,7 @@ import type { Hazard } from '../data/types';
 import {
   crewStats,
   filterPriority,
+  type Place,
   medianOf,
   priorityCsv,
   priorityGeoJson,
@@ -85,5 +86,26 @@ describe('priority list', () => {
     expect(geo.features[0].geometry.coordinates).toEqual([-75, 40]);
     expect(Object.keys(geo.features[0].properties)).not.toContain('mine');
     expect(geo.features[0].properties.road).toBeNull();
+  });
+
+  it('ranks a hazard near a school above one near a bike lane, and both above a plain one', () => {
+    const places: Record<string, Place[]> = {
+      near: [{ kind: 'school', line: [{ lat: 41.002, lon: -75 }] }], // about 220 m away
+      lane: [{ kind: 'bike_lane', line: [{ lat: 42.0003, lon: -75.01 }, { lat: 42.0003, lon: -74.99 }] }], // about 33 m away
+    };
+    const rows = rankHazards(
+      [
+        hazard('plain', { lat: 40, lon: -75 }),
+        hazard('lane', { lat: 42, lon: -75 }),
+        hazard('near', { lat: 41, lon: -75 }),
+      ],
+      (h) => places[h.id] ?? [],
+    );
+    expect(rows.map((r) => r.hazard.id)).toEqual(['near', 'lane', 'plain']);
+    expect(rows[0]!.reasons.map((r) => r.kind)).toEqual(['school']);
+    expect(rows[0]!.reasons[0]!.distanceM).toBeGreaterThan(200);
+    expect(rows[1]!.reasons.map((r) => r.kind)).toEqual(['bike_lane']);
+    expect(rows[2]!.reasons).toEqual([]);
+    expect(rows[2]!.priority).toBeCloseTo(priorityScore(rows[2]!.hazard));
   });
 });
