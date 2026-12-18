@@ -104,6 +104,7 @@ type HazardDetailResponse = HazardSummary & {
   photoUrl: string | null;
   confirmedAt: string | null;
   merges: { gone: number; mergedAt: string }[];
+  statusHistory: { from: HazardStatus | null; to: HazardStatus; note: string | null; changedAt: string }[];
 };
 
 const emptyScoreParts: Hazard['score_parts'] = {
@@ -139,6 +140,12 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
       ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
       : undefined,
     photo_url: detail?.photoUrl ?? undefined,
+    status_history: detail?.statusHistory.map((change) => ({
+      from: change.from,
+      to: change.to,
+      note: change.note,
+      changed_at: change.changedAt,
+    })),
   };
 }
 

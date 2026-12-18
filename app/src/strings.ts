@@ -83,6 +83,13 @@ export const strings = {
     tripsValue: (trips: number, devices: number) =>
       `${trips} trip${trips === 1 ? '' : 's'} from ${devices} device${devices === 1 ? '' : 's'}`,
     history: 'History',
+    timelineTitle: 'Timeline',
+    timelineSimulated: 'Simulated',
+    timelineEmpty: 'No dated steps yet',
+    timelineFirstSeen: 'Spotted first',
+    timelineConfirmed: 'Confirmed',
+    timelineFixed: 'Marked fixed',
+    timelineReopened: 'Reopened',
     voteNote: 'These buttons are available when parked.',
     voteDriving: 'Voting is paused while driving.',
     stillThere: 'Still there',

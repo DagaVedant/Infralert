@@ -32,6 +32,14 @@ interface ScoreParts {
   recency: number;
 }
 
+/** One stored status change. Only changes after the status log was added are known. */
+export interface StatusChange {
+  from: HazardStatus | null;
+  to: HazardStatus;
+  note: string | null;
+  changed_at: string;
+}
+
 export interface Hazard {
   id: string;
   category: HazardCategory;
@@ -55,6 +63,7 @@ export interface Hazard {
   distance_m?: number;
   mine?: boolean;
   merge_history?: string;
+  status_history?: StatusChange[];
   photo_label?: string;
   photo_url?: string;
   detection_box?: { x: number; y: number; w: number; h: number };

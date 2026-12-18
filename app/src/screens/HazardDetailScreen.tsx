@@ -18,12 +18,20 @@ import { backendConfigured, fetchHazard, submitVote } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatNumber, formatRelativeDate } from '../lib/format';
 import { hazardShareUrl, shareHazardLink, type ShareResult } from '../lib/hazardShare';
+import { buildHazardTimeline, formatTimelineDate, type TimelineKind } from '../lib/hazardTimeline';
 import { buildServiceRequestText, copyText } from '../lib/serviceRequestText';
 import { loadHazardCache } from '../lib/hazardCache';
 import { getTodaysVote, saveVote, voteErrorMessage, voteLabel, type VoteChoice } from '../lib/votes';
 import { severityLabel, strings } from '../strings';
 
 const PHOTO_LIST = Object.values(photos);
+
+const TIMELINE_LABELS: Record<TimelineKind, string> = {
+  first_seen: strings.hazard.timelineFirstSeen,
+  confirmed: strings.hazard.timelineConfirmed,
+  fixed: strings.hazard.timelineFixed,
+  reopened: strings.hazard.timelineReopened,
+};
 
 function photoForHazardId(id: string) {
   const index = hazards.findIndex((h) => h.id === id);
@@ -136,6 +144,7 @@ export function HazardDetailScreen() {
       : strings.status[hazard.status];
 
   const photo = live ? null : photoForHazardId(hazard.id);
+  const timeline = buildHazardTimeline(hazard);
   const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
 
   const vote = async (choice: VoteChoice) => {
@@ -263,6 +272,26 @@ export function HazardDetailScreen() {
             title={strings.hazard.history}
             trailing={hazard.merge_history ?? hazard.status_note ?? '-'}
           />
+        </Group>
+
+        <div className="score-block">
+          <div className="score-block__head">
+            <h3>{strings.hazard.timelineTitle}</h3>
+            {live ? null : <span className="score-block__total">{strings.hazard.timelineSimulated}</span>}
+          </div>
+        </div>
+        <Group>
+          {timeline.length ? (
+            timeline.map((entry) => (
+              <Row
+                key={`${entry.kind}-${entry.at}`}
+                title={TIMELINE_LABELS[entry.kind]}
+                trailing={formatTimelineDate(entry.at)}
+              />
+            ))
+          ) : (
+            <Row title={strings.hazard.timelineEmpty} />
+          )}
         </Group>
 
         <p className="vote-note">{strings.hazard.requestNote}</p>
