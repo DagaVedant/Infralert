@@ -342,7 +342,7 @@ export function DemoScreen() {
             </div>
             <ArcGauge
               value={h.score}
-              label="Score"
+              label={strings.crowdDemo.scoreLabel}
               explanation={strings.crowdDemo.scoreExpl}
             />
           </li>

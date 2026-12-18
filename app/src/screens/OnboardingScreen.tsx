@@ -5,6 +5,9 @@ import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
+import { Group } from '../components/Group';
+import { Row } from '../components/Row';
+import { usePermissionStates } from '../lib/permissions';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
 import { VehiclePicker } from '../components/VehiclePicker';
@@ -23,7 +26,9 @@ function finishAndGo(navigate: (path: string) => void) {
 
 const STEPS = strings.onboarding.steps;
 const VEHICLE_STEP = STEPS.length - 1;
+const PERMISSION_STEP = VEHICLE_STEP - 1;
 const VERIFY_TRACE = [0.08, 0.05, 0.02, -0.55, 0.42, 0.1, 0.04];
+const ART = strings.onboarding.art;
 
 function OnboardingArt({ step }: { step: number }) {
   if (step === 0) {
@@ -32,7 +37,7 @@ function OnboardingArt({ step }: { step: number }) {
         className="onboarding-art"
         viewBox="0 0 320 180"
         role="img"
-        aria-label="Yellow warning diamond over a highway green sign panel"
+        aria-label={ART.signAlt}
       >
         <rect x="24" y="48" width="180" height="84" rx="10" fill="var(--sign)" />
         <rect
@@ -53,7 +58,7 @@ function OnboardingArt({ step }: { step: number }) {
           fontSize="18"
           fontWeight="800"
         >
-          Infralert
+          {ART.appName}
         </text>
         <text
           x="48"
@@ -62,7 +67,7 @@ function OnboardingArt({ step }: { step: number }) {
           fontFamily="Overpass, system-ui, sans-serif"
           fontSize="13"
         >
-          watches the road
+          {ART.tagline}
         </text>
         <polygon
           points="236,28 292,84 236,140 180,84"
@@ -86,11 +91,11 @@ function OnboardingArt({ step }: { step: number }) {
 
   if (step === 1) {
     return (
-      <div className="onboarding-verify" aria-label="Verified pothole photo beside a motion trace">
-        <DetectionPhoto photo={photos.closeup} label="pothole 0.82" />
+      <div className="onboarding-verify" role="img" aria-label={ART.verifyAlt}>
+        <DetectionPhoto photo={photos.closeup} label={ART.verifyTag} />
         <div className="onboarding-verify__trace">
-          <Trace samples={VERIFY_TRACE} width={160} height={72} label="Motion trace" />
-          <p className="onboarding-verify__caption">same shape, several trips</p>
+          <Trace samples={VERIFY_TRACE} width={160} height={72} label={ART.traceLabel} />
+          <p className="onboarding-verify__caption">{ART.verifyCaption}</p>
         </div>
       </div>
     );
@@ -101,7 +106,7 @@ function OnboardingArt({ step }: { step: number }) {
       className="onboarding-art"
       viewBox="0 0 320 180"
       role="img"
-      aria-label="Sign panel listing what leaves the phone, with a short trace snippet"
+      aria-label={ART.leavesAlt}
     >
       <rect x="28" y="28" width="200" height="124" rx="10" fill="var(--sign)" />
       <rect
@@ -122,7 +127,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontSize="15"
         fontWeight="800"
       >
-        Leaves the phone
+        {ART.leavesTitle}
       </text>
       <text
         x="48"
@@ -131,7 +136,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
-        event snippets
+        {ART.leavesItems[0]}
       </text>
       <text
         x="48"
@@ -140,7 +145,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
-        passes and votes
+        {ART.leavesItems[1]}
       </text>
       <text
         x="48"
@@ -149,7 +154,7 @@ function OnboardingArt({ step }: { step: number }) {
         fontFamily="Overpass, system-ui, sans-serif"
         fontSize="13"
       >
-        no report photos
+        {ART.leavesItems[2]}
       </text>
       <polyline
         points="248,48 268,52 280,90 292,46 308,50"
@@ -160,6 +165,38 @@ function OnboardingArt({ step }: { step: number }) {
         strokeLinecap="round"
       />
     </svg>
+  );
+}
+
+function PermissionHelp() {
+  const states = usePermissionStates(true);
+  return (
+    <>
+      <Group heading={strings.onboarding.permissionsHeading}>
+        {strings.onboarding.permissions.map((item) => (
+          <Row
+            key={item.key}
+            title={item.title}
+            subtitle={
+              <>
+                {item.why}
+                <br />
+                {item.denied}
+              </>
+            }
+            trailing={states?.[item.key] === 'off' ? strings.onboarding.blocked : undefined}
+          />
+        ))}
+      </Group>
+      <section>
+        <h2 className="group__heading">{strings.onboarding.mountHeading}</h2>
+        <ul className="onboarding-mount">
+          {strings.onboarding.mount.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }
 
@@ -225,11 +262,12 @@ export function OnboardingScreen() {
     <div className="screen onboarding-screen">
       <div className="screen-scroll onboarding-layout">
         <div className="onboarding-main">
-          {step === VEHICLE_STEP ? null : <OnboardingArt step={step} />}
+          {step >= PERMISSION_STEP ? null : <OnboardingArt step={step} />}
           <div className="onboarding-copy">
             <h1 className="onboarding-title">{current.title}</h1>
             <p className="onboarding-body">{current.body}</p>
           </div>
+          {step === PERMISSION_STEP ? <PermissionHelp /> : null}
           {step === VEHICLE_STEP ? (
             <VehiclePicker
               value={vehicle}

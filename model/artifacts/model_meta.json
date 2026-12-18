@@ -23,6 +23,8 @@
   },
   "conf_thresholds": {
     "detect": 0.4,
+    "pothole": 0.3,
+    "crack": 0.4,
     "weak": 0.25
   },
   "nms_iou": 0.5,

@@ -35,6 +35,7 @@ type ConfirmKind =
   | { type: 'dismiss'; hazardId: number; reason: FeatureZoneReason };
 
 const zoneReasons: FeatureZoneReason[] = ['speed bump', 'rail crossing', 'manhole or drain', 'other'];
+const m = strings.moderator;
 const dismissibleStatuses: HazardStatus[] = ['candidate', 'confirmed', 'possibly_fixed'];
 
 function demoQueue(): ModeratorQueue {
@@ -60,11 +61,11 @@ function demoQueue(): ModeratorQueue {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Request failed. Please try again.';
+  return error instanceof Error ? error.message : m.requestFailed;
 }
 
 function deviceLabel(id: string): string {
-  return `Device ${id}`;
+  return m.deviceLabel(id);
 }
 
 export function ModeratorScreen() {
@@ -121,7 +122,7 @@ export function ModeratorScreen() {
         } else {
           setQueue({ ...queue, zones: queue.zones.filter((zone) => zone.id !== confirm.zoneId) });
         }
-        setNotice(backendConfigured ? 'Zone removed.' : 'Demo: zone removed from sample data.');
+        setNotice(backendConfigured ? m.zoneRemoved : m.zoneRemovedDemo);
       } else if (confirm.type === 'device') {
         if (backendConfigured) {
           await setModeratorDeviceBlocked(confirm.deviceId, confirm.blocked);
@@ -135,8 +136,8 @@ export function ModeratorScreen() {
         }
         setNotice(
           backendConfigured
-            ? confirm.blocked ? 'Device blocked.' : 'Device unblocked.'
-            : `Demo: device ${confirm.blocked ? 'blocked' : 'unblocked'} in sample data.`,
+            ? confirm.blocked ? m.deviceBlocked : m.deviceUnblocked
+            : m.deviceBlockedDemo(confirm.blocked),
         );
       } else {
         if (backendConfigured) {
@@ -151,7 +152,7 @@ export function ModeratorScreen() {
             ),
           });
         }
-        setNotice(backendConfigured ? 'Hazard dismissed.' : 'Demo: hazard dismissed in sample data.');
+        setNotice(backendConfigured ? m.hazardDismissed : m.hazardDismissedDemo);
       }
       setConfirm(null);
       if (backendConfigured) await loadQueue(false);
@@ -174,7 +175,7 @@ export function ModeratorScreen() {
       !Number.isFinite(lon) || lon < -180 || lon > 180 ||
       typeof reason !== 'string' || !zoneReasons.includes(reason as FeatureZoneReason)
     ) {
-      setActionError('Enter valid coordinates and choose a zone type.');
+      setActionError(m.invalidZone);
       return;
     }
 
@@ -199,7 +200,7 @@ export function ModeratorScreen() {
           ],
         });
       }
-      setNotice(backendConfigured ? 'Feature zone created.' : 'Demo: zone added to sample data.');
+      setNotice(backendConfigured ? m.zoneCreated : m.zoneCreatedDemo);
       form.reset();
       if (backendConfigured) await loadQueue(false);
     } catch (error) {
@@ -229,14 +230,14 @@ export function ModeratorScreen() {
         <AppBar title={strings.moderator.title} showBack />
         <div className="screen-scroll">
           <Banner variant="error">
-            <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : 'Moderator data unavailable'}</strong>
+            <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : m.unavailableTitle}</strong>
             <div>{message}</div>
           </Banner>
           <EmptyState
             icon="error"
-            title={backendUnavailable ? strings.common.backendUnavailableTitle : 'Could not load moderator data'}
-            body={message ?? 'Check your connection, then try again.'}
-            actionLabel={backendConfigured ? 'Retry' : strings.common.retry}
+            title={backendUnavailable ? strings.common.backendUnavailableTitle : m.loadFailedTitle}
+            body={message ?? m.errorBody}
+            actionLabel={backendConfigured ? m.retry : strings.common.retry}
             onAction={() => backendConfigured ? void loadQueue() : navigate(0)}
           />
         </div>
@@ -249,7 +250,7 @@ export function ModeratorScreen() {
       <div className="screen moderator-screen">
         <AppBar title={strings.moderator.title} showBack />
         <div className="screen-scroll">
-          <Banner variant="offline">Demo mode is active; no live moderator data is being shown.</Banner>
+          <Banner variant="offline">{m.demoBanner}</Banner>
           <EmptyState
             icon="admin_panel_settings"
             title={strings.moderator.emptyTitle}
@@ -268,44 +269,44 @@ export function ModeratorScreen() {
       <div className="screen-scroll">
         {!backendConfigured ? (
           <Banner variant="offline">
-            <strong>Demo mode</strong>
-            <div>Sample data only. Changes on this page are not sent to a server.</div>
+            <strong>{m.demoTitle}</strong>
+            <div>{m.demoBody}</div>
           </Banner>
         ) : null}
         <p className="moderator-note">
-          {backendConfigured ? 'Moderator access is verified by the server.' : strings.moderator.teamOnly}
+          {backendConfigured ? m.verifiedNote : strings.moderator.teamOnly}
         </p>
         {demoOffline ? (
           <Banner variant="offline">
-            <strong>Offline demo preview</strong>
-            <div>This is sample data, not a cached server queue.</div>
+            <strong>{m.offlineDemoTitle}</strong>
+            <div>{m.offlineDemoBody}</div>
           </Banner>
         ) : null}
         {loadError ? (
           <Banner variant="error">
-            <strong>Moderator queue may be stale</strong>
+            <strong>{m.staleTitle}</strong>
             <div>{loadError}</div>
             <Button variant="secondary" size="sm" onClick={() => void loadQueue()}>
-              Retry
+              {m.retry}
             </Button>
           </Banner>
         ) : null}
         {actionError ? (
           <Banner variant="error">
-            <strong>Action failed</strong>
+            <strong>{m.actionFailed}</strong>
             <div>{actionError}</div>
           </Banner>
         ) : null}
         {notice ? <div className="moderator-toast" role="status">{notice}</div> : null}
         {queue && Object.values(queue.truncated).some(Boolean) ? (
           <Banner variant="offline">
-            A queue is limited to the newest 200 entries. Some records are not shown.
+            {m.truncatedNote}
           </Banner>
         ) : null}
 
-        <Group heading="Hazards to review">
+        <Group heading={m.hazardsToReview}>
           {openHazards.length === 0 ? (
-            <Row title="No hazards awaiting dismissal" subtitle="Eligible hazards will appear here." />
+            <Row title={m.noHazardsToReview} subtitle={m.noHazardsHint} />
           ) : (
             openHazards.map((hazard) => (
               <Row
@@ -323,7 +324,7 @@ export function ModeratorScreen() {
                       reason: 'other',
                     })}
                   >
-                    Dismiss
+                    {m.dismiss}
                   </Button>
                 }
               />
@@ -333,49 +334,49 @@ export function ModeratorScreen() {
 
         <Group heading={strings.moderator.dismissedTitle}>
           {dismissedHazards.length === 0 ? (
-            <Row title="No dismissed hazards" subtitle="Dismissed hazards are retained here for review." />
+            <Row title={m.noDismissed} subtitle={m.noDismissedHint} />
           ) : (
             dismissedHazards.map((hazard) => (
               <Row
                 key={hazard.id}
                 leading={<HazardGlyph category={hazard.category} status="dismissed" severity={hazard.severity} />}
                 title={`#${hazard.id} · ${strings.category[hazard.category]}, ${severityLabel(hazard.severity)}`}
-                subtitle={`${hazard.statusNote ?? 'Dismissed'} · ${formatRelativeDate(hazard.statusChangedAt)}`}
+                subtitle={`${hazard.statusNote ?? m.dismissedFallback} - ${formatRelativeDate(hazard.statusChangedAt)}`}
               />
             ))
           )}
         </Group>
 
-        <Group heading="Create feature zone">
-          <p className="moderator-note">Enter the exact WGS84 decimal-degree point to mark as a feature zone.</p>
+        <Group heading={m.createZoneHeading}>
+          <p className="moderator-note">{m.zoneNote}</p>
           <form className="moderator-zone-form" onSubmit={(event) => void submitZone(event)}>
             <label>
-              Latitude
+              {m.latitude}
               <input name="lat" type="number" min="-90" max="90" step="any" required />
             </label>
             <label>
-              Longitude
+              {m.longitude}
               <input name="lon" type="number" min="-180" max="180" step="any" required />
             </label>
             <label>
-              Zone type
+              {m.zoneType}
               <select name="reason" defaultValue="other">
-                {zoneReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+                {zoneReasons.map((reason) => <option key={reason} value={reason}>{m.zoneReasons[reason]}</option>)}
               </select>
             </label>
-            <Button type="submit" loading={pendingZone}>Create zone at these coordinates</Button>
+            <Button type="submit" loading={pendingZone}>{m.createZoneAction}</Button>
           </form>
         </Group>
 
-        <Group heading="Feature zones">
+        <Group heading={m.zonesHeading}>
           {(queue?.zones.length ?? 0) === 0 ? (
-            <Row title="No feature zones" subtitle="Created zones will appear here." />
+            <Row title={m.noZones} subtitle={m.noZonesHint} />
           ) : (
             queue?.zones.map((zone) => (
               <Row
                 key={zone.id}
-                title={`Zone #${zone.id} · ${zone.reason}`}
-                subtitle={`${zone.underReview ? 'Under review' : 'Active'}, ${zone.createdBy}, ${formatRelativeDate(zone.createdAt)}`}
+                title={m.zoneTitle(zone.id, zone.reason)}
+                subtitle={`${zone.underReview ? m.underReview : m.active}, ${zone.createdBy}, ${formatRelativeDate(zone.createdAt)}`}
                 trailing={
                   <Button
                     variant="destructive"
@@ -390,15 +391,15 @@ export function ModeratorScreen() {
           )}
         </Group>
 
-        <Group heading="Devices">
+        <Group heading={m.devicesHeading}>
           {(queue?.devices.length ?? 0) === 0 ? (
-            <Row title="No devices" subtitle="Registered devices will appear here." />
+            <Row title={m.noDevices} subtitle={m.noDevicesHint} />
           ) : (
             queue?.devices.map((device) => (
               <Row
                 key={device.id}
                 title={deviceLabel(device.id)}
-                subtitle={device.blocked ? 'Blocked' : 'Active'}
+                subtitle={device.blocked ? m.blockedState : m.active}
                 trailing={
                   <Button
                     variant={device.blocked ? 'secondary' : 'destructive'}
@@ -409,7 +410,7 @@ export function ModeratorScreen() {
                       blocked: !device.blocked,
                     })}
                   >
-                    {device.blocked ? 'Unblock device' : strings.moderator.blockDevice}
+                    {device.blocked ? m.unblockDevice : strings.moderator.blockDevice}
                   </Button>
                 }
               />
@@ -423,23 +424,23 @@ export function ModeratorScreen() {
           <div className="moderator-sheet__panel">
             <h2 id="moderator-confirm-title" className="moderator-sheet__title">
               {confirm.type === 'delete_zone'
-                ? 'Remove this feature zone?'
+                ? m.confirmRemoveZone
                 : confirm.type === 'device'
-                  ? `${confirm.blocked ? 'Block' : 'Unblock'} this device?`
-                  : 'Dismiss this hazard?'}
+                  ? m.confirmDevice(confirm.blocked)
+                  : m.confirmDismiss}
             </h2>
             <p className="moderator-sheet__body">
               {confirm.type === 'delete_zone'
-                ? 'This removes the zone from the map. This action cannot be undone.'
+                ? m.removeZoneBody
                 : confirm.type === 'device'
                   ? confirm.blocked
-                    ? 'New uploads from this device will be rejected.'
-                    : 'This device will be allowed to submit uploads again.'
-                  : 'The hazard status will be changed to dismissed. This action cannot be undone here.'}
+                    ? m.deviceBlockBody
+                    : m.deviceUnblockBody
+                  : m.dismissBody}
             </p>
             {confirm.type === 'dismiss' ? (
                 <label className="moderator-zone-form__field">
-                  Feature-zone reason
+                  {m.zoneReasonField}
                   <select
                     value={confirm.reason}
                     onChange={(event) => {
@@ -450,7 +451,7 @@ export function ModeratorScreen() {
                     }}
                   >
                     {zoneReasons.map((reason) => (
-                      <option key={reason} value={reason}>{reason}</option>
+                      <option key={reason} value={reason}>{m.zoneReasons[reason]}</option>
                     ))}
                   </select>
                 </label>
@@ -459,12 +460,12 @@ export function ModeratorScreen() {
             <div className="moderator-sheet__actions">
               <Button variant="destructive" loading={pendingAction} onClick={() => void performConfirmedAction()}>
                 {confirm.type === 'delete_zone'
-                  ? 'Remove zone'
+                  ? m.removeZoneAction
                   : confirm.type === 'device'
-                    ? confirm.blocked ? 'Block device' : 'Unblock device'
-                    : 'Dismiss hazard'}
+                    ? confirm.blocked ? strings.moderator.blockDevice : m.unblockDevice
+                    : m.dismissAction}
               </Button>
-              <Button variant="secondary" disabled={pendingAction} onClick={() => setConfirm(null)}>
+              <Button variant="secondary" autoFocus disabled={pendingAction} onClick={() => setConfirm(null)}>
                 {strings.moderator.cancel}
               </Button>
             </div>

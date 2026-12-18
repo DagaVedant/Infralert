@@ -229,7 +229,7 @@ def write_model_meta(
         "output_name": out0["name"],
         "output_shape": out_shape,
         "letterbox": {"pad_value": 114, "stride": 32},
-        "conf_thresholds": {"detect": 0.40, "weak": 0.25},
+        "conf_thresholds": {"detect": 0.40, "pothole": 0.30, "crack": 0.40, "weak": 0.25},
         "nms_iou": 0.5,
         "output_layout_note": layout["note"],
         "output_layout_verified": layout["verified"],

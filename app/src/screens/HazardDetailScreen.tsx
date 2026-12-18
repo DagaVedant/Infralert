@@ -228,22 +228,22 @@ export function HazardDetailScreen() {
           <div className="score-list">
             <ArcGauge
               value={hazard.score_parts.model}
-              label="Model"
+              label={strings.hazard.scoreLabels.model}
               explanation={strings.hazard.scoreExpl.model}
             />
             <ArcGauge
               value={hazard.score_parts.crowd}
-              label="Crowd"
+              label={strings.hazard.scoreLabels.crowd}
               explanation={`${strings.hazard.scoreExpl.crowd}: ${hazard.trips}`}
             />
             <ArcGauge
               value={hazard.score_parts.shape}
-              label="Shape match"
+              label={strings.hazard.scoreLabels.shape}
               explanation={strings.hazard.scoreExpl.shape}
             />
             <ArcGauge
               value={hazard.score_parts.recency}
-              label="Recency"
+              label={strings.hazard.scoreLabels.recency}
               explanation={strings.hazard.scoreExpl.recency}
             />
           </div>

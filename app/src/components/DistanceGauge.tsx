@@ -1,3 +1,5 @@
+import { strings } from '../strings';
+
 type DistanceGaugeProps = {
   metres: number;
   animate?: boolean;
@@ -14,7 +16,7 @@ export function DistanceGauge({ metres, animate = true }: DistanceGaugeProps) {
       className="distance-gauge"
       viewBox="0 0 220 150"
       role="img"
-      aria-label={`Distance gauge, ${Math.round(clamped)} metres on a 0 to 200 metre scale`}
+      aria-label={strings.drive.distanceGauge(Math.round(clamped))}
     >
       <path
         d="M 28 106 A 82 82 0 0 1 192 106"

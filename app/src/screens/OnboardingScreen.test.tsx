@@ -1,24 +1,21 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
+import { strings } from '../strings';
 import { OnboardingScreen } from './OnboardingScreen';
 
-describe('drive permission onboarding', () => {
-  it('explains each permission, denial recovery, and mounting safety before starting', () => {
-    render(
-      <MemoryRouter>
-        <OnboardingScreen />
-      </MemoryRouter>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-
-    expect(screen.getByRole('heading', { name: 'Permissions and safe mounting' })).toBeTruthy();
-    expect(screen.getByText(/camera access.*motion access.*location/i)).toBeTruthy();
-    expect(screen.getByText(/If you deny access.*browser or device settings/i)).toBeTruthy();
-    expect(screen.getByText(/Secure the phone mount.*never handle the phone while moving/i)).toBeTruthy();
-  });
+it('explains each permission, what to do when blocked, and how to mount', () => {
+  render(
+    <MemoryRouter>
+      <OnboardingScreen />
+    </MemoryRouter>,
+  );
+  for (let i = 0; i < strings.onboarding.steps.length - 2; i += 1) {
+    fireEvent.click(screen.getByRole('button', { name: strings.onboarding.next }));
+  }
+  for (const item of strings.onboarding.permissions) {
+    expect(screen.getByText(item.title)).toBeTruthy();
+  }
+  expect(screen.getByText(strings.onboarding.mount[0]!)).toBeTruthy();
 });

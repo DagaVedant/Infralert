@@ -340,7 +340,7 @@
 }
 
 .replay-select {
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--surface);
