@@ -2,6 +2,7 @@ export const en = {
   app: {
     communityNote: 'Community reported. May be incomplete.',
     imuTrace: 'IMU trace',
+    phoneFrameTitle: 'Infralert on a phone',
     viewLabel: 'View',
   },
 

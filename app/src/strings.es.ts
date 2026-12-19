@@ -4,6 +4,7 @@ export const es: Strings = {
   app: {
     communityNote: 'Reportado por la comunidad. Puede estar incompleto.',
     imuTrace: 'Traza IMU',
+    phoneFrameTitle: 'Infralert en un telefono',
     viewLabel: 'Ver',
   },
 

@@ -1,0 +1,37 @@
+.phone-stage {
+  height: 100dvh;
+  position: relative;
+  background: #e9ece9;
+  overflow: hidden;
+}
+
+.phone {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 62px;
+  background: #151716;
+  box-shadow: 0 0 0 2px #2c2f2d, 0 24px 60px rgb(0 0 0 / 0.22);
+  transform-origin: center;
+}
+
+.phone-screen {
+  display: block;
+  border: 0;
+  border-radius: 50px;
+  background: #fff;
+}
+
+.phone-island {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 110px;
+  height: 30px;
+  transform: translateX(-50%);
+  border-radius: 15px;
+  background: #151716;
+  pointer-events: none;
+}
