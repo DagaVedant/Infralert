@@ -1,12 +1,9 @@
 import { categoryPaths } from '../components/hazardIcons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
-import { Group } from '../components/Group';
-import { Row } from '../components/Row';
 import { usePermissionStates } from '../lib/permissions';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
@@ -168,28 +165,34 @@ function OnboardingArt({ step }: { step: number }) {
   );
 }
 
-function PermissionHelp() {
+function PermissionCard({ onNext }: { onNext: () => void }) {
   const states = usePermissionStates(true);
+  const card = strings.onboarding.card;
   return (
     <>
-      <Group heading={strings.onboarding.permissionsHeading}>
-        {strings.onboarding.permissions.map((item) => (
-          <Row
-            key={item.key}
-            title={item.title}
-            subtitle={item.why}
-            trailing={states?.[item.key] === 'off' ? strings.onboarding.blocked : undefined}
-          />
-        ))}
-      </Group>
-      <section>
-        <h2 className="group__heading">{strings.onboarding.mountHeading}</h2>
-        <ul className="onboarding-mount">
-          {strings.onboarding.mount.map((line) => (
-            <li key={line}>{line}</li>
+      <section className="perm-card" aria-labelledby="perm-card-title">
+        <img className="perm-card__icon" src="/icon-192.png" alt="" width="56" height="56" />
+        <h1 id="perm-card-title" className="perm-card__title">{card.title}</h1>
+        <p className="perm-card__note">{card.note}</p>
+        <dl className="perm-card__list">
+          {strings.onboarding.permissions.map((item) => (
+            <div key={item.key}>
+              <dt>
+                {item.title}
+                {states?.[item.key] === 'off' ? <span> {strings.onboarding.blocked}</span> : null}
+              </dt>
+              <dd>{item.why}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+        <button type="button" className="perm-card__btn" onClick={onNext}>{card.next}</button>
+        <button type="button" className="perm-card__btn" onClick={onNext}>{card.later}</button>
       </section>
+      <ul className="onboarding-mount">
+        {strings.onboarding.mount.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
     </>
   );
 }
@@ -220,10 +223,6 @@ export function OnboardingScreen() {
     return (
       <div className="screen onboarding-screen">
         <div className="screen-scroll">
-          <Banner variant="error">
-            <strong>{strings.onboarding.errorTitle}</strong>
-            <div>{strings.onboarding.errorBody}</div>
-          </Banner>
           <EmptyState
             icon="error"
             title={strings.onboarding.errorTitle}
@@ -262,11 +261,14 @@ export function OnboardingScreen() {
         ) : null}
         <div className="onboarding-main" key={step}>
           {step >= PERMISSION_STEP ? null : <OnboardingArt step={step} />}
-          <div className="onboarding-copy">
-            <h1 className="onboarding-title">{current.title}</h1>
-            <p className="onboarding-body">{current.body}</p>
-          </div>
-          {step === PERMISSION_STEP ? <PermissionHelp /> : null}
+          {step === PERMISSION_STEP ? (
+            <PermissionCard onNext={() => setStep((s) => s + 1)} />
+          ) : (
+            <div className="onboarding-copy">
+              <h1 className="onboarding-title">{current.title}</h1>
+              <p className="onboarding-body">{current.body}</p>
+            </div>
+          )}
           {step === VEHICLE_STEP ? (
             <VehiclePicker
               value={vehicle}
@@ -293,7 +295,7 @@ export function OnboardingScreen() {
             ))}
           </div>
 
-          <div className="onboarding-actions">
+          <div className="onboarding-actions" hidden={step === PERMISSION_STEP}>
             <Button
               variant="primary"
               onClick={() => {

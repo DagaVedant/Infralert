@@ -222,10 +222,6 @@ export function MapScreen() {
   if (error) {
     return (
       <div className="screen screen-pad">
-        <Banner variant="error">
-          <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : strings.map.errorTitle}</strong>
-          <div>{backendUnavailable ? strings.common.backendUnavailableBody : strings.map.errorBody}</div>
-        </Banner>
         <EmptyState
           icon="error"
           title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.map.errorTitle}
