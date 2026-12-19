@@ -1066,6 +1066,26 @@ export const en = {
     next: 'Continue',
     done: 'Done',
     progress: (current: number, total: number) => `Step ${current} of ${total}`,
+    alert: {
+      title: 'Pothole ahead',
+      distance: '200 m',
+      lane: 'Your lane',
+      distanceLabel: 'Distance',
+      laneLabel: 'Lane',
+      expandLabel: 'Show alert details',
+      collapseLabel: 'Hide alert details',
+    },
+    facts: {
+      route: [
+        ['Fastest route', '6 min, 2 reported spots'],
+        ['Smoother route', '7 min, 0 reported spots'],
+      ],
+      incident: [
+        ['Speed', '40 km/h'],
+        ['Saved', 'On this device'],
+        ['Uploaded', 'No'],
+      ],
+    },
     steps: {
       crowd: {
         title: 'Crowd reports',

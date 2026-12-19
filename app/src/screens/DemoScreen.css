@@ -344,6 +344,23 @@
   margin-top: 12px;
 }
 
+.demo-guided__facts {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.demo-guided__facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.demo-guided__facts dd {
+  margin: 0;
+  text-align: right;
+}
+
 .demo-guided__progress {
   font-size: 13px;
   opacity: 0.8;

@@ -1083,6 +1083,26 @@ export const es: Strings = {
     next: 'Continuar',
     done: 'Listo',
     progress: (current: number, total: number) => `Paso ${current} de ${total}`,
+    alert: {
+      title: 'Bache adelante',
+      distance: '200 m',
+      lane: 'Tu carril',
+      distanceLabel: 'Distancia',
+      laneLabel: 'Carril',
+      expandLabel: 'Ver detalles de la alerta',
+      collapseLabel: 'Ocultar detalles de la alerta',
+    },
+    facts: {
+      route: [
+        ['Ruta más rápida', '6 min, 2 puntos reportados'],
+        ['Ruta más suave', '7 min, 0 puntos reportados'],
+      ],
+      incident: [
+        ['Velocidad', '40 km/h'],
+        ['Guardado', 'En este dispositivo'],
+        ['Subido', 'No'],
+      ],
+    },
     steps: {
       crowd: {
         title: 'Reportes de la comunidad',

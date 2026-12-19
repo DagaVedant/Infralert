@@ -1,4 +1,5 @@
-/** Order of the guided demo. The person moves on with Continue, nothing advances by itself. */
+/** Order of the guided demo. It moves on by itself, about 60 seconds in all. Continue skips ahead. */
+export const GUIDED_STEP_MS = 15_000;
 export const GUIDED_STEPS = ['crowd', 'alert', 'route', 'incident'] as const;
 export type GuidedStep = (typeof GUIDED_STEPS)[number];
 

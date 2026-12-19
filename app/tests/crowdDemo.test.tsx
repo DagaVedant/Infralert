@@ -50,4 +50,16 @@ describe('crowd demo', () => {
       expect(screen.getByRole('button', { name: 'Start guided demo' })).toBeTruthy();
     }
   });
+
+  it('plays through by itself, one step every 15 seconds', () => {
+    vi.useFakeTimers();
+    render(<MemoryRouter><DemoScreen /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Start guided demo' }));
+    for (const title of ['Crowd reports', 'Drive alert', 'Route choice', 'Incident report']) {
+      expect(screen.getByRole('heading', { name: title })).toBeTruthy();
+      act(() => vi.advanceTimersByTime(15_000));
+    }
+    expect(screen.getByRole('button', { name: 'Start guided demo' })).toBeTruthy();
+    vi.useRealTimers();
+  });
 });
