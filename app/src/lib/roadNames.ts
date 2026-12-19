@@ -42,7 +42,9 @@ export function useRoadNames(keys: string[]): Record<string, string | null> {
           name = await reverseRoadName(lat!, lon!, controller.signal);
         } catch {
           if (cancelled) return;
-          continue; // try this spot again next time
+          // shown as unknown, not cached, so the next visit tries again
+          setNames((current) => ({ ...current, [key]: null }));
+          continue;
         }
         const cache = { ...readCache(), [key]: name };
         writeCache(cache);
