@@ -35,12 +35,11 @@ function statusLabel(status: HazardStatus, mine?: boolean): string {
 
 export function ListScreen() {
   const state = useDemoState();
-  const live = isLive(state);
-  const backendUnavailable = live && !backendConfigured;
+  const live = isLive(state) && backendConfigured;
   const navigate = useNavigate();
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
   const remote = useLiveHazards(live);
-  const here = useMyLocation(live && backendConfigured);
+  const here = useMyLocation(live);
 
   const setFilters = (next: HazardFilters) => {
     setFiltersState(next);
@@ -48,9 +47,9 @@ export function ListScreen() {
   };
 
   const loading = isLoading(state) ||
-    (backendConfigured && live && remote.hazards === null && !remote.error);
+    (live && remote.hazards === null && !remote.error);
   const empty = isEmpty(state);
-  const error = isError(state) || remote.error || backendUnavailable;
+  const error = isError(state) || remote.error;
   const offline = isOffline(state) || remote.cachedAt !== null;
   const data = useMemo(
     () => (live ? withDistances(remote.hazards ?? [], here) : hazards),
@@ -105,7 +104,7 @@ export function ListScreen() {
           <EmptyState
             icon="error"
             title={strings.list.errorTitle}
-            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.list.errorBody}
+            body={strings.list.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />

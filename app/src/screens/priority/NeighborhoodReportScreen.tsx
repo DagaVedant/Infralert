@@ -23,7 +23,7 @@ const WORST_COUNT = 8;
 export function NeighborhoodReportScreen() {
   const navigate = useNavigate();
   const demo = useDemoState();
-  const live = isLive(demo);
+  const live = isLive(demo) && backendConfigured;
   const [remote, setRemote] = useState<Hazard[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [center, setCenter] = useState<LatLon | null>(null);
@@ -32,7 +32,7 @@ export function NeighborhoodReportScreen() {
   const snapshotRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
-    if (!live || !backendConfigured) return;
+    if (!live) return;
     let active = true;
     fetchHazards()
       .then((items) => {

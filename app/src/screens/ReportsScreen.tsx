@@ -57,19 +57,18 @@ function shapeTitle(shape: string, severity: string): string {
 
 export function ReportsScreen() {
   const demo = useDemoState();
-  const live = isLive(demo);
-  const backendUnavailable = live && !backendConfigured;
+  const live = isLive(demo) && backendConfigured;
   const navigate = useNavigate();
   const [remoteReports, setRemoteReports] = useState<Awaited<ReturnType<typeof fetchMyReports>> | null>(null);
   const [remoteError, setRemoteError] = useState(false);
   const loading = isLoading(demo) ||
-    (backendConfigured && live && remoteReports === null && !remoteError);
+    (live && remoteReports === null && !remoteError);
   const empty = isEmpty(demo);
   const [queued, setQueued] = useState(pendingReports);
   const [sentHere, setSentHere] = useState(sentReports);
   // queued reports live on this phone, so a failed server fetch must not hide them
   const error = isError(demo) ||
-    ((remoteError || backendUnavailable) && queued.length === 0 && sentHere.length === 0);
+    (remoteError && queued.length === 0 && sentHere.length === 0);
   const offline = isOffline(demo);
   const [filter, setFilter] = useState<Filter>('all');
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -87,7 +86,7 @@ export function ReportsScreen() {
   }, []);
 
   useEffect(() => {
-    if (!backendConfigured || !live) return;
+    if (!live) return;
     let active = true;
     fetchMyReports().then((items) => {
       if (active) {
@@ -185,8 +184,8 @@ export function ReportsScreen() {
           <IncidentReportsLink />
           <EmptyState
             icon="error"
-            title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.reports.errorTitle}
-            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.reports.errorBody}
+            title={strings.reports.errorTitle}
+            body={strings.reports.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />

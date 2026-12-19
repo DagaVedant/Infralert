@@ -79,8 +79,7 @@ export function PriorityListScreen() {
   const [params, setParams] = useSearchParams();
   const view = params.get('view') === 'streets' ? 'streets' : 'hazards';
   const demo = useDemoState();
-  const live = isLive(demo);
-  const backendUnavailable = live && !backendConfigured;
+  const live = isLive(demo) && backendConfigured;
   const [remote, setRemote] = useState<Hazard[] | null>(null);
   const [fixedDays, setFixedDays] = useState<number[]>([]);
   const [error, setError] = useState(false);
@@ -93,7 +92,7 @@ export function PriorityListScreen() {
   const [photos, setPhotos] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!live || !backendConfigured) return;
+    if (!live) return;
     let active = true;
     Promise.all([fetchHazards(), fetchFixedDays()])
       .then(([items, days]) => {
@@ -151,7 +150,7 @@ export function PriorityListScreen() {
   // Blurred photos, for moderator accounts only (issue #6). Everyone else gets none.
   const topIds = useMemo(() => all.slice(0, 100).map(({ hazard }) => Number(hazard.id)), [all]);
   useEffect(() => {
-    if (!live || !backendConfigured || topIds.length === 0) return;
+    if (!live || topIds.length === 0) return;
     let active = true;
     void fetchCrewPhotos(topIds).then((found) => {
       if (active) setPhotos(found);
@@ -167,7 +166,7 @@ export function PriorityListScreen() {
   );
   const roads = useRoadNames(rows.map(({ hazard }) => roadKey(hazard)));
   const streets = useMemo(() => rankStreets(rows, roads), [rows, roads]);
-  const loading = live && backendConfigured && remote === null && !error;
+  const loading = live && remote === null && !error;
 
   return (
     <div className="screen">
@@ -181,11 +180,11 @@ export function PriorityListScreen() {
           </Banner>
         )}
 
-        {backendUnavailable || error ? (
+        {error ? (
           <EmptyState
             icon="error"
-            title={backendUnavailable ? strings.common.backendUnavailableTitle : p.errorTitle}
-            body={backendUnavailable ? strings.common.backendUnavailableBody : p.errorBody}
+            title={p.errorTitle}
+            body={p.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />

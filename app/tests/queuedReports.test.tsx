@@ -18,5 +18,6 @@ it('lists a report that is still waiting to send', () => {
   cleanup();
   enqueueReport({ category: 'pothole', lat: 1, lon: 2, approxLocation: false, notes: '' });
   render(<MemoryRouter><ReportsScreen /></MemoryRouter>);
-  expect(screen.getByText(strings.report.categoryLabels.pothole)).toBeTruthy();
+  // one sample pothole report plus the queued one
+  expect(screen.getAllByText(strings.report.categoryLabels.pothole)).toHaveLength(2);
 });

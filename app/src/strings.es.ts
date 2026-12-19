@@ -6,6 +6,7 @@ export const es: Strings = {
     imuTrace: 'Traza IMU',
     phoneFrameTitle: 'Infralert en un telefono',
     viewLabel: 'Ver',
+    simulatedBanner: 'Datos simulados',
   },
 
   tabs: {

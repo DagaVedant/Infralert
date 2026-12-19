@@ -108,7 +108,7 @@ function useOnline(): boolean {
 export function NavigateScreen() {
   const navigate = useNavigate();
   const demo = useDemoState();
-  const live = isLive(demo);
+  const live = isLive(demo) && backendConfigured;
   const online = useOnline();
   const vehicle = useMemo(getVehicleType, []);
   const canSimulate = import.meta.env.DEV || !live;
@@ -172,7 +172,6 @@ export function NavigateScreen() {
       setHazards(demoHazards);
       return;
     }
-    if (!backendConfigured) return;
     let active = true;
     fetchHazards()
       .then((items) => {

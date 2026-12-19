@@ -43,8 +43,7 @@ export function HazardDetailScreen() {
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const state = useDemoState();
-  const live = isLive(state);
-  const backendUnavailable = live && !backendConfigured;
+  const live = isLive(state) && backendConfigured;
   const driving = params.get('mode') === 'driving' || state === 'driving';
   const navigate = useNavigate();
   const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
@@ -59,7 +58,7 @@ export function HazardDetailScreen() {
   activeId.current = id;
 
   useEffect(() => {
-    if (!backendConfigured || !live) return;
+    if (!live) return;
     let active = true;
     setRemoteHazard(null);
     setRemoteError(false);
@@ -87,8 +86,8 @@ export function HazardDetailScreen() {
   }, [id, live]);
 
   const loading = isLoading(state) ||
-    (backendConfigured && live && remoteHazard === null && !remoteError);
-  const error = isError(state) || remoteError || backendUnavailable;
+    (live && remoteHazard === null && !remoteError);
+  const error = isError(state) || remoteError;
   const hazard = live ? remoteHazard : getHazard(id);
   const empty = isEmpty(state) || (!loading && !hazard);
   const offline = isOffline(state) || fromCache;
@@ -112,7 +111,7 @@ export function HazardDetailScreen() {
           <EmptyState
             icon="error"
             title={strings.hazard.errorTitle}
-            body={backendUnavailable ? strings.common.backendUnavailableBody : strings.hazard.errorBody}
+            body={strings.hazard.errorBody}
             actionLabel={strings.common.retry}
             onAction={() => navigate(0)}
           />
@@ -152,7 +151,7 @@ export function HazardDetailScreen() {
     setVotePending(true);
     setVoteError(null);
     try {
-      if (backendConfigured && live) {
+      if (live) {
         const updated = await submitVote(Number(hazard.id), choice);
         if (activeId.current === voteId) {
           setRemoteHazard((current) => current && {

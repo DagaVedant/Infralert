@@ -4,6 +4,7 @@ export const en = {
     imuTrace: 'IMU trace',
     phoneFrameTitle: 'Infralert on a phone',
     viewLabel: 'View',
+    simulatedBanner: 'Simulated data',
   },
 
   tabs: {

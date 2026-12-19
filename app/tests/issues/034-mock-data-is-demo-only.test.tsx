@@ -4,12 +4,11 @@ import { finishOnboarding, open, pageText } from './support';
 beforeEach(finishOnboarding);
 
 describe('mock data visibility', () => {
-  it('does not show sample hazards when live data is unavailable', async () => {
+  it('labels sample hazards as simulated when there is no server', async () => {
     await open('/list', { production: true });
 
-    expect(pageText()).toContain('This build has no server.');
-    expect(pageText()).not.toContain('Pothole on Ridge Rd');
-    expect(pageText()).not.toContain('Crack on Alma St');
+    expect(pageText()).toContain('Simulated data');
+    expect(pageText()).toContain('120 m');
   });
 
   it('does not report a fake live submission as successful', async () => {

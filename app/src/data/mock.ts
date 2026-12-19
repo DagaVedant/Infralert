@@ -1,4 +1,5 @@
 import { generateImuSamples } from '../lib/prng';
+import { sampleHazards } from './sampleHazards';
 import type {
   Hazard,
   ManualReport,
@@ -189,6 +190,7 @@ export const hazards: Hazard[] = [
     title: 'Animal on Page Mill',
     distance_m: 740,
   },
+  ...sampleHazards,
 ];
 
 export const trips: Trip[] = [

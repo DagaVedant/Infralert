@@ -51,8 +51,7 @@ function markerText(h: Hazard): string {
 
 export function MapScreen() {
   const state = useDemoState();
-  const live = isLive(state);
-  const backendUnavailable = live && !backendConfigured;
+  const live = isLive(state) && backendConfigured;
   const navigate = useNavigate();
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
@@ -63,7 +62,7 @@ export function MapScreen() {
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const remote = useLiveHazards(live);
-  const here = useMyLocation(live && backendConfigured);
+  const here = useMyLocation(live);
 
   const setFilters = (next: HazardFilters) => {
     setFiltersState(next);
@@ -71,10 +70,10 @@ export function MapScreen() {
   };
 
   const loading = isLoading(state) ||
-    (backendConfigured && live && remote.hazards === null && !remote.error);
+    (live && remote.hazards === null && !remote.error);
   const empty = isEmpty(state) ||
-    (backendConfigured && live && remote.hazards !== null && remote.hazards.length === 0);
-  const error = isError(state) || remote.error || backendUnavailable;
+    (live && remote.hazards !== null && remote.hazards.length === 0);
+  const error = isError(state) || remote.error;
   const offline = isOffline(state) || remote.cachedAt !== null;
   const data = useMemo(
     () => (empty ? [] : live ? withDistances(remote.hazards ?? [], here) : hazards),
@@ -224,8 +223,8 @@ export function MapScreen() {
       <div className="screen screen-pad">
         <EmptyState
           icon="error"
-          title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.map.errorTitle}
-          body={backendUnavailable ? strings.common.backendUnavailableBody : strings.map.errorBody}
+          title={strings.map.errorTitle}
+          body={strings.map.errorBody}
           actionLabel={strings.common.showList}
           onAction={() => navigate('/list')}
         />
@@ -344,7 +343,7 @@ export function MapScreen() {
       <div className="map-sheet">
         <div className="map-sheet__grab" aria-hidden="true" />
         <h2 className="map-sheet__title">
-          {backendConfigured && live ? strings.map.communityHazards : strings.map.nearest}
+          {live ? strings.map.communityHazards : strings.map.nearest}
         </h2>
         {visible.length === 0 ? (
           <p className="map-sheet__note">{strings.list.emptyTitle}. {strings.list.emptyBody}</p>
