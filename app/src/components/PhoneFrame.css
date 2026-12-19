@@ -1,13 +1,14 @@
 .phone-stage {
   height: 100dvh;
-  display: grid;
-  place-items: center;
+  position: relative;
   background: #e9ece9;
   overflow: hidden;
 }
 
 .phone {
-  position: relative;
+  position: absolute;
+  top: 50%;
+  left: 50%;
   box-sizing: border-box;
   padding: 12px;
   border-radius: 62px;

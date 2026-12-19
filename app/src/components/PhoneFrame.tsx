@@ -34,7 +34,7 @@ export function PhoneFrame() {
         style={{
           width: W + BEZEL * 2,
           height: H + BEZEL * 2,
-          transform: `scale(${scale})`,
+          transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
         <iframe
