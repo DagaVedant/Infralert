@@ -5,14 +5,13 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
-  optionsResponse
+  serve
 } from "../_shared/http.ts";
 
 // "Download my data" (issue #7): everything stored for the signed-in device, as
 // one JSON file. Photos are included as signed links that work for 1 hour. The
 // public `export` function stays separate and never contains device data.
-Deno.serve(async (request: Request): Promise<Response> => {
-  if (request.method === "OPTIONS") return optionsResponse();
+serve(async (request: Request): Promise<Response> => {
   if (request.method !== "GET") return methodNotAllowed("GET, OPTIONS");
 
   try {

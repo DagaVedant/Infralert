@@ -1,5 +1,5 @@
-import type { HazardStatus } from "./api.js";
-import { summarizeHazard, type HazardEvidence } from "./hazard.js";
+import type { HazardStatus } from "./api.ts";
+import { summarizeHazard, type HazardEvidence } from "./hazard.ts";
 
 /**
  * Calls one database function by name with named arguments and returns its result.

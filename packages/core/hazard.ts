@@ -78,16 +78,28 @@ function hitWeight(event: EvidenceEvent, nowMs: number): number {
   return event.kind === "camera" || event.kind === "manual" || event.lowAccuracy || young ? 0.5 : 1;
 }
 
+/** Passes from trips whose sensors could feel this hazard (IMU; for cracks also the camera), newest first. */
+function eligiblePasses(passes: readonly EvidencePass[], category: HazardCategory): EvidencePass[] {
+  return passes
+    .filter((pass) => pass.imuActive && (category !== "crack" || pass.cameraActive))
+    .sort((a, b) => b.passedAtMs - a.passedAtMs || Number(b.hit) - Number(a.hit));
+}
+
 /**
- * Spec 11.7: the last 5 passes (one per trip) all had no hit, with the sensors that
- * can feel this hazard switched on (IMU; for cracks also the camera).
+ * Spec 11.7: the last 5 eligible passes (one per trip) all had no hit, and came from
+ * 5 different devices, so one phone driving past again and again cannot mark a
+ * hazard fixed by itself (issue #72).
  */
 export function hasCleanPasses(passes: readonly EvidencePass[], category: HazardCategory): boolean {
-  const counted = passes
-    .filter((pass) => pass.imuActive && (category !== "crack" || pass.cameraActive))
-    .sort((a, b) => b.passedAtMs - a.passedAtMs)
-    .slice(0, PARAMS.cleanPassesToPossiblyFixed);
-  return counted.length === PARAMS.cleanPassesToPossiblyFixed && counted.every((pass) => !pass.hit);
+  const counted = eligiblePasses(passes, category).slice(0, PARAMS.cleanPassesToPossiblyFixed);
+  return counted.length === PARAMS.cleanPassesToPossiblyFixed &&
+    counted.every((pass) => !pass.hit) &&
+    new Set(counted.map((pass) => pass.deviceId)).size === PARAMS.cleanPassesToPossiblyFixed;
+}
+
+/** The newest eligible pass felt the hazard: a later drive says it is still there. */
+export function newestPassHit(passes: readonly EvidencePass[], category: HazardCategory): boolean {
+  return eligiblePasses(passes, category)[0]?.hit ?? false;
 }
 
 /**
@@ -135,7 +147,11 @@ export function summarizeHazard(
   let shape = 0;
   if (category === "pothole") {
     // 0.6 x mean pairwise DTW similarity + 0.4 x share of IMU hits that are pothole-shaped.
-    const windows = potholeShaped.map((event) => event.imuWindow).filter((w): w is number[] => !!w);
+    const windows = potholeShaped
+      .filter((event) => !!event.imuWindow)
+      .sort((a, b) => b.recordedAtMs - a.recordedAtMs)
+      .slice(0, PARAMS.dtwMaxWindows)
+      .map((event) => event.imuWindow!);
     let pairSum = 0;
     let pairs = 0;
     for (let i = 0; i < windows.length; i++) {
@@ -188,7 +204,7 @@ export function summarizeHazard(
     const newQualifyingHit = qualifying.some((event) => event.receivedAtMs > evidence.statusChangedAtMs);
     if (status === "candidate" && score.confirmed) {
       status = "confirmed";
-    } else if (status === "possibly_fixed" && newQualifyingHit) {
+    } else if (status === "possibly_fixed" && (newQualifyingHit || newestPassHit(evidence.passes, category))) {
       status = "confirmed";
       clearPasses = true;
     } else if (status === "confirmed" && hasCleanPasses(evidence.passes, category)) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasCleanPasses, summarizeHazard, type EvidenceEvent, type EvidencePass, type HazardEvidence } from "./hazard.js";
+import { hasCleanPasses, summarizeHazard, type EvidenceEvent, type EvidencePass, type HazardEvidence } from "./hazard.ts";
 
 const now = Date.UTC(2026, 11, 13, 12);
 const day = 24 * 60 * 60 * 1000;
@@ -96,6 +96,21 @@ describe("summarizeHazard: possibly fixed and reopening", () => {
   it("does not count passes with the motion sensor off", () => {
     const passes = [1, 2, 3, 4, 5].map((m) => pass(`p${m}`, m, false, { imuActive: m !== 2 }));
     expect(hasCleanPasses(passes, "pothole")).toBe(false);
+  });
+
+  it("needs the 5 clean passes to come from 5 different devices", () => {
+    const sameDevice = [1, 2, 3, 4, 5].map((m) => pass("p1", m, false));
+    expect(hasCleanPasses(sameDevice, "pothole")).toBe(false);
+    expect(summarizeHazard(confirmed(sameDevice), now).status).toBe("confirmed");
+  });
+
+  it("reopens a possibly fixed hazard when a later pass feels it", () => {
+    const passes = [...[2, 3, 4, 5, 6].map((m) => pass(`p${m}`, m, false)), pass("q", 1, true)];
+    const summary = summarizeHazard(confirmed(passes), now);
+    expect(summary.status).toBe("confirmed");
+    const reopened = summarizeHazard({ ...confirmed(passes), status: "possibly_fixed" }, now);
+    expect(reopened.status).toBe("confirmed");
+    expect(reopened.clearPasses).toBe(true);
   });
 
   it("only uses the newest 5 passes", () => {

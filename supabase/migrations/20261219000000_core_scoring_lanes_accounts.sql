@@ -1,21 +1,21 @@
--- Infralert backend, second migration.
+-- Scoring in packages/core, vehicle type and lane, accounts, moderator tools.
+-- Issues #7, #8, #9, #25, #26, #28. Builds on the fix migrations of 2026-12-13 and 2026-12-17.
 --
--- What changes and why:
 -- 1. Scoring, DTW shape matching and the status machine move to packages/core
---    (TypeScript), so the phone, the CLI simulator and the server use one copy.
---    SQL now keeps only the aggregates (centre, heading, hits, first and last seen),
+--    (TypeScript), so the phone, the simulator and the server use one copy (#26).
+--    SQL keeps only the aggregates (centre, heading, hits, first and last seen),
 --    hands the evidence to TS with hazard_evidence(), and stores the TS result with
---    apply_hazard_summary().
--- 2. Vehicle type per trip and lane per event and hazard (spec 30.1, 30.2).
--- 3. Optional account: user_settings synced between phones (spec 30.7).
--- 4. Data export for one device, moderator hide, reopen and merge.
+--    apply_hazard_summary(). The edge functions call both after every change.
+--    The pass trigger from 20261217000000 goes away: TS now decides possibly fixed
+--    and reopening for every hazard an upload passes (same rules: 5 clean passes
+--    from 5 devices, a hit pass reopens).
+-- 2. Vehicle type per trip and lane per event and hazard (#8).
+-- 3. Optional account: user_settings synced between phones (#9).
+-- 4. Data export for one device (#7), moderator hide, reopen and merge (#28).
 -- 5. Fixes found while testing:
 --    - low_accuracy was set when accuracy was BETTER than 25 m
---    - possibly fixed was only checked for hazards the trip also hit, so a trip of
---      clean passes never marked anything
 --    - a pass for a merged or deleted hazard failed the whole upload
 --    - severity (low, medium, high) was never stored
---    - report codes used the old name
 --    - manual reports ignored "same hazard" and "new or worse"
 --    - votes allowed one of each kind per calendar day instead of one per 24 h
 
@@ -24,7 +24,7 @@
 -- ---------------------------------------------------------------------------
 
 alter table public.trips add column vehicle_type text
-  check (vehicle_type is null or vehicle_type in ('sedan', 'sports', 'suv', 'truck', 'motorcycle'));
+  check (vehicle_type is null or vehicle_type in ('sedan', 'sports', 'suv', 'truck', 'motorcycle', 'bike'));
 
 alter table public.events add column lane text
   check (lane is null or lane in ('left', 'middle', 'right', 'unknown'));
@@ -47,7 +47,7 @@ create index votes_hazard_device_time_idx on public.votes (hazard_id, device_id,
 -- can read and write only their own row. Anonymous users may use it too.
 create table public.user_settings (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  vehicle_type text check (vehicle_type is null or vehicle_type in ('sedan', 'sports', 'suv', 'truck', 'motorcycle')),
+  vehicle_type text check (vehicle_type is null or vehicle_type in ('sedan', 'sports', 'suv', 'truck', 'motorcycle', 'bike')),
   settings jsonb not null default '{}'::jsonb
     check (jsonb_typeof(settings) = 'object' and octet_length(settings::text) <= 8192),
   age_confirmed_at timestamptz,
@@ -130,6 +130,8 @@ grant execute on function public.resolve_hazard_id(bigint) to service_role;
 -- Returns false when the hazard no longer exists.
 -- ---------------------------------------------------------------------------
 
+drop trigger if exists passes_repair_check on public.passes;
+drop function if exists public.check_repair_from_pass();
 drop function public.recompute_hazard(bigint);
 drop function public.dtw_similarity(real[], real[], integer, integer, double precision, double precision);
 
@@ -619,8 +621,10 @@ begin
   -- Passes: the phone says which known hazards it drove over (spec 11.7).
   -- A pass for a merged hazard is moved to the hazard that replaced it, and a pass
   -- for a deleted hazard is skipped instead of failing the whole upload.
+  -- A blocked device adds no passes (issue #73).
   for pass_value in select value from jsonb_array_elements(p_passes)
   loop
+    exit when device_blocked;
     pass_hazard := public.resolve_hazard_id((pass_value->>'hazardId')::bigint);
     if pass_hazard is null then
       skipped_pass_count := skipped_pass_count + 1;
@@ -709,6 +713,7 @@ declare
   report_code_value text;
   nearby_value jsonb;
   merge_result jsonb;
+  _report_attempt integer;
   is_model_category boolean := p_category in ('pothole', 'crack');
 begin
   insert into public.devices (id) values (p_device_id) on conflict (id) do nothing;
@@ -788,25 +793,33 @@ begin
     p_client_id, p_device_id, manual_trip, 'manual', p_category, now(), point_value,
     null, true, p_approx_location, p_notes, photo_path_value, target_hazard, event_outcome
   );
-  report_code_value := 'IL-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4));
-  while exists (select 1 from public.reports where report_code = report_code_value) loop
-    report_code_value := 'IL-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 4));
+  -- 8 random characters, retried on the rare collision (issue #77).
+  for _report_attempt in 1..8 loop
+    begin
+      report_code_value := 'IA-' || upper(substr(md5(random()::text || clock_timestamp()::text || p_client_id::text), 1, 8));
+      insert into public.reports (
+        report_code, client_id, device_id, category, geom, approx_location, notes,
+        photo_path, same_as_hazard_id, recurrence_of, hazard_id
+      ) values (
+        report_code_value, p_client_id, p_device_id, p_category, point_value, p_approx_location,
+        p_notes, photo_path_value, same_as_value, recurrence_value, target_hazard
+      );
+      exit;
+    exception when unique_violation then
+      if _report_attempt = 8 then raise; end if;
+    end;
   end loop;
-  insert into public.reports (
-    report_code, client_id, device_id, category, geom, approx_location, notes,
-    photo_path, same_as_hazard_id, recurrence_of, hazard_id
-  ) values (
-    report_code_value, p_client_id, p_device_id, p_category, point_value, p_approx_location,
-    p_notes, photo_path_value, same_as_value, recurrence_value, target_hazard
-  );
 
   if target_hazard is not null then
     perform public.recompute_hazard(target_hazard);
     -- Other categories have no model: 2 devices within 25 m and 7 days make them
-    -- public, labeled as community reported (spec 12).
+    -- public, labeled as community reported (spec 12). Accounts under 24 hours old
+    -- do not count (issue #75).
     if not is_model_category and (
-      select count(distinct device_id) from public.reports
-      where hazard_id = target_hazard and created_at >= now() - make_interval(secs => p_window_seconds)
+      select count(distinct r.device_id) from public.reports r
+      join public.devices d on d.id = r.device_id
+      where r.hazard_id = target_hazard and r.created_at >= now() - make_interval(secs => p_window_seconds)
+        and d.created_at <= now() - interval '24 hours'
     ) >= p_min_devices then
       update public.hazards set status = 'confirmed', confirmed_at = coalesce(confirmed_at, now()),
         status_changed_at = now(), ai_verified = false
@@ -930,15 +943,20 @@ begin
     where id = hazard_id_value;
     delete from public.passes where hazard_id = hazard_id_value;
   elsif p_vote = 'fixed' then
-    select count(distinct device_id) into vote_count
-    from public.votes where hazard_id = hazard_id_value and vote = 'fixed';
-    if current_status = 'possibly_fixed' or vote_count >= p_fixed_votes_to_archive then
+    -- Fixed and Not a pothole need 3 devices, each at least 24 hours old (issues #72, #75).
+    select count(distinct v.device_id) into vote_count
+    from public.votes v join public.devices d on d.id = v.device_id
+    where v.hazard_id = hazard_id_value and v.vote = 'fixed'
+      and d.created_at <= now() - interval '24 hours';
+    if vote_count >= p_fixed_votes_to_archive then
       update public.hazards set status = 'archived', status_changed_at = now(), status_note = 'fixed_vote'
       where id = hazard_id_value;
     end if;
   elsif p_vote = 'not_pothole' then
-    select count(distinct device_id) into vote_count
-    from public.votes where hazard_id = hazard_id_value and vote = 'not_pothole';
+    select count(distinct v.device_id) into vote_count
+    from public.votes v join public.devices d on d.id = v.device_id
+    where v.hazard_id = hazard_id_value and v.vote = 'not_pothole'
+      and d.created_at <= now() - interval '24 hours';
     if vote_count >= p_not_pothole_votes_to_dismiss then
       update public.hazards set status = 'dismissed', status_changed_at = now(), status_note = 'community_vote'
       where id = hazard_id_value;
@@ -1027,6 +1045,7 @@ declare
   report_count integer;
   trip_count integer;
   settings_count integer;
+  segment_count integer;
   hazard_id_value bigint;
 begin
   select coalesce(array_agg(distinct hazard_id), array[]::bigint[]) into affected_hazards
@@ -1048,6 +1067,8 @@ begin
   get diagnostics trip_count = row_count;
   delete from public.user_settings where user_id = p_device_id;
   get diagnostics settings_count = row_count;
+  delete from public.road_segment_reports where device_id = p_device_id;
+  get diagnostics segment_count = row_count;
   delete from public.rate_limit_events where device_id = p_device_id;
   remaining_hazards := array[]::bigint[];
   foreach hazard_id_value in array affected_hazards loop
@@ -1058,6 +1079,7 @@ begin
   return jsonb_build_object(
     'events', event_count, 'passes', pass_count, 'votes', vote_count,
     'reports', report_count, 'trips', trip_count, 'settings', settings_count,
+    'roadSegments', segment_count,
     'hazardsRecomputed', coalesce(array_length(affected_hazards, 1), 0),
     'hazardIds', to_jsonb(remaining_hazards)
   );
@@ -1174,15 +1196,16 @@ create or replace function public.list_hazards(
   p_status text default null,
   p_since date default null,
   p_device_id uuid default null,
-  p_limit integer default 1000
+  p_limit integer default 1000,
+  p_severity text default null
 ) returns jsonb
 language sql
 security definer
 set search_path = public, extensions, pg_temp
 as $$
-  select coalesce(jsonb_agg(result.item order by result.id), '[]'::jsonb)
+  select coalesce(jsonb_agg(result.item order by result.last_seen desc, result.id desc), '[]'::jsonb)
   from (
-    select h.id, jsonb_build_object(
+    select h.id, h.last_seen, jsonb_build_object(
       'id', h.id,
       'category', h.category,
       'status', h.status,
@@ -1222,6 +1245,7 @@ as $$
         or p_status = 'all'
         or h.status = p_status)
       and (p_category is null or h.category = p_category)
+      and (p_severity is null or h.severity = p_severity)
       and (p_since is null or h.last_seen::date >= p_since)
       and (
         p_west is null or (
@@ -1232,7 +1256,7 @@ as $$
           )
         )
       )
-    order by h.id
+    order by h.last_seen desc, h.id desc
     limit greatest(1, least(p_limit, 1000))
   ) result;
 $$;

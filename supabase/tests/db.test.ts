@@ -125,6 +125,14 @@ async function confirmedPothole(a: string, b: string) {
 
 let A: string, B: string, C: string, D: string;
 
+/** Five more phones, each driving past once with no hit. */
+async function cleanPassesFromFiveDevices(hazardId: number) {
+  for (let i = 0; i < 5; i++) {
+    const device = await createDevice(db, randomUUID());
+    await upload(device, [], [pass(hazardId, false)]);
+  }
+}
+
 beforeEach(async () => {
   db = await createTestDb();
   rpc = pgliteRpc(db);
@@ -263,20 +271,44 @@ describe("shapes, feature zones and fixed potholes (#26)", () => {
     expect(detail.lane).toBeNull();
   }, 30_000);
 
-  it("marks a confirmed hazard possibly fixed after 5 clean passes, not 4", async () => {
+  it("marks a confirmed hazard possibly fixed after 5 clean passes from 5 devices, not 4", async () => {
     const id = await confirmedPothole(A, B);
-    for (let i = 0; i < 4; i++) await upload(C, [], [pass(id, false)]);
+    const others = [C, D, await createDevice(db, randomUUID()), await createDevice(db, randomUUID())];
+    for (const device of others) await upload(device, [], [pass(id, false)]);
     expect((await hazard(id)).status).toBe("confirmed");
-    await upload(D, [], [pass(id, false)]);
+    await upload(await createDevice(db, randomUUID()), [], [pass(id, false)]);
     const row = await hazard(id);
     expect(row.status).toBe("possibly_fixed");
     expect(row.status_note).toBe("clean_passes");
     expect(await rpc("list_hazards", {})).toHaveLength(1);
   }, 60_000);
 
-  it("reopens a possibly fixed hazard on a new qualifying hit and clears its passes", async () => {
+  it("one phone passing 5 times does not mark a hazard fixed", async () => {
     const id = await confirmedPothole(A, B);
     for (let i = 0; i < 5; i++) await upload(C, [], [pass(id, false)]);
+    expect((await hazard(id)).status).toBe("confirmed");
+  }, 60_000);
+
+  it("a later pass that feels the hazard reopens it", async () => {
+    const id = await confirmedPothole(A, B);
+    await cleanPassesFromFiveDevices(id);
+    expect((await hazard(id)).status).toBe("possibly_fixed");
+    await upload(C, [], [pass(id, true)]);
+    expect((await hazard(id)).status).toBe("confirmed");
+  }, 60_000);
+
+  it("stores no passes from a blocked device", async () => {
+    const id = await confirmedPothole(A, B);
+    await db.query("update public.devices set blocked = true where id = $1", [C]);
+    const result = await upload(C, [], [pass(id, false)]);
+    expect(result.passes).toBe(0);
+    const passes = await db.query("select 1 from public.passes where device_id = $1", [C]);
+    expect(passes.rows).toHaveLength(0);
+  }, 30_000);
+
+  it("reopens a possibly fixed hazard on a new qualifying hit and clears its passes", async () => {
+    const id = await confirmedPothole(A, B);
+    await cleanPassesFromFiveDevices(id);
     expect((await hazard(id)).status).toBe("possibly_fixed");
     await upload(D, [event({ northM: 1 })]);
     expect((await hazard(id)).status).toBe("confirmed");
@@ -307,16 +339,30 @@ describe("votes and duplicate reports (#27)", () => {
     });
   }
 
-  it("Still there reconfirms a possibly fixed hazard and Fixed archives it", async () => {
+  it("Still there reconfirms a possibly fixed hazard, and 3 Fixed votes archive it", async () => {
     const id = await confirmedPothole(A, B);
-    for (let i = 0; i < 5; i++) await upload(C, [], [pass(id, false)]);
+    await cleanPassesFromFiveDevices(id);
     await vote(D, id, "still_there");
     expect((await hazard(id)).status).toBe("confirmed");
-    for (let i = 0; i < 5; i++) await upload(C, [], [pass(id, false)]);
+    await cleanPassesFromFiveDevices(id);
+    expect((await hazard(id)).status).toBe("possibly_fixed");
+    await vote(A, id, "fixed");
+    await vote(B, id, "fixed");
     expect((await hazard(id)).status).toBe("possibly_fixed");
     await vote(C, id, "fixed");
-    expect((await hazard(id)).status).toBe("archived");
-  }, 60_000);
+    const row = await hazard(id);
+    expect(row).toMatchObject({ status: "archived", status_note: "fixed_vote" });
+  }, 90_000);
+
+  it("ignores Fixed and Not a pothole votes from accounts under 24 hours old", async () => {
+    const id = await confirmedPothole(A, B);
+    for (let i = 0; i < 3; i++) {
+      const young = await createDevice(db, randomUUID(), 0);
+      await vote(young, id, "not_pothole");
+    }
+    expect((await hazard(id)).status).toBe("confirmed");
+    expect((await db.query("select 1 from public.feature_zones")).rows).toHaveLength(0);
+  }, 30_000);
 
   it("allows one vote per device per hazard per 24 hours", async () => {
     const id = await confirmedPothole(A, B);
@@ -361,7 +407,7 @@ describe("votes and duplicate reports (#27)", () => {
   it("Same hazard adds to it, New or worse starts a linked one", async () => {
     const id = await confirmedPothole(A, B);
     const same = await report(C, { p_same_as_hazard_id: id });
-    expect(same.reportId).toMatch(/^IL-[0-9A-F]{4}$/);
+    expect(same.reportId).toMatch(/^IA-[0-9A-F]{8}$/);
     expect(same).toMatchObject({ hazardId: id, duplicateOf: id });
     const worse = await report(D, { p_recurrence_of: id });
     expect(worse.hazardId).not.toBe(id);
@@ -377,6 +423,13 @@ describe("votes and duplicate reports (#27)", () => {
     const second = await report(B, debris);
     expect(second.hazardId).toBe(first.hazardId);
     expect((await hazard(first.hazardId))).toMatchObject({ status: "confirmed", ai_verified: false });
+  }, 30_000);
+
+  it("does not make debris public from 2 accounts under 24 hours old", async () => {
+    const debris = { p_category: "debris" };
+    const first = await report(await createDevice(db, randomUUID(), 0), debris);
+    await report(await createDevice(db, randomUUID(), 0), debris);
+    expect((await hazard(first.hazardId)).status).toBe("candidate");
   }, 30_000);
 });
 

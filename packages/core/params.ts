@@ -14,6 +14,9 @@ export const PARAMS = {
   dtwBand: 6,
   dtwScale: 8,
   dtwHalfRangeM: 3,
+  // Shape matching compares only the newest windows, so a busy hazard stays cheap
+  // (100 windows = 4,950 pairs).
+  dtwMaxWindows: 100,
   flatWindowStdDevG: 0.02,
   severityMedium: 0.8,
   severityHigh: 1.5,
@@ -66,7 +69,7 @@ export const PARAMS = {
 // forceFactor converts a measured severity to the common (sedan) scale.
 // alertsFrom is the lowest common severity that alerts this vehicle.
 // reportFromG is the peak g over 1 g that creates an incident report.
-export const VEHICLE_TYPES = ["sedan", "sports", "suv", "truck", "motorcycle"] as const;
+export const VEHICLE_TYPES = ["sedan", "sports", "suv", "truck", "motorcycle", "bike"] as const;
 export type VehicleType = typeof VEHICLE_TYPES[number];
 
 export const VEHICLE_PROFILES: Record<VehicleType, {
@@ -78,7 +81,8 @@ export const VEHICLE_PROFILES: Record<VehicleType, {
   sports: { forceFactor: 0.85, alertsFrom: "low", reportFromG: 1.7 },
   suv: { forceFactor: 1.15, alertsFrom: "medium", reportFromG: 2.3 },
   truck: { forceFactor: 1.3, alertsFrom: "high", reportFromG: 2.6 },
-  motorcycle: { forceFactor: 0.9, alertsFrom: "low", reportFromG: 1.6 }
+  motorcycle: { forceFactor: 0.9, alertsFrom: "low", reportFromG: 1.6 },
+  bike: { forceFactor: 0.8, alertsFrom: "low", reportFromG: 1.4 }
 };
 
 export const LANES = ["left", "middle", "right", "unknown"] as const;

@@ -1,3 +1,4 @@
+import { PARAMS } from "../../../packages/core/params.ts";
 import {
   authenticate,
   errorResponse,
@@ -183,6 +184,43 @@ serve(async (request: Request): Promise<Response> => {
       const result = data as { kept: number; gone: number };
       await rescore(context.db, [result.kept]);
       return jsonResponse(result);
+    }
+
+    // Photos for the road crew priority page (issue #6). Only moderators get them,
+    // only for public hazards, and each link works for 1 hour. The photos were
+    // blurred outside the pothole on the phone before upload.
+    if (action === "photo_urls") {
+      const allowed = ["action", "hazardIds"];
+      const ids = parsed.value.hazardIds;
+      if (Object.keys(parsed.value).some((key) => !allowed.includes(key)) || !Array.isArray(ids) ||
+          ids.length < 1 || ids.length > 100 ||
+          ids.some((id) => !Number.isSafeInteger(id) || (id as number) < 1)) {
+        return errorResponse("hazardIds must be 1 to 100 positive integers", 400);
+      }
+      const { data: rows, error } = await context.db.from("events")
+        .select("hazard_id, photo_path, recorded_at, devices!inner(blocked), hazards!inner(status)")
+        .in("hazard_id", ids as number[]).not("photo_path", "is", null)
+        .eq("devices.blocked", false).in("hazards.status", ["confirmed", "possibly_fixed"])
+        .order("recorded_at", { ascending: false });
+      if (error) throw new Error("photo lookup failed");
+      const newest = new Map<number, string>();
+      for (const row of rows ?? []) {
+        if (!newest.has(row.hazard_id)) newest.set(row.hazard_id, row.photo_path);
+      }
+      const photos: Record<string, string> = {};
+      if (newest.size > 0) {
+        const { data: signed, error: signingError } = await context.db.storage.from("photos")
+          .createSignedUrls([...newest.values()], PARAMS.signedPhotoReadSeconds);
+        if (signingError) throw new Error("photo link creation failed");
+        const byPath = new Map((signed ?? []).filter((item) => !item.error && item.signedUrl)
+          .map((item) => [item.path, item.signedUrl]));
+        // A photo the phone never finished uploading has no link.
+        for (const [hazardId, path] of newest) {
+          const url = byPath.get(path);
+          if (url) photos[hazardId] = url;
+        }
+      }
+      return jsonResponse({ photos });
     }
 
     if (action === "create_zone") {
