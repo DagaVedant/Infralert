@@ -357,24 +357,24 @@ export const en = {
     stepProgress: (current: number, total: number) => `Step ${current} of ${total}`,
     steps: [
       {
-        title: 'What Infralert does',
-        body: 'Infralert watches the road from a phone mount. It marks potholes and other surface hazards so the next trip can warn you before you hit them.',
+        title: 'Meet Infralert',
+        body: 'Your phone spots potholes as you drive, so the next trip can warn you.',
       },
       {
-        title: 'How verification works',
-        body: 'A hazard is confirmed when the camera saw it and several trips felt the same pothole shape in the motion trace. One pass alone stays pending.',
+        title: 'Confirmed by many trips',
+        body: 'A pothole counts once the camera sees it and several trips feel it.',
       },
       {
-        title: 'What leaves the phone',
-        body: 'Reports you submit include the location and details you choose to share. Camera frames are processed on your phone. You must be 13 or older to use Infralert. Read the privacy policy for data, services, and retention details.',
+        title: 'Your data stays yours',
+        body: 'Camera frames are processed on your phone. Reports share only what you choose. You must be 13 or older.',
       },
       {
-        title: 'Permissions and safe mounting',
-        body: 'Infralert asks only when you start something that needs access. You can say no and still use the map.',
+        title: 'Access, when you need it',
+        body: 'Infralert asks only when you start something that needs it. You can say no and still use the map.',
       },
       {
         title: 'Pick your vehicle',
-        body: 'A pothole that a truck rolls over can damage a motorcycle. Your vehicle sets which hazards you are warned about and how hard a hit must be to save an incident report. You can change it later in Settings.',
+        body: 'Your vehicle sets which hazards warn you. You can change it later in Settings.',
       },
     ],
     permissionsHeading: 'What we ask for',
@@ -401,8 +401,8 @@ export const en = {
     ],
     mountHeading: 'Mount and safety',
     mount: [
-      'Fix the phone firmly to the dash or windshield, camera facing the road.',
-      'Do not block your view of the road or an airbag.',
+      'Fix the phone firmly, camera facing the road.',
+      'Keep your view and airbags clear.',
       'Set up before you move. Never touch the phone while driving.',
     ],
     art: {

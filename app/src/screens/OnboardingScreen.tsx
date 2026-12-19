@@ -177,13 +177,7 @@ function PermissionHelp() {
           <Row
             key={item.key}
             title={item.title}
-            subtitle={
-              <>
-                {item.why}
-                <br />
-                {item.denied}
-              </>
-            }
+            subtitle={item.why}
             trailing={states?.[item.key] === 'off' ? strings.onboarding.blocked : undefined}
           />
         ))}
@@ -261,7 +255,12 @@ export function OnboardingScreen() {
   return (
     <div className="screen onboarding-screen">
       <div className="screen-scroll onboarding-layout">
-        <div className="onboarding-main">
+        {step > 0 ? (
+          <button type="button" className="onboarding-back" onClick={() => setStep((s) => Math.max(0, s - 1))}>
+            {strings.onboarding.back}
+          </button>
+        ) : null}
+        <div className="onboarding-main" key={step}>
           {step >= PERMISSION_STEP ? null : <OnboardingArt step={step} />}
           <div className="onboarding-copy">
             <h1 className="onboarding-title">{current.title}</h1>
@@ -295,38 +294,21 @@ export function OnboardingScreen() {
           </div>
 
           <div className="onboarding-actions">
-            {step === 0 ? (
-              <>
-                <Button variant="primary" onClick={() => setStep(1)}>
-                  {strings.onboarding.next}
-                </Button>
-                <Button variant="plain" onClick={() => finishAndGo(navigate)}>
-                  {strings.onboarding.skip}
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    if (last) {
-                      setVehicleType(vehicle);
-                      finishAndGo(navigate);
-                    }
-                    else setStep((s) => s + 1);
-                  }}
-                >
-                  {last ? strings.onboarding.start : strings.onboarding.next}
-                </Button>
-                <div className="onboarding-actions__row">
-                  <Button variant="secondary" onClick={() => setStep((s) => Math.max(0, s - 1))}>
-                    {strings.onboarding.back}
-                  </Button>
-                  <Button variant="plain" onClick={() => finishAndGo(navigate)}>
-                    {strings.onboarding.skip}
-                  </Button>
-                </div>
-              </>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (last) {
+                  setVehicleType(vehicle);
+                  finishAndGo(navigate);
+                } else setStep((s) => s + 1);
+              }}
+            >
+              {last ? strings.onboarding.start : strings.onboarding.next}
+            </Button>
+            {last ? null : (
+              <Button variant="plain" onClick={() => finishAndGo(navigate)}>
+                {strings.onboarding.skip}
+              </Button>
             )}
           </div>
         </div>
