@@ -193,8 +193,8 @@
 }
 
 .onboarding-mount {
-  font: var(--t-foot);
-  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .onboarding-layout,
@@ -211,4 +211,94 @@
 
 .onboarding-copy {
   width: 100%;
+}
+
+.perm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--s5);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 8px 32px rgb(22 33 46 / 0.12);
+  text-align: left;
+}
+
+.perm-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
+
+.perm-card__title {
+  margin: var(--s2) 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.perm-card__note {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.perm-card__list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.perm-card__list dt {
+  font-weight: 600;
+}
+
+.perm-card__list dt span {
+  color: var(--danger);
+  font-weight: 400;
+}
+
+.perm-card__list dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.perm-card__btn {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 26px;
+  background: #e9e9ed;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.perm-card__btn:first-of-type {
+  margin-top: var(--s2);
+}
+
+.perm-card__btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .perm-card__btn {
+    transition: background var(--d-fast) ease;
+  }
+}
+
+.onboarding-actions[hidden] {
+  display: none;
 }

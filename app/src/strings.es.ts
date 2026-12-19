@@ -22,8 +22,8 @@ export const es: Strings = {
     showList: 'Mostrar lista',
     offline: 'Sin conexión',
     emptyAction: 'Abrir el mapa',
-    backendUnavailableTitle: 'Los datos en vivo no están disponibles',
-    backendUnavailableBody: 'Esta versión no está conectada al servidor. Los datos de muestra solo están disponibles en la demo.',
+    backendUnavailableTitle: 'Sin datos en vivo',
+    backendUnavailableBody: 'Esta versión no tiene servidor. Abre la demo para ver datos de muestra.',
   },
 
   map: {
@@ -282,7 +282,7 @@ export const es: Strings = {
     bench: 'Modo banco de pruebas',
     moderator: 'Moderador',
     groupPermissions: 'Permisos',
-    permissionChangeHint: 'Cámbialo en la app Ajustes del teléfono.',
+    permissionChangeHint: 'Actívalo en Ajustes del teléfono.',
     groupDrive: 'Conducción',
     groupStorage: 'Almacenamiento',
     groupYourData: 'Tus datos',
@@ -354,6 +354,12 @@ export const es: Strings = {
     next: 'Siguiente',
     back: 'Atrás',
     start: 'Empezar',
+    card: {
+      title: 'Infralert necesita cámara, ubicación y movimiento',
+      note: 'Tu teléfono vuelve a preguntar cuando empiezas a conducir.',
+      next: 'Continuar',
+      later: 'Ahora no',
+    },
     stepProgress: (current: number, total: number) => `Paso ${current} de ${total}`,
     steps: [
       {
