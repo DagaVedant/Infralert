@@ -39,15 +39,17 @@ serve(async (request: Request): Promise<Response> => {
       p_not_pothole_votes_to_dismiss: PARAMS.notPotholeVotesToDismiss
     });
     if (error) {
-      if (error.message.includes("duplicate key")) return errorResponse("vote already submitted today", 400);
+      if (error.message.includes("already voted")) {
+        return errorResponse("one vote per hazard every 24 hours", 409);
+      }
+      if (error.message.includes("device blocked")) return errorResponse("device blocked", 403);
       if (error.message.includes("hazard not found")) return errorResponse("hazard not found", 404);
       if (error.message.includes("not votable")) return errorResponse("hazard is not votable", 403);
-      if (error.message.includes("device blocked")) return errorResponse("device blocked", 403);
       throw new Error("vote transaction failed");
     }
     const applied = voteResult as { hazardId?: number; status?: string } | null;
     const { data, error: detailError } = await context.db.rpc("hazard_details", {
-      p_hazard_id: validated.value.hazardId,
+      p_hazard_id: applied?.hazardId ?? validated.value.hazardId,
       p_device_id: context.userId
     });
     if (data && typeof data === "object") {
@@ -65,13 +67,14 @@ serve(async (request: Request): Promise<Response> => {
         firstSeen: detail.firstSeen,
         lastSeen: detail.lastSeen,
         aiVerified: detail.aiVerified,
+        lane: detail.lane,
         mine: detail.mine
       });
     }
     if (applied?.hazardId != null && applied.status) {
       return jsonResponse({ id: applied.hazardId, status: applied.status });
     }
-    if (detailError || !data) return errorResponse("hazard not found", 404);
+    if (detailError) throw new Error("hazard detail query failed");
     return errorResponse("hazard not found", 404);
   } catch (error) {
     return failureResponse(error);
