@@ -1085,7 +1085,7 @@ export const en = {
   crowdDemo: {
     title: 'Crowd demo',
     simulated: 'Simulated data',
-    simulatedDisclaimer: 'Simulated data. No real accuracy is claimed.',
+    simulatedDisclaimer: 'A demonstration with simulated data. No real accuracy is claimed.',
     seed: 'Seed',
     vehicles: 'Vehicles',
     speed: 'Speed',
