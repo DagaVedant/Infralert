@@ -7,7 +7,7 @@ describe('mock data visibility', () => {
   it('does not show sample hazards when live data is unavailable', async () => {
     await open('/list', { production: true });
 
-    expect(pageText()).toContain('This build is not connected to the server.');
+    expect(pageText()).toContain('This build has no server.');
     expect(pageText()).not.toContain('Pothole on Ridge Rd');
     expect(pageText()).not.toContain('Crack on Alma St');
   });
@@ -15,7 +15,7 @@ describe('mock data visibility', () => {
   it('does not report a fake live submission as successful', async () => {
     await open('/report', { production: true });
 
-    expect(pageText()).toContain('Live data is unavailable');
+    expect(pageText()).toContain('No live data');
     expect(pageText()).not.toContain('Report submitted');
   });
 
