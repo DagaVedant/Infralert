@@ -357,24 +357,24 @@ export const es: Strings = {
     stepProgress: (current: number, total: number) => `Paso ${current} de ${total}`,
     steps: [
       {
-        title: 'Qué hace Infralert',
-        body: 'Infralert vigila la vía desde un soporte en el teléfono. Marca baches y otros peligros de la superficie para que el próximo viaje te avise antes de pasar por encima.',
+        title: 'Conoce Infralert',
+        body: 'Tu teléfono detecta baches mientras conduces, para que el próximo viaje te avise.',
       },
       {
-        title: 'Cómo funciona la verificación',
-        body: 'Un peligro se confirma cuando la cámara lo vio y varios viajes sintieron la misma forma de bache en la traza de movimiento. Una sola pasada sigue pendiente.',
+        title: 'Confirmado por varios viajes',
+        body: 'Un bache cuenta cuando la cámara lo ve y varios viajes lo sienten.',
       },
       {
-        title: 'Qué sale del teléfono',
-        body: 'Los reportes que envías incluyen la ubicación y los detalles que decides compartir. Los fotogramas de la cámara se procesan en tu teléfono. Debes tener 13 años o más para usar Infralert. Lee la política de privacidad para conocer los datos, los servicios y el tiempo de conservación.',
+        title: 'Tus datos son tuyos',
+        body: 'Las imágenes de la cámara se procesan en tu teléfono. Los reportes comparten solo lo que eliges. Debes tener 13 años o más.',
       },
       {
-        title: 'Permisos y montaje seguro',
-        body: 'Infralert solo pide permisos cuando inicias algo que los necesita. Puedes decir que no y seguir usando el mapa.',
+        title: 'Acceso, cuando lo necesites',
+        body: 'Infralert pide acceso solo cuando empiezas algo que lo necesita. Puedes decir que no y seguir usando el mapa.',
       },
       {
         title: 'Elige tu vehículo',
-        body: 'Un bache que pasa un camión puede dañar una motocicleta. Tu vehículo define de qué peligros se te avisa y qué tan fuerte debe ser un golpe para guardar un reporte de incidente. Puedes cambiarlo más tarde en Ajustes.',
+        body: 'Tu vehículo define de qué peligros te avisamos. Puedes cambiarlo después en Ajustes.',
       },
     ],
     permissionsHeading: 'Qué pedimos',
@@ -401,9 +401,9 @@ export const es: Strings = {
     ],
     mountHeading: 'Montaje y seguridad',
     mount: [
-      'Fija el teléfono con firmeza al tablero o al parabrisas, con la cámara mirando la vía.',
-      'No tapes tu visión de la vía ni de un airbag.',
-      'Prepáralo antes de moverte. Nunca toques el teléfono mientras conduces.',
+      'Fija bien el teléfono, con la cámara hacia la vía.',
+      'No tapes tu visión ni los airbags.',
+      'Prepáralo antes de moverte. Nunca lo toques mientras conduces.',
     ],
     art: {
       signAlt: 'Rombo amarillo de advertencia sobre un panel verde de autopista',
