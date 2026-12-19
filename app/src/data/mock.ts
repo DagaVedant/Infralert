@@ -354,6 +354,8 @@ export function getTrip(id: string): Trip | undefined {
   return trips.find((t) => t.id === id);
 }
 
+export const sampleFixedDays: number[] = [3, 5, 6, 8, 11, 14, 21];
+
 export const ORIGIN = PA;
 
 // --- Task 2A: settings / onboarding / moderator ---

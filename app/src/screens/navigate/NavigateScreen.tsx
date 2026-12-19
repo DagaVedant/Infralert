@@ -8,6 +8,7 @@ import { HazardGlyph } from '../../components/HazardGlyph';
 import { Icon } from '../../components/Icon';
 import { Row } from '../../components/Row';
 import { hazards as demoHazards } from '../../data/mock';
+import { sampleDestination, sampleOrigin, sampleRoutes } from '../../data/sampleRoutes';
 import type { Hazard } from '../../data/types';
 import { backendConfigured, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
@@ -185,8 +186,13 @@ export function NavigateScreen() {
 
   // starting point for search bias and routing
   useEffect(() => {
+    // the no-server demo still needs a start point when the browser gives none
+    const noLocation = () => {
+      if (backendConfigured) setLocationError(true);
+      else setOrigin(sampleOrigin);
+    };
     if (!navigator.geolocation) {
-      setLocationError(true);
+      noLocation();
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -194,7 +200,7 @@ export function NavigateScreen() {
         setOrigin({ lat: coords.latitude, lon: coords.longitude });
         setLocationError(false);
       },
-      () => setLocationError(true),
+      noLocation,
       { enableHighAccuracy: true, maximumAge: 30_000, timeout: 10_000 },
     );
   }, []);
@@ -218,7 +224,13 @@ export function NavigateScreen() {
           setSearchState('done');
         })
         .catch(() => {
-          if (!controller.signal.aborted) setSearchState('error');
+          if (controller.signal.aborted) return;
+          if (backendConfigured) {
+            setSearchState('error');
+            return;
+          }
+          setResults([sampleDestination]);
+          setSearchState('done');
         });
     }, SEARCH_DEBOUNCE_MS);
     return () => {
@@ -249,6 +261,10 @@ export function NavigateScreen() {
       }
       setRoutesLoading(true);
       fetchRoutes(origin, place, vehicle)
+        .catch((error: unknown) => {
+          if (backendConfigured || !samePlace(place, sampleDestination)) throw error;
+          return sampleRoutes;
+        })
         .then((routes) => {
           const result = rankRoutes(routes.map((route) => summarizeRoute(route, hazards, vehicle)));
           setRanked(result);

@@ -80,7 +80,9 @@ export function TripReviewScreen() {
     }
   }, [demoMode, id]);
 
-  const trip = demoMode ? getTrip(id) ?? getTrip('t1') : localTrip;
+  const trip = demoMode
+    ? getTrip(id) ?? getTrip('t1')
+    : localTrip ?? (!backendConfigured ? getTrip(id) ?? getTrip('t1') : null);
 
   const loading = isLoading(demo) || (!demoMode && localTripLoading);
   const empty = isEmpty(demo) || (!loading && !trip);

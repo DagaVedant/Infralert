@@ -9,7 +9,7 @@ import { HazardGlyph } from '../../components/HazardGlyph';
 import { Row } from '../../components/Row';
 import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
-import { hazards as demoHazards } from '../../data/mock';
+import { hazards as demoHazards, sampleFixedDays } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
 import { backendConfigured, fetchCrewPhotos, fetchFixedDays, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
@@ -159,7 +159,10 @@ export function PriorityListScreen() {
       active = false;
     };
   }, [live, topIds]);
-  const stats = useMemo(() => crewStats(all.length, live ? fixedDays : []), [all, live, fixedDays]);
+  const stats = useMemo(
+    () => crewStats(all.length, live ? fixedDays : backendConfigured ? [] : sampleFixedDays),
+    [all, live, fixedDays],
+  );
   const route = useMemo(
     () => (showRoute ? planRoute(rows.slice(0, ROUTE_STOPS).map(({ hazard }) => hazard), here) : null),
     [showRoute, rows, here],
