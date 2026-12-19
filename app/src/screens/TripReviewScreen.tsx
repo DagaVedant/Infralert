@@ -333,6 +333,7 @@ export function TripReviewScreen() {
           {events.map((event) => {
             const selected = keeps[event.id] ? 'keep' : 'discard';
             const isActive = event.id === active?.id;
+            const meta = strings.tripReview.eventMeta(eventName(event), strings.severity[event.severity], sensorsFor(event));
             return (
               <div
                 key={event.id}
@@ -348,18 +349,10 @@ export function TripReviewScreen() {
                     setTimeS(9);
                   }}
                 >
-                  {strings.tripReview.eventMeta(
-                      eventName(event),
-                    strings.severity[event.severity],
-                    sensorsFor(event),
-                  )}
+                  {meta}
                 </button>
                 <Segmented
-                  label={strings.tripReview.eventMeta(
-                    eventName(event),
-                    strings.severity[event.severity],
-                    sensorsFor(event),
-                  )}
+                  label={meta}
                   value={selected}
                   options={[
                     { value: 'keep', label: strings.tripReview.keep },

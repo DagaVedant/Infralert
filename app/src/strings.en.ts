@@ -28,11 +28,11 @@ export const en = {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
-    roadLegend: 'Road smoothness. Green is smoother, red is rougher, gray means not enough data.',
+    roadLegend: 'Green is smoother, red rougher, gray has no data.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
-    locationError: 'Your location is unavailable. Check location permission and try again.',
+    locationError: 'Location unavailable. Check the permission and try again.',
     mapFailed: 'Map could not load',
     mapOffline: 'Map unavailable offline',
     emptyTitle: 'No hazards nearby',
@@ -97,7 +97,6 @@ export const en = {
     stillThere: 'Still there',
     fixed: 'Fixed',
     notPothole: 'Not a pothole',
-    voteRecorded: 'Vote recorded',
     voteError: 'Your vote could not be saved. Try again.',
     voteOffline: 'You are offline. Vote again when you are back online.',
     voteAlready: 'You already voted on this hazard in the last 24 hours.',
@@ -123,7 +122,7 @@ export const en = {
 
   weather: {
     rainTitle: 'Rain may hide hazards',
-    rainBody: 'Potholes and cracks can be hidden under water. Slow down and watch the road ahead.',
+    rainBody: 'Water can hide potholes. Slow down.',
   },
   drive: {
     readyTitle: 'Ready to watch the road',
@@ -138,7 +137,6 @@ export const en = {
     startsAfterStart: 'Starts after you tap Start',
     phoneLevelOk: 'Phone level: OK',
     cameraPreview: 'Live road camera preview',
-    hazardSignLabel: 'Road hazard detected',
     unknownValue: 'Unknown',
     distanceLabel: 'Distance',
     laneLabel: 'Lane',
@@ -162,9 +160,7 @@ export const en = {
     jolt: (shape: 'pothole' | 'bump' | 'spike'): string =>
                   shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
     imuSlowTitle: 'Motion sensor too slow',
-    imuSlowBody: 'Camera only for this trip. The motion sensor sends fewer than 30 readings a second.',
-    aheadConfirmedBy: (trips: number) =>
-      `, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
+    imuSlowBody: 'Camera only. The motion sensor is too slow.',
     holdToStop: 'Hold to stop',
     holdProgress: 'Keep holding to stop the trip',
     holdDone: 'Stopping trip',
@@ -188,7 +184,6 @@ export const en = {
     offlineTitle: 'Drive works offline',
     offlineBody: 'Hazard alerts use the last cached list.',
     closeDrive: 'Close drive mode',
-    distanceGauge: (metres: number) => `Distance gauge, ${metres} metres on a 0 to 200 metre scale`,
   },
 
   // --- Task 2B: report flow / my reports / trip review ---
@@ -248,7 +243,7 @@ export const en = {
     emptyAction: 'Start a report',
     errorTitle: 'Report could not load',
     errorBody: 'Check your connection, then try again.',
-    offlineBanner: 'You are offline. Submitting will queue the report.',
+    offlineBanner: 'Offline. Your report will be queued.',
   },
 
   reports: {
@@ -309,10 +304,6 @@ export const en = {
     decrease: (label: string) => `Decrease ${label.toLowerCase()}`,
     replayCap: 'Replay storage cap',
     replayCapValue: (mb: string) => `${mb} MB`,
-    outboxSize: 'Outbox size',
-    outboxSizeValue: (kb: string, pending: number) =>
-      `${kb} KB, ${pending} pending`,
-    lastSync: 'Last sync',
     exportData: 'Export data',
     exportCommunityData: 'Export community hazards',
     exporting: 'Preparing community export',
@@ -320,7 +311,7 @@ export const en = {
     exportError: 'The community export could not be downloaded. Try again.',
     deleteMyData: 'Delete my data',
     downloadMyData: 'Download my data',
-    downloadMyDataNote: 'Everything the server keeps for this phone, as one file.',
+    downloadMyDataNote: 'All server data for this phone, in one file.',
     downloadingMyData: 'Preparing your data',
     downloadMyDataFinished: 'Your data was downloaded.',
     downloadMyDataError: 'Your data could not be downloaded. Try again.',
@@ -328,7 +319,7 @@ export const en = {
     sharePhotosNote: 'Blurred outside the hazard on this phone first. Only road crews see them.',
     groupAccount: 'Account',
     accountSignIn: 'Sign in with email',
-    accountSignInNote: 'Optional. Keeps your reports, vehicle and settings when you change phones.',
+    accountSignInNote: 'Optional. Keeps your reports and settings on a new phone.',
     accountSignedIn: (email: string) => `Signed in as ${email}`,
     accountPending: (email: string) => `Open the link sent to ${email}`,
     accountSignOut: 'Sign out',
@@ -352,8 +343,6 @@ export const en = {
     deleteCancel: 'Keep my data',
     deleteSuccess: 'Your data was deleted.',
     deleteError: 'Your data could not be deleted. Try again.',
-    deleteUndo: 'Undo',
-    exportStarted: 'Export prepared on this phone.',
     crowdDemo: 'Crowd demo',
     crowdDemoNote: 'Simulated, for the demo',
     teamAccount: 'Team account',
@@ -409,7 +398,6 @@ export const en = {
         body: 'Your vehicle sets which hazards warn you. You can change it later in Settings.',
       },
     ],
-    permissionsHeading: 'What we ask for',
     blocked: 'Blocked',
     permissions: [
       {
@@ -431,7 +419,6 @@ export const en = {
         denied: 'If blocked, allow Location in your browser and phone settings. You can still place a report on the map by hand.',
       },
     ],
-    mountHeading: 'Mount and safety',
     mount: [
       'Fix the phone firmly, camera facing the road.',
       'Keep your view and airbags clear.',
@@ -459,23 +446,12 @@ export const en = {
     title: 'Moderator',
     teamOnly: 'Team account',
     dismissedTitle: 'Dismissed hazards',
-    zonesTitle: 'Zones under review',
-    devicesTitle: 'Most active devices',
     reopen: 'Reopen',
-    keepZone: 'Keep zone',
     deleteZone: 'Delete zone',
     blockDevice: 'Block device',
     uploads: (n: number) => `${n} upload${n === 1 ? '' : 's'}`,
-    deleteZoneTitle: 'Delete this zone',
-    deleteZoneBody: 'The zone is removed from the map. This cannot be undone.',
-    deleteZoneAction: 'Delete zone',
-    blockTitle: 'Block this device',
-    blockBody: 'New uploads from this device are rejected. Existing hazards stay.',
-    blockAction: 'Block device',
     cancel: 'Cancel',
     reopened: 'Hazard reopened.',
-    zoneKept: 'Zone kept.',
-    zoneDeleted: 'Zone deleted.',
     deviceBlocked: 'Device blocked.',
     requestFailed: 'Request failed. Please try again.',
     deviceLabel: (id: string) => `Device ${id}`,
@@ -508,7 +484,7 @@ export const en = {
     noDismissed: 'No dismissed hazards',
     noDismissedHint: 'Dismissed hazards are retained here for review.',
     createZoneHeading: 'Create feature zone',
-    zoneNote: 'Enter the exact WGS84 decimal-degree point to mark as a feature zone.',
+    zoneNote: 'Enter the WGS84 point for the feature zone.',
     latitude: 'Latitude',
     longitude: 'Longitude',
     zoneType: 'Zone type',
@@ -533,9 +509,8 @@ export const en = {
     removeZoneBody: 'This removes the zone from the map. This action cannot be undone.',
     deviceBlockBody: 'New uploads from this device will be rejected.',
     deviceUnblockBody: 'This device will be allowed to submit uploads again.',
-    dismissBody: 'The hazard status will be changed to dismissed. This action cannot be undone here.',
+    dismissBody: 'The hazard becomes dismissed. This cannot be undone here.',
     zoneReasonField: 'Feature-zone reason',
-    undo: 'Undo',
     emptyTitle: 'Nothing to moderate',
     emptyBody: 'Dismissed hazards, zones and active devices will show up here for the team.',
     errorTitle: 'Moderator queue failed',
@@ -653,8 +628,8 @@ export const en = {
     explainMotionOnly: 'No camera detection. This event came from motion only.',
     sizeBands: { small: 'small', medium: 'medium', large: 'large' },
     sizeKnown: (band: string) =>
-      `Estimated size is ${band}. An estimate from the box, mount height and field of view, not a measurement.`,
-    sizeUnknown: 'Estimated size is unknown. The box is too close to the horizon or the camera settings were not saved.',
+      `About ${band}. Estimated from the camera, not measured.`,
+    sizeUnknown: 'Size unknown',
   },
 
   notFound: {
@@ -811,7 +786,6 @@ export const en = {
     saveFailed: 'This route could not be saved. Free up space on this phone and try again.',
     hazardsWeighted: (vehicle: string) => `Weighted by severity for a ${vehicle.toLowerCase()}.`,
     start: 'Start guidance',
-    changeDestination: 'Change destination',
     then: 'Then',
     remaining: 'remaining',
     arrival: 'arrival',
@@ -1001,7 +975,7 @@ export const en = {
       bench: 'Bench',
     },
     starting: 'Starting sensors...',
-    twoFingerHint: 'Tap with two fingers anywhere to drop a quick mark. Fix the labels later in replay.',
+    twoFingerHint: 'Two finger tap adds a quick mark. Label it in replay.',
     noFix: 'No fix',
     motionOffTitle: 'Motion sensors are off',
     motionOffBody: 'Allow motion access for this site in the browser settings, then start again.',
@@ -1074,7 +1048,7 @@ export const en = {
     usCrackLabel: 'US crack precision',
     usCrackNote: (images: number) => `On ${images} US test images.`,
     recallLead: (recall: string) => `Low recall, ${recall} overall.`,
-    recallBody: 'At this threshold, the model misses many instances of damage in a single frame.',
+    recallBody: 'At this threshold the model misses much damage in single frames.',
     czechNote: (precision: string, recall: string) =>
       `On the separate Czech test split, precision is ${precision} and recall is ${recall}, so the multi-country random split does not establish cross-region performance.`,
     scopeNote: 'These are tests on road-damage photos, not phone-through-windshield driving results. This bench simulator is separate. It does not load the model or perform inference.',
@@ -1146,33 +1120,6 @@ export const en = {
   },
 
   legal: {
-    privacyTitle: 'Privacy policy',
-    privacySections: [
-      {
-        heading: 'Who can use Infralert',
-        body: 'You must be 13 or older. Infralert uses an anonymous device account and does not ask for your name or phone number. Signing in with email is optional.',
-      },
-      {
-        heading: 'Information you submit',
-        body: 'A report sends its hazard category, map location, optional notes, and submission time. The current report screen does not collect or attach photos. A vote sends the hazard and your choice. Report locations and approved hazard details can appear on the public community map.',
-      },
-      {
-        heading: 'Location, camera, and motion',
-        body: 'Location is read when you request it for the map, place a report, or use a location-enabled drive feature. It is not continuously uploaded as a location history. Drive trips with location points and event video clips are stored on this device and are removed by Delete my data. Camera frames used for detection are processed on this device and are not uploaded as a live feed. Event traces shown in trip review stay on this device unless a future version explicitly asks you to submit them. Detection video clips are not uploaded. After a hit harder than your vehicle report level, an incident report with the time, location, speed, forces and one camera frame is saved on this device only; it is never uploaded.',
-      },
-      {
-        heading: 'Where information goes',
-        body: 'Supabase stores submitted reports and votes. The service has storage support for report-photo attachments, but this version does not collect or upload report photos. Vercel hosts the app. OpenFreeMap receives map-tile requests and the area being viewed. If you open an external map link, Google Maps receives the coordinates in that link. When you open an incident report, its location is sent to Photon (komoot) to look up the road name and to Open-Meteo to look up the weather for that hour. While Drive or Directions is open, your location, rounded to about 11 meters, is sent to Open-Meteo about every 15 minutes to check for rain. When you use Directions, your search text is sent to Photon (komoot) and your start point and destination are sent to the Valhalla routing server run by the OpenStreetMap community; Infralert never stores them on its own server. The chosen route is kept on this device until you arrive or end guidance. The road crew priority list sends hazard locations, not yours, to Photon to show road names.',
-      },
-      {
-        heading: 'Storage and deletion',
-        body: 'Report drafts, queued reports, the anonymous account ID, and preferences are stored in this browser. Drive trips with location points, incident reports and event video clips are also stored on this device and are removed by Delete my data. Server reports and votes have no automatic expiry; they remain until you delete your data from Settings. Clearing browser storage removes local drafts and preferences but does not delete server records.',
-      },
-      {
-        heading: 'Safety and accuracy',
-        body: 'Hazards are community reported and may be incomplete or wrong. Do not rely on the app as your only source for driving decisions. For privacy questions, contact the team that operates this app.',
-      },
-    ],
     licensesTitle: 'Licenses',
     licensesParagraphs: [
       'Infralert application code is owned by the project contributors unless a file says otherwise.',

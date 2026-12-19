@@ -6,10 +6,6 @@
   margin-top: 0;
 }
 
-.settings-status {
-  font: var(--t-sub);
-  color: var(--muted);
-}
 .settings-danger {
   color: var(--danger);
 }

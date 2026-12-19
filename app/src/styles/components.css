@@ -386,17 +386,6 @@ button.row:hover {
   stroke-dasharray: 2 4;
 }
 
-/* DistanceGauge */
-.distance-gauge {
-  width: 100%;
-  height: auto;
-}
-
-.distance-gauge__needle {
-  transform-origin: 110px 106px;
-  transition: transform var(--d-mid) var(--ease);
-}
-
 /* Skeleton */
 .skeleton {
   display: flex;

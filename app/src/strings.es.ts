@@ -30,11 +30,11 @@ export const es: Strings = {
     search: 'Buscar en esta zona',
     filter: 'Filtrar peligros',
     layers: 'Capas del mapa',
-    roadLegend: 'Suavidad de la vía. El verde es más suave, el rojo es más áspero, el gris indica que no hay datos suficientes.',
+    roadLegend: 'Verde más suave, rojo más áspero, gris sin datos.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
     communityHazards: 'Peligros de la comunidad',
-    locationError: 'Tu ubicación no está disponible. Revisa el permiso de ubicación e inténtalo de nuevo.',
+    locationError: 'Ubicación no disponible. Revisa el permiso e inténtalo de nuevo.',
     mapFailed: 'El mapa no pudo cargarse',
     mapOffline: 'Mapa no disponible sin conexión',
     emptyTitle: 'No hay peligros cerca',
@@ -99,7 +99,6 @@ export const es: Strings = {
     stillThere: 'Sigue ahí',
     fixed: 'Reparado',
     notPothole: 'No es un bache',
-    voteRecorded: 'Voto registrado',
     voteError: 'Tu voto no pudo guardarse. Inténtalo de nuevo.',
     voteOffline: 'Sin conexión. Vota de nuevo cuando vuelvas a estar en línea.',
     voteAlready: 'Ya votaste por este peligro en las últimas 24 horas.',
@@ -125,7 +124,7 @@ export const es: Strings = {
 
   weather: {
     rainTitle: 'La lluvia puede ocultar peligros',
-    rainBody: 'Los baches y las grietas pueden quedar ocultos bajo el agua. Reduce la velocidad y vigila la vía.',
+    rainBody: 'El agua puede ocultar baches. Reduce la velocidad.',
   },
   drive: {
     readyTitle: 'Listo para vigilar la vía',
@@ -140,7 +139,6 @@ export const es: Strings = {
     startsAfterStart: 'Empieza al tocar Iniciar',
     phoneLevelOk: 'Nivel del teléfono correcto',
     cameraPreview: 'Vista previa en vivo de la cámara de la vía',
-    hazardSignLabel: 'Peligro en la vía detectado',
     unknownValue: 'Desconocido',
     distanceLabel: 'Distancia',
     laneLabel: 'Carril',
@@ -164,9 +162,7 @@ export const es: Strings = {
     jolt: (shape: 'pothole' | 'bump' | 'spike') =>
       shape === 'pothole' ? 'Bache registrado' : shape === 'bump' ? 'Resalto registrado' : 'Golpe fuerte registrado',
     imuSlowTitle: 'Sensor de movimiento demasiado lento',
-    imuSlowBody: 'Solo cámara en este viaje. El sensor de movimiento envía menos de 30 lecturas por segundo.',
-    aheadConfirmedBy: (trips: number) =>
-      `, confirmado por ${trips} viaje${trips === 1 ? '' : 's'}`,
+    imuSlowBody: 'Solo cámara. El sensor de movimiento es demasiado lento.',
     holdToStop: 'Mantén para detener',
     holdProgress: 'Sigue manteniendo para detener el viaje',
     holdDone: 'Deteniendo el viaje',
@@ -189,7 +185,6 @@ export const es: Strings = {
     offlineTitle: 'El modo conducción funciona sin conexión',
     offlineBody: 'Las alertas de peligro usan la última lista guardada.',
     closeDrive: 'Cerrar modo conducción',
-    distanceGauge: (metres: number) => `Indicador de distancia, ${metres} metros en una escala de 0 a 200 metros`,
   },
 
   // --- Task 2B: report flow / my reports / trip review ---
@@ -249,7 +244,7 @@ export const es: Strings = {
     emptyAction: 'Empezar un reporte',
     errorTitle: 'El reporte no pudo cargarse',
     errorBody: 'Revisa tu conexión e inténtalo de nuevo.',
-    offlineBanner: 'Sin conexión. Al enviar, el reporte se pondrá en cola.',
+    offlineBanner: 'Sin conexión. Tu reporte quedará en cola.',
   },
 
   reports: {
@@ -310,9 +305,6 @@ export const es: Strings = {
     decrease: (label: string) => `Reducir ${label.toLowerCase()}`,
     replayCap: 'Límite de almacenamiento de repeticiones',
     replayCapValue: (mb: string) => `${mb} MB`,
-    outboxSize: 'Tamaño de la bandeja de salida',
-    outboxSizeValue: (kb: string, pending: number) => `${kb} KB, ${pending} pendientes`,
-    lastSync: 'Última sincronización',
     exportData: 'Exportar datos',
     exportCommunityData: 'Exportar peligros de la comunidad',
     exporting: 'Preparando la exportación de la comunidad',
@@ -320,7 +312,7 @@ export const es: Strings = {
     exportError: 'No se pudo descargar la exportación de la comunidad. Inténtalo de nuevo.',
     deleteMyData: 'Eliminar mis datos',
     downloadMyData: 'Descargar mis datos',
-    downloadMyDataNote: 'Todo lo que el servidor guarda de este teléfono, en un archivo.',
+    downloadMyDataNote: 'Todos los datos del servidor de este teléfono, en un archivo.',
     downloadingMyData: 'Preparando tus datos',
     downloadMyDataFinished: 'Tus datos se descargaron.',
     downloadMyDataError: 'No se pudieron descargar tus datos. Inténtalo de nuevo.',
@@ -328,7 +320,7 @@ export const es: Strings = {
     sharePhotosNote: 'Se difuminan fuera del peligro en este teléfono. Solo las cuadrillas las ven.',
     groupAccount: 'Cuenta',
     accountSignIn: 'Iniciar sesión con correo',
-    accountSignInNote: 'Opcional. Conserva tus reportes, vehículo y ajustes al cambiar de teléfono.',
+    accountSignInNote: 'Opcional. Conserva reportes y ajustes en un teléfono nuevo.',
     accountSignedIn: (email: string) => `Sesión iniciada como ${email}`,
     accountPending: (email: string) => `Abre el enlace enviado a ${email}`,
     accountSignOut: 'Cerrar sesión',
@@ -352,8 +344,6 @@ export const es: Strings = {
     deleteCancel: 'Conservar mis datos',
     deleteSuccess: 'Tus datos se eliminaron.',
     deleteError: 'No se pudieron eliminar tus datos. Inténtalo de nuevo.',
-    deleteUndo: 'Deshacer',
-    exportStarted: 'Exportación preparada en este teléfono.',
     crowdDemo: 'Demo de la comunidad',
     crowdDemoNote: 'Simulado, para la demostración',
     teamAccount: 'Cuenta del equipo',
@@ -409,7 +399,6 @@ export const es: Strings = {
         body: 'Tu vehículo define de qué peligros te avisamos. Puedes cambiarlo después en Ajustes.',
       },
     ],
-    permissionsHeading: 'Qué pedimos',
     blocked: 'Bloqueado',
     permissions: [
       {
@@ -431,7 +420,6 @@ export const es: Strings = {
         denied: 'Si está bloqueado, permite la Ubicación en los ajustes del navegador y del teléfono. Aún puedes poner un reporte en el mapa a mano.',
       },
     ],
-    mountHeading: 'Montaje y seguridad',
     mount: [
       'Fija bien el teléfono, con la cámara hacia la vía.',
       'No tapes tu visión ni los airbags.',
@@ -459,23 +447,12 @@ export const es: Strings = {
     title: 'Moderador',
     teamOnly: 'Cuenta del equipo',
     dismissedTitle: 'Peligros descartados',
-    zonesTitle: 'Zonas en revisión',
-    devicesTitle: 'Dispositivos más activos',
     reopen: 'Reabrir',
-    keepZone: 'Mantener zona',
     deleteZone: 'Eliminar zona',
     blockDevice: 'Bloquear dispositivo',
     uploads: (n: number) => `${n} envío${n === 1 ? '' : 's'}`,
-    deleteZoneTitle: 'Eliminar esta zona',
-    deleteZoneBody: 'La zona de característica se quita del mapa. Los peligros cercanos conservan su propio estado. No se puede deshacer desde la cola.',
-    deleteZoneAction: 'Eliminar zona',
-    blockTitle: 'Bloquear este dispositivo',
-    blockBody: 'Los nuevos envíos de este ID de dispositivo anónimo se rechazan. Los peligros existentes se quedan. Puedes deshacerlo desde la línea de confirmación.',
-    blockAction: 'Bloquear dispositivo',
     cancel: 'Cancelar',
     reopened: 'Peligro reabierto.',
-    zoneKept: 'Zona mantenida.',
-    zoneDeleted: 'Zona eliminada.',
     deviceBlocked: 'Dispositivo bloqueado.',
     requestFailed: 'La solicitud falló. Inténtalo de nuevo.',
     deviceLabel: (id: string) => `Dispositivo ${id}`,
@@ -509,7 +486,7 @@ export const es: Strings = {
     noDismissed: 'No hay peligros descartados',
     noDismissedHint: 'Los peligros descartados se guardan aquí para revisarlos.',
     createZoneHeading: 'Crear zona de característica',
-    zoneNote: 'Escribe el punto exacto en grados decimales WGS84 que quieres marcar como zona de característica.',
+    zoneNote: 'Escribe el punto WGS84 de la zona de característica.',
     latitude: 'Latitud',
     longitude: 'Longitud',
     zoneType: 'Tipo de zona',
@@ -534,9 +511,8 @@ export const es: Strings = {
     removeZoneBody: 'Esto quita la zona del mapa. Esta acción no se puede deshacer.',
     deviceBlockBody: 'Los nuevos envíos de este dispositivo se rechazarán.',
     deviceUnblockBody: 'Este dispositivo podrá volver a enviar datos.',
-    dismissBody: 'El estado del peligro cambiará a descartado. Esta acción no se puede deshacer desde aquí.',
+    dismissBody: 'El peligro pasa a descartado. No se puede deshacer aquí.',
     zoneReasonField: 'Motivo de la zona de característica',
-    undo: 'Deshacer',
     emptyTitle: 'Nada que moderar',
     emptyBody: 'Los peligros descartados, las zonas y los dispositivos activos aparecerán aquí para el equipo.',
     errorTitle: 'Falló la cola del moderador',
@@ -654,7 +630,7 @@ export const es: Strings = {
     sizeBands: { small: 'pequeño', medium: 'mediano', large: 'grande' },
     sizeKnown: (band: string) =>
       `El tamaño estimado es ${band}. Es una estimación a partir del recuadro, la altura del soporte y el campo de visión, no una medida.`,
-    sizeUnknown: 'El tamaño estimado es desconocido. El recuadro está demasiado cerca del horizonte o no se guardaron los ajustes de la cámara.',
+    sizeUnknown: 'Tamaño desconocido',
   },
 
   notFound: {
@@ -816,7 +792,6 @@ export const es: Strings = {
     saveFailed: 'No se pudo guardar esta ruta. Libera espacio en este teléfono e inténtalo de nuevo.',
     hazardsWeighted: (vehicle: string) => `Ponderado por gravedad para un ${vehicle.toLowerCase()}.`,
     start: 'Iniciar indicaciones',
-    changeDestination: 'Cambiar destino',
     then: 'Luego',
     remaining: 'restante',
     arrival: 'llegada',
@@ -1012,7 +987,7 @@ export const es: Strings = {
       bench: 'Banco de pruebas',
     },
     starting: 'Iniciando sensores...',
-    twoFingerHint: 'Toca con dos dedos en cualquier lugar para poner una marca rápida. Corrige las etiquetas después en la repetición.',
+    twoFingerHint: 'Toca con dos dedos para una marca rápida. Etiquétala en la repetición.',
     noFix: 'Sin señal',
     motionOffTitle: 'Los sensores de movimiento están desactivados',
     motionOffBody: 'Permite el acceso al movimiento para este sitio en los ajustes del navegador y vuelve a empezar.',
@@ -1089,7 +1064,7 @@ export const es: Strings = {
     usCrackLabel: 'Precisión para grietas en EE. UU.',
     usCrackNote: (images: number) => `En ${images} imágenes de prueba de EE. UU.`,
     recallLead: (recall: string) => `Exhaustividad baja, ${recall} en total.`,
-    recallBody: 'Con este umbral, el modelo pierde muchos casos de daños en un solo fotograma.',
+    recallBody: 'Con este umbral el modelo pierde muchos daños en un solo fotograma.',
     czechNote: (precision: string, recall: string) =>
       `En la división de prueba checa aparte, la precisión es ${precision} y la exhaustividad es ${recall}, así que la división aleatoria de varios países no demuestra un rendimiento entre regiones.`,
     scopeNote:
@@ -1164,33 +1139,6 @@ export const es: Strings = {
   },
 
   legal: {
-    privacyTitle: 'Política de privacidad',
-    privacySections: [
-      {
-        heading: 'Quién puede usar Infralert',
-        body: 'Debes tener 13 años o más. Infralert usa una cuenta anónima de dispositivo y no pide tu nombre ni tu número de teléfono. Iniciar sesión con correo es opcional.',
-      },
-      {
-        heading: 'Información que envías',
-        body: 'Un reporte envía su categoría de peligro, la ubicación en el mapa, las notas opcionales y la hora del envío. La pantalla de reporte actual no recopila ni adjunta fotos. Un voto envía el peligro y tu elección. Las ubicaciones de los reportes y los detalles de los peligros aprobados pueden aparecer en el mapa público de la comunidad.',
-      },
-      {
-        heading: 'Ubicación, cámara y movimiento',
-        body: 'La ubicación se lee cuando la pides para el mapa, al colocar un reporte o al usar una función de conducción que requiere ubicación. No se sube de forma continua como historial de ubicaciones. Los viajes con puntos de ubicación y los clips de video de eventos se guardan en este dispositivo y los elimina Eliminar mis datos. Los fotogramas de la cámara usados para detectar se procesan en este dispositivo y no se suben como transmisión en vivo. Las trazas de eventos que se muestran en la revisión del viaje se quedan en este dispositivo, salvo que una versión futura pida expresamente enviarlas. Los clips de video de detección no se suben. Después de un golpe más fuerte que el nivel de reporte de tu vehículo, se guarda en este dispositivo solamente un reporte de incidente con la hora, la ubicación, la velocidad, las fuerzas y un fotograma de la cámara, nunca se sube.',
-      },
-      {
-        heading: 'Adónde va la información',
-        body: 'Supabase guarda los reportes y votos enviados. El servicio tiene soporte de almacenamiento para adjuntos de fotos de reportes, pero esta versión no recopila ni sube fotos de reportes. Vercel aloja la app. OpenFreeMap recibe las solicitudes de las teselas del mapa y el área que se ve. Si abres un enlace de mapa externo, Google Maps recibe las coordenadas de ese enlace. Al abrir un reporte de incidente, su ubicación se envía a Photon (komoot) para buscar el nombre de la vía y a Open-Meteo para buscar el clima de esa hora. Mientras Conducción o Indicaciones están abiertas, tu ubicación, redondeada a unos 11 metros, se envía a Open-Meteo aproximadamente cada 15 minutos para revisar la lluvia. Al usar Indicaciones, el texto de tu búsqueda se envía a Photon (komoot) y tu punto de salida y tu destino se envían al servidor de rutas Valhalla que mantiene la comunidad de OpenStreetMap. Infralert nunca los guarda en su propio servidor. La ruta elegida se guarda en este dispositivo hasta que llegues o termines la guía. La lista de prioridades para cuadrillas viales envía a Photon las ubicaciones de los peligros, no la tuya, para mostrar los nombres de las vías.',
-      },
-      {
-        heading: 'Almacenamiento y eliminación',
-        body: 'Los borradores de reporte, los reportes en cola, el ID de cuenta anónima y las preferencias se guardan en este navegador. Los viajes con puntos de ubicación, los reportes de incidentes y los clips de video de eventos también se guardan en este dispositivo y los elimina Eliminar mis datos. Los reportes y votos del servidor no vencen automáticamente, permanecen hasta que eliminas tus datos desde Ajustes. Borrar el almacenamiento del navegador elimina los borradores y las preferencias locales, pero no borra los registros del servidor.',
-      },
-      {
-        heading: 'Seguridad y precisión',
-        body: 'Los peligros son reportados por la comunidad y pueden estar incompletos o ser incorrectos. No confíes en la app como única fuente para decidir cómo conducir. Para preguntas sobre privacidad, contacta al equipo que opera esta app.',
-      },
-    ],
     licensesTitle: 'Licencias',
     licensesParagraphs: [
       'El código de la aplicación Infralert pertenece a los colaboradores del proyecto, salvo que un archivo indique lo contrario.',

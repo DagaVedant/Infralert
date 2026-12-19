@@ -368,7 +368,9 @@ export function PriorityListScreen() {
             <Button variant="secondary" size="sm" onClick={() => navigate('/priority/report')}>
               {p.reportLink}
             </Button>
-                        <p className="priority-note">{p.roadNote} {p.placesNote} {p.photosNote}</p>
+            <p className="priority-note">
+              {p.roadNote} {p.placesNote} {Object.keys(photos).length > 0 ? p.photosNote : ''}
+            </p>
           </>
         )}
       </div>

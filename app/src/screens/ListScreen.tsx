@@ -107,7 +107,7 @@ export function ListScreen() {
             title={strings.list.errorTitle}
             body={backendUnavailable ? strings.common.backendUnavailableBody : strings.list.errorBody}
             actionLabel={strings.common.retry}
-            onAction={() => navigate('/list')}
+            onAction={() => navigate(0)}
           />
         ) : null}
 

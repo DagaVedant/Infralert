@@ -1,9 +1,7 @@
 import { generateImuSamples } from '../lib/prng';
 import type {
-  EventShape,
   Hazard,
   ManualReport,
-  Severity,
   Trip,
   Vehicle,
 } from './types';
@@ -509,17 +507,6 @@ export type RecorderMark = {
 };
 
 export type BenchInjectKind = 'pothole' | 'bump' | 'spike';
-
-export type BenchDecision = {
-  id: string;
-  kind: BenchInjectKind;
-  shape: EventShape;
-  severity: Severity;
-  accepted: boolean;
-  reason: string;
-  peak_g: number;
-  duration_s: number;
-};
 
 export type DemoRoutePoint = { lat: number; lon: number };
 

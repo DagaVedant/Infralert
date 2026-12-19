@@ -138,10 +138,3 @@ export interface ManualReport {
   updated_at: string;
   error?: string;
 }
-
-export interface OutboxStats {
-  pending: number;
-  failed: number;
-  last_sync: string | null;
-  size_kb: number;
-}
