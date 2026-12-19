@@ -1,11 +1,15 @@
-import type { Trip, TripEvent } from '../data/types';
-import { backendConfigured, submitRoadSegments, submitTrip } from './backend';
+import type { PhotoMeta } from '../../../packages/core/api.ts';
+import type { Trip, TripEvent, VehicleType } from '../data/types';
+import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } from './backend';
+import { getPhoto, uploadPhotos } from './hazardPhotos';
 import { tripSegmentCells } from './roadSegments';
+import { getSettings } from './settings';
 
 /**
  * Builds the ingest request for a trip's kept events and sends it, or keeps
  * it in an outbox until the phone is back online. Only event snippets leave
- * the phone: never the track, the video or the photo bytes.
+ * the phone: never the track or the video. A photo is sent only when the person
+ * turned on photo sharing, and only after it was blurred on the phone (issue #6).
  */
 const OUTBOX_KEY = 'infralert.trip.outbox';
 export const TRIP_OUTBOX_CHANGED = 'infralert:trip-outbox';
@@ -38,6 +42,8 @@ export type IngestEventBody = {
   modelClass?: 'pothole' | 'crack' | null;
   modelConf?: number | null;
   hasPhoto: boolean;
+  photo?: PhotoMeta;
+  lane?: TripEvent['lane'];
 };
 
 export type IngestBody = {
@@ -45,6 +51,8 @@ export type IngestBody = {
     id: string;
     startedAt: string;
     vehicle: Trip['vehicle'];
+    /** spec 30.2: the server converts severity with this vehicle's force factor (issue #8) */
+    vehicleType?: VehicleType | null;
     imuActive: boolean;
     cameraActive: boolean;
     mountShifts: number;
@@ -99,6 +107,7 @@ export function toIngestEvent(event: TripEvent): IngestEventBody | null {
     speedKmh: event.speed_kmh == null ? null : clamp(event.speed_kmh, 0, 200),
     hasPhoto: false,
   };
+  if (event.lane) body.lane = event.lane;
   if (kind !== 'camera') {
     if (event.peak_g === undefined || event.trough_g === undefined) return null;
     body.peakG = round(clamp(event.peak_g, -16, 16));
@@ -123,6 +132,7 @@ export function buildIngestBody(trip: Trip, keptIds: Set<string>): IngestBody {
       id: trip.id,
       startedAt: trip.started_at,
       vehicle: trip.vehicle,
+      vehicleType: trip.vehicle_type ?? null,
       imuActive: trip.imu_active,
       cameraActive: trip.camera_active,
       mountShifts: trip.mount_shifts,
@@ -174,17 +184,36 @@ export async function uploadRoadSegments(
   return result.accepted;
 }
 
+/** Marks the events that have a blurred photo waiting, when photo sharing is on. */
+export async function withPhotos(body: IngestBody): Promise<IngestBody> {
+  if (!getSettings().sharePhotos) return body;
+  const events = await Promise.all(body.events.map(async (event) => {
+    if (event.kind === 'imu') return event;
+    const photo = await getPhoto(event.clientId);
+    return photo ? { ...event, hasPhoto: true, photo: photo.meta } : event;
+  }));
+  return { ...body, events };
+}
+
+/** Sends the trip, then the photos the server asked for. */
+async function sendTrip(body: IngestBody): Promise<IngestResult> {
+  const result = await submitTrip(body);
+  if (result.photoUploads?.length) await uploadPhotos(result.photoUploads);
+  return result;
+}
+
 export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
 
 /** Sends now when possible; otherwise keeps the body and sends it when back online. */
-export async function uploadTrip(body: IngestBody): Promise<UploadOutcome> {
-  if (body.events.length === 0) return { status: 'sent', accepted: 0 };
+export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {
+  if (tripBody.events.length === 0) return { status: 'sent', accepted: 0 };
+  const body = await withPhotos(tripBody);
   if (!backendConfigured || !navigator.onLine) {
     writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
     return { status: 'queued' };
   }
   try {
-    const result = await submitTrip(body);
+    const result = await sendTrip(body);
     return { status: 'sent', accepted: result.accepted };
   } catch (error) {
     if (!navigator.onLine || (error instanceof Error && error.message === 'Request timed out')) {
@@ -205,7 +234,7 @@ export async function flushTripOutbox(): Promise<void> {
   const remaining: IngestBody[] = [];
   for (const body of queue) {
     try {
-      await submitTrip(body);
+      await sendTrip(body);
     } catch {
       remaining.push(body);
     }

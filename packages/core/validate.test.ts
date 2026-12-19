@@ -87,6 +87,47 @@ describe("validateIngestRequest", () => {
     expect(validateIngestRequest(invalid, Date.parse("2025-01-01T00:01:00Z")).error)
       .toContain("passes[0]: lat is not allowed");
   });
+
+  it("accepts vehicleType on the trip and lane on an event", () => {
+    const ok = structuredClone(request) as any;
+    ok.trip.vehicleType = "truck";
+    ok.events[0].lane = "left";
+    expect(validateIngestRequest(ok, Date.parse("2025-01-01T00:01:00Z")).error).toBeUndefined();
+    ok.trip.vehicleType = null;
+    ok.events[0].lane = null;
+    expect(validateIngestRequest(ok, Date.parse("2025-01-01T00:01:00Z")).error).toBeUndefined();
+  });
+
+  it("rejects an unknown vehicle type or lane", () => {
+    const badType = structuredClone(request) as any;
+    badType.trip.vehicleType = "bus";
+    expect(validateIngestRequest(badType, Date.parse("2025-01-01T00:01:00Z")).error).toContain("trip.vehicleType");
+    const badLane = structuredClone(request) as any;
+    badLane.events[0].lane = "shoulder";
+    expect(validateIngestRequest(badLane, Date.parse("2025-01-01T00:01:00Z")).error).toContain("events[0]: lane");
+  });
+
+  it("requires photo details when hasPhoto is true and checks size and type", () => {
+    const now = Date.parse("2025-01-01T00:01:00Z");
+    const withPhoto = structuredClone(request) as any;
+    withPhoto.events[0].hasPhoto = true;
+    expect(validateIngestRequest(withPhoto, now).error).toContain("photo must be an object");
+    withPhoto.events[0].photo = { mimeType: "image/jpeg", bytes: 120000, widthPx: 640, heightPx: 480 };
+    expect(validateIngestRequest(withPhoto, now).error).toBeUndefined();
+    for (const [field, value] of [
+      ["mimeType", "image/png"], ["bytes", 409601], ["widthPx", 641], ["heightPx", 0]
+    ] as const) {
+      const bad = structuredClone(withPhoto);
+      bad.events[0].photo[field] = value;
+      expect(validateIngestRequest(bad, now).error).toContain(`photo.${field}`);
+    }
+  });
+
+  it("rejects photo details when hasPhoto is false", () => {
+    const stray = structuredClone(request) as any;
+    stray.events[0].photo = { mimeType: "image/jpeg", bytes: 1, widthPx: 1, heightPx: 1 };
+    expect(validateIngestRequest(stray, Date.parse("2025-01-01T00:01:00Z")).error).toContain("photo must be absent");
+  });
 });
 
 describe("validateSegmentRequest", () => {

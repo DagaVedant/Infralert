@@ -15,6 +15,7 @@ import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
 import { backendConfigured } from '../lib/backend';
+import { deletePhoto } from '../lib/hazardPhotos';
 import { buildIngestBody, uploadRoadSegments, uploadTrip } from '../lib/tripUpload';
 import { tripSegmentCells } from '../lib/roadSegments';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
@@ -229,6 +230,8 @@ export function TripReviewScreen() {
       return;
     }
     const kept = new Set(events.filter((e) => keeps[e.id]).map((e) => e.id));
+    // Photos of events the person chose not to send never leave the phone.
+    for (const event of events) if (!kept.has(event.id)) void deletePhoto(event.id);
     uploadTrip(buildIngestBody(trip, kept))
       .then((outcome) => {
         if (outcome.status === 'queued') setQueuedUpload(true);

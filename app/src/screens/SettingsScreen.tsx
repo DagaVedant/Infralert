@@ -12,7 +12,19 @@ import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
 import { VehiclePicker } from '../components/VehiclePicker';
 import { settingsSnapshot, type PermissionStatus } from '../data/mock';
-import { backendConfigured, deleteMyData, downloadCommunityExport } from '../lib/backend';
+import {
+  backendConfigured,
+  deleteMyData,
+  downloadCommunityExport,
+  downloadMyData,
+  getAccount,
+  onAccountChange,
+  sendSignInLink,
+  signOutAccount,
+  type Account,
+} from '../lib/backend';
+import { confirmAge, forgetAccountSync } from '../lib/accountSync';
+import { clearPhotos } from '../lib/hazardPhotos';
 import { formatNumber } from '../lib/format';
 import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { clearLocalTrips } from '../lib/localDriveTrips';
@@ -38,7 +50,11 @@ async function clearLocalDriveData(): Promise<void> {
   clearVotes();
   await clearRuns().catch(() => undefined);
   await clearAllTripClips();
+  await clearPhotos();
+  forgetAccountSync();
 }
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function permissionStatusText(status: PermissionStatus): string {
   if (status === 'allowed') return strings.settings.statusAllowed;
@@ -100,6 +116,20 @@ export function SettingsScreen() {
   const [photoCreditsOpen, setPhotoCreditsOpen] = useState(false);
   const [vehicle, setVehicle] = useState<VehicleType>(getVehicleType);
   const [vehicleOpen, setVehicleOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [email, setEmail] = useState('');
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
+  const [signInError, setSignInError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!backendConfigured) return;
+    const refresh = () => void getAccount().then(setAccount).catch(() => setAccount(null));
+    refresh();
+    return onAccountChange(refresh);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -294,7 +324,72 @@ export function SettingsScreen() {
           />
         </Group>
 
+        {backendConfigured && isLive(state) ? (
+          <Group heading={strings.settings.groupAccount}>
+            {account?.email ? (
+              <>
+                <Row title={strings.settings.accountSignedIn(account.email)} />
+                <Row
+                  title={strings.settings.accountSignOut}
+                  chevron
+                  onClick={() => {
+                    signOutAccount().then(() => {
+                      forgetAccountSync();
+                      setToast(strings.settings.accountSignedOut);
+                    }).catch((error: unknown) => {
+                      setSettingsError(error instanceof Error ? error.message : strings.settings.accountError);
+                    });
+                  }}
+                />
+              </>
+            ) : (
+              <Row
+                title={strings.settings.accountSignIn}
+                subtitle={account?.pendingEmail
+                  ? strings.settings.accountPending(account.pendingEmail)
+                  : strings.settings.accountSignInNote}
+                chevron
+                onClick={() => {
+                  setSignInError(null);
+                  setSignInOpen(true);
+                }}
+              />
+            )}
+          </Group>
+        ) : null}
+
         <Group heading={strings.settings.groupYourData}>
+          <Row
+            title={strings.settings.sharePhotos}
+            subtitle={strings.settings.sharePhotosNote}
+            trailing={
+              <Toggle
+                label={strings.settings.sharePhotos}
+                checked={settings.sharePhotos}
+                onChange={(sharePhotos) => {
+                  updateSettings({ sharePhotos });
+                  if (!sharePhotos) void clearPhotos();
+                }}
+              />
+            }
+          />
+          {backendConfigured ? (
+            <Row
+              title={downloading ? strings.settings.downloadingMyData : strings.settings.downloadMyData}
+              subtitle={strings.settings.downloadMyDataNote}
+              chevron
+              onClick={() => {
+                if (downloading) return;
+                setDownloading(true);
+                setSettingsError(null);
+                downloadMyData().then(() => {
+                  setToast(strings.settings.downloadMyDataFinished);
+                }).catch((error: unknown) => {
+                  setSettingsError(error instanceof Error ? error.message : strings.settings.downloadMyDataError);
+                }).finally(() => setDownloading(false));
+              }}
+            />
+          ) : null}
           <Row
             title={backendConfigured
               ? exporting ? strings.settings.exporting : strings.settings.exportCommunityData
@@ -433,6 +528,76 @@ export function SettingsScreen() {
               </Button>
             </div>
           </div>
+        </div>
+      ) : null}
+
+      {signInOpen ? (
+        <div
+          className="settings-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="settings-signin-title"
+        >
+          <form
+            className="settings-sheet__panel"
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              const address = email.trim();
+              if (!EMAIL_PATTERN.test(address)) {
+                setSignInError(strings.settings.accountInvalidEmail);
+                return;
+              }
+              if (!ageConfirmed) {
+                setSignInError(strings.settings.accountAgeRequired);
+                return;
+              }
+              setSendingLink(true);
+              setSignInError(null);
+              confirmAge();
+              sendSignInLink(address).then((result) => {
+                setSignInOpen(false);
+                setToast(result === 'linked'
+                  ? strings.settings.accountSent(address)
+                  : strings.settings.accountExisting(address));
+                void getAccount().then(setAccount).catch(() => undefined);
+              }).catch((error: unknown) => {
+                setSignInError(error instanceof Error ? error.message : strings.settings.accountError);
+              }).finally(() => setSendingLink(false));
+            }}
+          >
+            <h2 id="settings-signin-title" className="settings-sheet__title">
+              {strings.settings.accountSignIn}
+            </h2>
+            <p className="settings-sheet__body">{strings.settings.accountSheetBody}</p>
+            <label className="settings-field">
+              <span>{strings.settings.accountEmailLabel}</span>
+              <input
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <label className="settings-check">
+              <input
+                type="checkbox"
+                checked={ageConfirmed}
+                onChange={(event) => setAgeConfirmed(event.target.checked)}
+              />
+              <span>{strings.settings.accountAge}</span>
+            </label>
+            {signInError ? <Banner variant="error">{signInError}</Banner> : null}
+            <div className="settings-sheet__actions">
+              <Button type="submit" loading={sendingLink}>
+                {strings.settings.accountSend}
+              </Button>
+              <Button variant="secondary" onClick={() => setSignInOpen(false)}>
+                {strings.settings.accountCancel}
+              </Button>
+            </div>
+          </form>
         </div>
       ) : null}
 

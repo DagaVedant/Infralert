@@ -24,10 +24,23 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "http://127.0.0.1:3000"
-additional_redirect_urls = ["http://localhost:3000"]
+site_url = "http://localhost:5173"
+# Email sign-in links return to Settings (issue #9). Add the deployed app's
+# https://<host>/settings here and in the hosted project's redirect allow list.
+additional_redirect_urls = [
+  "http://localhost:3000",
+  "http://localhost:5173/settings",
+  "http://127.0.0.1:5173/settings"
+]
 enable_signup = true
 enable_anonymous_sign_ins = true
+
+[auth.email]
+# Optional email sign-in: the link is sent only to the new address, and adding an
+# email to an anonymous account keeps the same user id, so its history stays.
+enable_signup = true
+double_confirm_changes = false
+enable_confirmations = true
 
 [auth.rate_limit]
 anonymous_users = 20
@@ -63,6 +76,9 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.delete-me]
+verify_jwt = false
+
+[functions.export-me]
 verify_jwt = false
 
 [functions.moderate]

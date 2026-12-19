@@ -20,6 +20,10 @@ describe('privacy policy disclosures', () => {
     expect(text).toMatch(/13 or older/);
     expect(text).toMatch(/does not ask your age or date of birth/);
     expect(text).toMatch(/does not collect an email address/);
+    expect(text).toMatch(/Email sign-in is optional/);
+    expect(text).toMatch(/confirm that you are 13 or older/);
+    expect(text).toMatch(/blurred on this phone everywhere outside the hazard/);
+    expect(text).toMatch(/Share hazard photos in Settings is off unless you turn it on/);
     expect(text).toMatch(/The report screen does not collect photos/);
     expect(text).toMatch(/does not upload report photos/);
     expect(text).toMatch(/Event clips stay on this phone and are not uploaded/);

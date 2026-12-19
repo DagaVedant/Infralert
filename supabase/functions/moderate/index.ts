@@ -1,3 +1,4 @@
+import { PARAMS } from "../../../packages/core/params.ts";
 import {
   authenticate,
   errorResponse,
@@ -8,6 +9,7 @@ import {
   serve,
   readJson
 } from "../_shared/http.ts";
+import { hazardIdList, rescore, supabaseRpc } from "../_shared/rescore.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -92,11 +94,13 @@ serve(async (request: Request): Promise<Response> => {
       const { data: rows, error: eventsError } = await context.db.from("events")
         .select("hazard_id").eq("device_id", targetId).not("hazard_id", "is", null);
       if (eventsError) throw new Error("affected hazard lookup failed");
-      const ids = [...new Set((rows ?? []).map((row) => row.hazard_id).filter((id): id is number => typeof id === "number"))];
-      for (const id of ids) {
-        const { error: recomputeError } = await context.db.rpc("recompute_hazard", { p_hazard_id: id });
-        if (recomputeError) throw new Error("hazard recompute failed");
-      }
+      const ids = [...new Set(hazardIdList((rows ?? []).map((row) => row.hazard_id)))];
+      // Spec 20.2: a blocked device's events are kept but stop counting. Move the
+      // centres first (SQL), then rescore (packages/core). Blocking may demote a
+      // confirmed hazard; unblocking may confirm one again.
+      const rpc = supabaseRpc(context.db);
+      for (const id of ids) await rpc("recompute_hazard", { p_hazard_id: id });
+      await rescore(context.db, ids, { allowDemotion: action === "block_device" });
       return jsonResponse({ deviceId: targetId, blocked: action === "block_device", hazardsRecomputed: ids.length });
     }
 
@@ -126,6 +130,97 @@ serve(async (request: Request): Promise<Response> => {
       });
       if (zoneError) throw new Error("feature zone creation failed");
       return jsonResponse({ hazardId, status: "dismissed" });
+    }
+
+    // Hide, reopen and merge (issue #28). The SQL functions check is_moderator
+    // again, so the database refuses these even if this check were skipped.
+    if (action === "hide_hazard" || action === "reopen_hazard") {
+      const allowed = ["action", "hazardId"];
+      if (Object.keys(parsed.value).some((key) => !allowed.includes(key)) ||
+          !Number.isSafeInteger(parsed.value.hazardId) || (parsed.value.hazardId as number) < 1) {
+        return errorResponse("hazardId must be a positive integer", 400);
+      }
+      const { data, error } = await context.db.rpc(
+        action === "hide_hazard" ? "moderator_hide_hazard" : "moderator_reopen_hazard",
+        { p_moderator_id: context.userId, p_hazard_id: parsed.value.hazardId }
+      );
+      if (error) {
+        if (error.message.includes("not found")) {
+          return errorResponse(action === "hide_hazard"
+            ? "hazard not found or already hidden"
+            : "hazard not found or not hidden, dismissed or archived", 409);
+        }
+        throw new Error("hazard moderation failed");
+      }
+      const result = data as { hazardId: number; status: string };
+      if (action === "reopen_hazard") {
+        // Back to candidate, then the normal rules decide if it is confirmed again.
+        await rescore(context.db, [result.hazardId]);
+        const { data: hazard } = await context.db.from("hazards")
+          .select("status").eq("id", result.hazardId).maybeSingle();
+        result.status = hazard?.status ?? result.status;
+      }
+      return jsonResponse(result);
+    }
+
+    if (action === "merge_hazards") {
+      const allowed = ["action", "keepHazardId", "mergeHazardId"];
+      if (Object.keys(parsed.value).some((key) => !allowed.includes(key)) ||
+          !Number.isSafeInteger(parsed.value.keepHazardId) || (parsed.value.keepHazardId as number) < 1 ||
+          !Number.isSafeInteger(parsed.value.mergeHazardId) || (parsed.value.mergeHazardId as number) < 1) {
+        return errorResponse("keepHazardId and mergeHazardId must be positive integers", 400);
+      }
+      const { data, error } = await context.db.rpc("moderator_merge_hazards", {
+        p_moderator_id: context.userId,
+        p_kept: parsed.value.keepHazardId,
+        p_gone: parsed.value.mergeHazardId
+      });
+      if (error) {
+        for (const reason of ["hazard not found", "hazards are already one", "hazards have different categories"]) {
+          if (error.message.includes(reason)) return errorResponse(reason, 409);
+        }
+        throw new Error("hazard merge failed");
+      }
+      const result = data as { kept: number; gone: number };
+      await rescore(context.db, [result.kept]);
+      return jsonResponse(result);
+    }
+
+    // Photos for the road crew priority page (issue #6). Only moderators get them,
+    // only for public hazards, and each link works for 1 hour. The photos were
+    // blurred outside the pothole on the phone before upload.
+    if (action === "photo_urls") {
+      const allowed = ["action", "hazardIds"];
+      const ids = parsed.value.hazardIds;
+      if (Object.keys(parsed.value).some((key) => !allowed.includes(key)) || !Array.isArray(ids) ||
+          ids.length < 1 || ids.length > 100 ||
+          ids.some((id) => !Number.isSafeInteger(id) || (id as number) < 1)) {
+        return errorResponse("hazardIds must be 1 to 100 positive integers", 400);
+      }
+      const { data: rows, error } = await context.db.from("events")
+        .select("hazard_id, photo_path, recorded_at, devices!inner(blocked), hazards!inner(status)")
+        .in("hazard_id", ids as number[]).not("photo_path", "is", null)
+        .eq("devices.blocked", false).in("hazards.status", ["confirmed", "possibly_fixed"])
+        .order("recorded_at", { ascending: false });
+      if (error) throw new Error("photo lookup failed");
+      const newest = new Map<number, string>();
+      for (const row of rows ?? []) {
+        if (!newest.has(row.hazard_id)) newest.set(row.hazard_id, row.photo_path);
+      }
+      const photos: Record<string, string> = {};
+      if (newest.size > 0) {
+        const { data: signed, error: signingError } = await context.db.storage.from("photos")
+          .createSignedUrls([...newest.values()], PARAMS.signedPhotoReadSeconds);
+        if (signingError) throw new Error("photo link creation failed");
+        const byPath = new Map((signed ?? []).filter((item) => !item.error && item.signedUrl)
+          .map((item) => [item.path, item.signedUrl]));
+        // A photo the phone never finished uploading has no link.
+        for (const [hazardId, path] of newest) {
+          const url = byPath.get(path);
+          if (url) photos[hazardId] = url;
+        }
+      }
+      return jsonResponse({ photos });
     }
 
     if (action === "create_zone") {

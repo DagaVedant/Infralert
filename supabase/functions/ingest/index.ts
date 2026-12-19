@@ -11,6 +11,7 @@ import {
   serve,
   readJson
 } from "../_shared/http.ts";
+import { hazardIdList, rescore } from "../_shared/rescore.ts";
 
 serve(async (request: Request): Promise<Response> => {
   if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
@@ -46,6 +47,15 @@ serve(async (request: Request): Promise<Response> => {
     if (error || !data || typeof data !== "object") throw new Error("ingest transaction failed");
 
     const result = data as Record<string, unknown>;
+    // Scores and status come from packages/core, not SQL (issue #26).
+    const touched = hazardIdList(result.touchedHazards);
+    delete result.touchedHazards;
+    const { newlyConfirmed } = await rescore(context.db, touched);
+    result.newlyConfirmed = newlyConfirmed;
+
+    // Photos (issue #6): the phone has already cropped and blurred them (spec 16.2).
+    // validateIngestRequest checked the declared type, size and pixels, and the
+    // private bucket refuses anything over 400 KB or not JPEG or WebP.
     const requestedPhotos = Array.isArray(result.photoUploads) ? result.photoUploads : [];
     const photoUploads: { clientId: string; uploadUrl: string }[] = [];
     for (const item of requestedPhotos) {

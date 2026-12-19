@@ -1,4 +1,4 @@
-import { PARAMS } from "./params.ts";
+import { LANES, PARAMS, VEHICLE_TYPES } from "./params.ts";
 import type {
   EventKind,
   EventShape,
@@ -6,6 +6,7 @@ import type {
   IngestEvent,
   IngestPass,
   IngestRequest,
+  PhotoMeta,
   SegmentRequest,
   Vehicle,
   VoteType
@@ -55,9 +56,34 @@ const eventKeys = [
   "clientId", "kind", "category", "recordedAt", "lat", "lon", "accuracyM",
   "projected", "heading", "speedKmh", "peakG", "troughG", "p2pG", "durationS",
   "gyroPeakDps", "shape", "severityScore", "imuWindow", "modelClass", "modelConf",
-  "hasPhoto"
+  "hasPhoto", "photo", "lane"
 ] as const;
 const passKeys = ["hazardId", "passedAt", "hit", "imuActive", "cameraActive"] as const;
+
+/**
+ * Photo description sent with an event or report (spec 16.2, 20.1): JPEG or WebP,
+ * at most 400 KB and 640 px on its longer side. The storage bucket enforces the
+ * same size and type on the upload itself.
+ */
+export function validatePhotoMeta(value: unknown, label: string): ValidationResult<PhotoMeta> {
+  if (!isRecord(value)) return { error: `${label}photo must be an object` };
+  const unknownError = rejectUnknown(value, ["mimeType", "bytes", "widthPx", "heightPx"], `${label}photo.`);
+  if (unknownError) return { error: unknownError };
+  if (!(PARAMS.photo.mimeTypes as readonly string[]).includes(value.mimeType as string)) {
+    return { error: `${label}photo.mimeType must be ${PARAMS.photo.mimeTypes.join(" or ")}` };
+  }
+  if (!Number.isSafeInteger(value.bytes) || (value.bytes as number) < 1 ||
+      (value.bytes as number) > PARAMS.photo.maxBytes) {
+    return { error: `${label}photo.bytes must be an integer between 1 and ${PARAMS.photo.maxBytes}` };
+  }
+  for (const field of ["widthPx", "heightPx"] as const) {
+    if (!Number.isSafeInteger(value[field]) || (value[field] as number) < 1 ||
+        (value[field] as number) > PARAMS.photo.maxPx) {
+      return { error: `${label}photo.${field} must be an integer between 1 and ${PARAMS.photo.maxPx}` };
+    }
+  }
+  return { value: value as unknown as PhotoMeta };
+}
 
 function validateEvent(value: unknown, index: number, now: number): ValidationResult<IngestEvent> {
   const label = `events[${index}]: `;
@@ -102,6 +128,16 @@ function validateEvent(value: unknown, index: number, now: number): ValidationRe
   }
   if (typeof value.projected !== "boolean" || typeof value.hasPhoto !== "boolean") {
     return { error: `${label}projected and hasPhoto must be booleans` };
+  }
+  if (value.hasPhoto) {
+    const photo = validatePhotoMeta(value.photo, label);
+    if (photo.error) return { error: photo.error };
+  } else if (value.photo !== undefined) {
+    return { error: `${label}photo must be absent when hasPhoto is false` };
+  }
+  if (value.lane !== undefined && value.lane !== null &&
+      !(LANES as readonly string[]).includes(value.lane as string)) {
+    return { error: `${label}lane must be ${LANES.join(", ")} or null` };
   }
 
   const hasImu = value.kind === "paired" || value.kind === "imu";
@@ -163,7 +199,7 @@ export function validateIngestRequest(input: unknown, now = Date.now()): Validat
   const trip = input.trip;
   const tripError = rejectUnknown(
     trip,
-    ["id", "startedAt", "vehicle", "imuActive", "cameraActive", "mountShifts", "pausedS"],
+    ["id", "startedAt", "vehicle", "vehicleType", "imuActive", "cameraActive", "mountShifts", "pausedS"],
     "trip."
   );
   if (tripError) return { error: tripError };
@@ -175,6 +211,10 @@ export function validateIngestRequest(input: unknown, now = Date.now()): Validat
   }
   if (!["car", "bike", "walk", "bench"].includes(trip.vehicle as string)) {
     return { error: "trip.vehicle must be car, bike, walk or bench" };
+  }
+  if (trip.vehicleType !== undefined && trip.vehicleType !== null &&
+      !(VEHICLE_TYPES as readonly string[]).includes(trip.vehicleType as string)) {
+    return { error: `trip.vehicleType must be ${VEHICLE_TYPES.join(", ")} or null` };
   }
   if (typeof trip.imuActive !== "boolean" || typeof trip.cameraActive !== "boolean") {
     return { error: "trip.imuActive and trip.cameraActive must be booleans" };

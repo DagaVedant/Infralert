@@ -103,6 +103,8 @@ export interface TripEvent {
   gyro_peak_dps?: number;
   /** vertical deviation trace around the hit, in g, kept for shape matching */
   imu_window?: number[];
+  /** where the camera placed the hazard (spec 30.1); missing when unknown */
+  lane?: 'left' | 'middle' | 'right' | 'unknown' | null;
 }
 
 export interface Trip {

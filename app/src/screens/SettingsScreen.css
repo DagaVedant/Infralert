@@ -45,6 +45,39 @@
   max-width: 42ch;
 }
 
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  font: var(--t-sub);
+  font-weight: 600;
+}
+
+.settings-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--s3);
+  border-radius: var(--r-sm);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+}
+
+.settings-check {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  font: var(--t-body);
+}
+
+.settings-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+
 .settings-sheet__actions {
   display: flex;
   flex-direction: column;

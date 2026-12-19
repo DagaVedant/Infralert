@@ -1,3 +1,5 @@
+import type { Lane, VehicleType } from "./params.ts";
+
 export type Vehicle = "car" | "bike" | "walk" | "bench";
 export type EventKind = "paired" | "camera" | "imu";
 export type HazardCategory =
@@ -21,6 +23,8 @@ export interface IngestRequest {
     id: string;
     startedAt: string;
     vehicle: Vehicle;
+    /** Spec 30.2: the driver's vehicle profile, used to convert severity. */
+    vehicleType?: VehicleType | null;
     imuActive: boolean;
     cameraActive: boolean;
     mountShifts: number;
@@ -65,6 +69,17 @@ export interface IngestEvent {
   modelClass?: "pothole" | "crack" | null;
   modelConf?: number | null;
   hasPhoto: boolean;
+  /** Required when hasPhoto is true. */
+  photo?: PhotoMeta;
+  /** Spec 30.1: where the camera placed the hazard. */
+  lane?: Lane | null;
+}
+
+export interface PhotoMeta {
+  mimeType: "image/jpeg" | "image/webp";
+  bytes: number;
+  widthPx: number;
+  heightPx: number;
 }
 
 export interface IngestPass {
@@ -103,6 +118,8 @@ export interface HazardSummary {
   lastSeen: string;
   aiVerified: boolean;
   mine: boolean;
+  /** Only set when at least 2 devices agree and they are a majority. */
+  lane: Lane | null;
 }
 
 export interface HazardDetail extends HazardSummary {

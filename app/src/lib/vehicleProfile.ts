@@ -38,6 +38,8 @@ export const SEVERITY_HIGH = 1.5;
 const SEVERITY_RANK: Record<Severity, number> = { low: 0, medium: 1, high: 2 };
 
 const STORAGE_KEY = 'infralert.vehicle.type';
+/** Fired after the vehicle type changes, so a signed-in account can sync it (issue #9). */
+export const VEHICLE_CHANGED = 'infralert:vehicle-changed';
 
 export function isVehicleType(value: unknown): value is VehicleType {
   return typeof value === 'string' && (VEHICLE_TYPES as readonly string[]).includes(value);
@@ -66,6 +68,7 @@ export function setVehicleType(type: VehicleType): void {
   } catch {
     // ignore quota / private mode, the default profile is used instead
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(VEHICLE_CHANGED));
 }
 
 export function getVehicleProfile(type: VehicleType = getVehicleType()): VehicleProfile {

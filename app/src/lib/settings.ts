@@ -17,6 +17,8 @@ export type AppSettings = {
   cameraFovDeg: number;
   /** storage cap for replay recordings */
   replayCapMb: number;
+  /** send a photo with each camera detection, blurred outside the hazard on this phone (issue #6) */
+  sharePhotos: boolean;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   mountHeightCm: 120,
   cameraFovDeg: 60,
   replayCapMb: 200,
+  sharePhotos: false,
 };
 
 export const SETTING_LIMITS = {
@@ -43,6 +46,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 function sanitize(raw: Partial<AppSettings>): AppSettings {
   const s = { ...DEFAULT_SETTINGS };
   if (typeof raw.spokenAlerts === 'boolean') s.spokenAlerts = raw.spokenAlerts;
+  if (typeof raw.sharePhotos === 'boolean') s.sharePhotos = raw.sharePhotos;
   if (raw.distanceUnit === 'metric' || raw.distanceUnit === 'imperial') s.distanceUnit = raw.distanceUnit;
   if (raw.language === 'en' || raw.language === 'es') s.language = raw.language;
   if (typeof raw.mountHeightCm === 'number' && Number.isFinite(raw.mountHeightCm)) {

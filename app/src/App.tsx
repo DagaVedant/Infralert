@@ -4,6 +4,7 @@ import { TabBar } from './components/TabBar';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
+import { startAccountSync } from './lib/accountSync';
 import { BenchScreen } from './screens/BenchScreen';
 import { DemoScreen } from './screens/DemoScreen';
 import { DriveScreen } from './screens/DriveScreen';
@@ -32,6 +33,7 @@ import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen
 
 startReportQueueListener();
 startTripOutboxListener();
+startAccountSync();
 
 const TAB_PREFIXES = ['/map', '/list', '/hazard', '/report', '/reports', '/settings'];
 const showDeveloperTools = import.meta.env.DEV;
