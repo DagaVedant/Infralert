@@ -722,7 +722,7 @@ export const en = {
     streetsEmptyTitle: 'No named streets yet',
     streetsEmptyBody: 'Names fill in as they are found.',
     simulatedLabel: 'Simulated',
-    simulatedNote: 'Simulated. No driver reported these.',
+    simulatedNote: 'No driver reported these.',
     routeShow: 'Plan crew route',
     routeHide: 'Hide crew route',
     routeTitle: 'Suggested crew route',

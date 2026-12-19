@@ -1,3 +1,4 @@
+import { hazards } from './mock';
 import type { PhotonPlace } from '../lib/photon';
 import { cumulativeDistances, type Maneuver, type Route } from '../lib/navigation/valhalla';
 import type { LatLon } from '../lib/geo';
@@ -79,6 +80,8 @@ const route2 = makeRoute(
   [
     { lat: 37.4419, lon: -122.143 },
     { lat: 37.4412, lon: -122.1475 },
+    // passes the sample potholes so route ranking has something to compare
+    { lat: hazards[0]!.lat, lon: hazards[0]!.lon },
     { lat: 37.4408, lon: -122.152 },
     { lat: 37.4422, lon: -122.156 },
     { lat: 37.4441, lon: -122.158 },
@@ -100,7 +103,7 @@ const route2 = makeRoute(
       instruction: 'Turn left onto Powell St',
       verbal: 'Turn left onto Powell St.',
       streetNames: ['Powell St'],
-      beginIndex: 2,
+      beginIndex: 3,
       lengthM: 300,
       timeS: 45,
     },
@@ -109,7 +112,7 @@ const route2 = makeRoute(
       instruction: 'Bear left onto Forest Ave',
       verbal: 'Bear left onto Forest Ave.',
       streetNames: ['Forest Ave'],
-      beginIndex: 3,
+      beginIndex: 4,
       lengthM: 420,
       timeS: 60,
     },
@@ -118,7 +121,7 @@ const route2 = makeRoute(
       instruction: 'Turn right onto Hamilton St',
       verbal: 'Turn right onto Hamilton St.',
       streetNames: ['Hamilton St'],
-      beginIndex: 4,
+      beginIndex: 5,
       lengthM: 300,
       timeS: 45,
     },
@@ -127,7 +130,7 @@ const route2 = makeRoute(
       instruction: 'Arrive at City Hall, Palo Alto',
       verbal: 'Arrive at City Hall, Palo Alto.',
       streetNames: [],
-      beginIndex: 5,
+      beginIndex: 6,
       lengthM: 0,
       timeS: 0,
     },
