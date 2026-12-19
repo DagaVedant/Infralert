@@ -286,7 +286,7 @@ export function TripReviewScreen() {
               active.model_class === 'crack' && active.peak_g === undefined ? strings.category.crack : undefined
             }
             clip={storedClip}
-            illustrativePreview={demoMode}
+            illustrativePreview={demoMode || (!backendConfigured && !localTrip)}
             photo={
               EVENT_PHOTOS[
                 Math.max(0, events.findIndex((e) => e.id === active.id)) % EVENT_PHOTOS.length
