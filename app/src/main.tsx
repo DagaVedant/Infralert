@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
+import { PhoneFrame, shouldFrame } from './components/PhoneFrame';
 import { LANGUAGE_TAG, getSettings } from './lib/settings';
 
 import '@fontsource/overpass/400.css';
@@ -21,8 +22,12 @@ if (!root) throw new Error('Root element missing');
 
 createRoot(root).render(
   <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    {shouldFrame() ? (
+      <PhoneFrame />
+    ) : (
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    )}
   </StrictMode>,
 );
