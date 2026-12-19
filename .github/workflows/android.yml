@@ -1,0 +1,40 @@
+name: Android
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app/android/**', 'app/capacitor.config.ts', '.github/workflows/android.yml']
+  push:
+    tags: ['v*']
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --prefix app
+      - run: npm --prefix app run build
+      - run: npx cap sync android
+        working-directory: app
+      - run: ./gradlew assembleRelease
+        working-directory: app/android
+      - run: mv app/android/app/build/outputs/apk/release/app-release.apk infralert.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: infralert-apk
+          path: infralert.apk
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "$GITHUB_REF_NAME" infralert.apk --title "Infralert $GITHUB_REF_NAME" --notes "Android APK. Signed with a debug key, for sideloading."
+        env:
+          GH_TOKEN: ${{ github.token }}
