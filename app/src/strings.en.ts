@@ -249,6 +249,7 @@ export const en = {
 
   reports: {
     title: 'My reports',
+    sampleTrip: 'Sample trip',
     filterAll: 'All',
     filterDrafts: 'Drafts',
     filterQueued: 'Queued',

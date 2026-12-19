@@ -250,6 +250,7 @@ export const es: Strings = {
 
   reports: {
     title: 'Mis reportes',
+    sampleTrip: 'Viaje de ejemplo',
     filterAll: 'Todos',
     filterDrafts: 'Borradores',
     filterQueued: 'En cola',

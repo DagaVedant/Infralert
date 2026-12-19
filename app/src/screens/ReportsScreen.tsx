@@ -9,7 +9,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
-import { driveOutboxItems, manualReports } from '../data/mock';
+import { driveOutboxItems, manualReports, trips } from '../data/mock';
 import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
@@ -282,6 +282,19 @@ export function ReportsScreen() {
                     </span>
                   )
                 }
+              />
+            ))}
+          </Group>
+        )}
+
+        {backendConfigured ? null : (
+          <Group>
+            {trips.map((trip) => (
+              <Row
+                key={trip.id}
+                title={strings.reports.sampleTrip}
+                subtitle={formatRelativeDate(trip.started_at)}
+                onClick={() => navigate(`/trip/${trip.id}/review`)}
               />
             ))}
           </Group>
