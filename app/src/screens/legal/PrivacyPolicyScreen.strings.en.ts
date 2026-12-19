@@ -1,13 +1,13 @@
 export const privacyPolicyEn = {
   title: 'Privacy policy',
-  age: 'You must be 13 or older to use Infralert. The app does not ask your age or date of birth.',
+  age: 'You must be 13 or older to use Infralert. The app does not ask your age or date of birth. Optional email sign-in asks you to confirm that you are 13 or older.',
   sections: [
     {
       heading: 'What is collected',
       paragraphs: [
         'A report sends the hazard type, the map point you confirm, whether that point is approximate, optional notes, a random id, and a link when you mark the same hazard. The time is stored when the report is saved.',
-        'A vote sends the hazard and your choice of Still there, Fixed, or Not a pothole. Sign-in creates an anonymous account. The app does not ask for your name or phone number.',
-        'When you choose to upload kept events from a trip review, each event sends its time, place, GPS accuracy, heading, speed, a short motion trace, and the camera model guess with its confidence. The whole route, video clips, and photos are never sent.',
+        'A vote sends the hazard and your choice of Still there, Fixed, or Not a pothole. Sign-in creates an anonymous account. The app does not ask for your name or phone number. Email sign-in is optional, as described under Email.',
+        'When you choose to upload kept events from a trip review, each event sends its time, place, GPS accuracy, heading, speed, a short motion trace, the camera model guess with its confidence, and your vehicle type. The whole route and video clips are never sent. A photo is sent only if you turn on Share hazard photos, as described under Photos.',
         'When you choose Share road smoothness on a trip review, the app sends one row for each map square the trip drove through, about 1 km across. A row has the anonymous account id, a random trip id, the square position, the metres driven in it, the number of kept events in it, and how many of those were hard hits. No times, no order of squares, no GPS points, and no motion samples are sent with it.',
         'On this phone, Infralert can store a report draft, unsent reports, the sign-in session, a finished guide flag, your vehicle type, drive trips, detection places, motion samples, incident reports, and short event clips.',
       ],
@@ -16,8 +16,8 @@ export const privacyPolicyEn = {
       heading: 'Photos',
       paragraphs: [
         'The report screen does not collect photos. Reports are sent with no photo attached. Public hazard pages do not include a photo.',
-        'Camera frames are checked on this phone and are not uploaded. Event clips stay on this phone and are not uploaded. An incident report saved after a hard hit keeps one camera frame on this phone only. Sample road pictures shipped with the app are not taken from your camera.',
-        'Supabase keeps a private photo store. This app does not upload report photos. Delete my data removes any photos stored for your account.',
+        'Camera frames are checked on this phone. Share hazard photos in Settings is off unless you turn it on. When it is on, the frame of each camera detection is blurred on this phone everywhere outside the hazard, and only that blurred photo is sent, with the event, when you upload kept events. Event clips stay on this phone and are not uploaded. An incident report saved after a hard hit keeps one camera frame on this phone only. Sample road pictures shipped with the app are not taken from your camera.',
+        'Supabase keeps a private photo store. This app does not upload report photos. Blurred hazard photos are shown only to moderators on the road crew list, through links that stop working after 1 hour. Delete my data removes any photos stored for your account.',
       ],
     },
     {
@@ -31,13 +31,14 @@ export const privacyPolicyEn = {
     {
       heading: 'Email',
       paragraphs: [
-        'Infralert does not collect an email address. You do not type an email to sign in. The account is anonymous.',
+        'Email sign-in is optional and the app works without it. Without it, Infralert does not collect an email address and the account is anonymous.',
+        'If you sign in with email, Supabase stores the address to send the sign-in link and to keep your reports, vehicle type, and settings when you change phones. The address is not shown to anyone and is not used for anything else. Download my data includes it. Delete my data removes it with the account.',
       ],
     },
     {
       heading: 'Where it goes',
       paragraphs: [
-        'Reports, votes, and the anonymous account are stored in Supabase. Report notes stay on your account. They are not shown on the public hazard page.',
+        'Reports, votes, the account, and the settings of a signed-in account are stored in Supabase. Report notes stay on your account. They are not shown on the public hazard page.',
         'The hazard type and place can appear on the community map and in a community download. Drive trips, motion samples, incident reports, and event clips stay on this phone. Only events you choose to upload leave it.',
         'Road smoothness rows are stored in Supabase. The map shows a square only when at least two phones have sent rows for it in the last 90 days, and then only the totals for that square, which are the phone count, the metres driven, the hazard count, and the hard-hit count.',
         'Map tiles for the area you view are requested from OpenFreeMap. If you share a hazard, the page link goes to the app you choose.',

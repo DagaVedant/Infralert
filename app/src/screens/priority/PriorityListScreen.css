@@ -61,3 +61,11 @@
   gap: var(--s2);
   margin: var(--s3) 0;
 }
+
+.priority-photo {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin-top: var(--s2);
+  border-radius: var(--r-sm);
+}

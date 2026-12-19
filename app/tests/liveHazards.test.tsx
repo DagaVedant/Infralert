@@ -174,11 +174,11 @@ describe('hazard detail with real data', () => {
     expect(screen.getByText(`${far.trips + 1} trips from ${far.devices} devices`)).toBeTruthy();
   });
 
-  it('explains a second vote on the same day', async () => {
+  it('explains a second vote within 24 hours', async () => {
     backend.fetchHazard.mockResolvedValue(far);
-    backend.submitVote.mockRejectedValue(new Error('vote already submitted today'));
+    backend.submitVote.mockRejectedValue(new Error('one vote per hazard every 24 hours'));
     show(`/hazard/${far.id}`);
     fireEvent.click(await screen.findByRole('button', { name: 'Still there' }));
-    expect(await screen.findByText('You already voted on this hazard today.')).toBeTruthy();
+    expect(await screen.findByText('You already voted on this hazard in the last 24 hours.')).toBeTruthy();
   });
 });

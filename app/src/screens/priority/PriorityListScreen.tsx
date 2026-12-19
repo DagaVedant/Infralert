@@ -11,7 +11,7 @@ import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
 import { hazards as demoHazards } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
-import { backendConfigured, fetchFixedDays, fetchHazards } from '../../lib/backend';
+import { backendConfigured, fetchCrewPhotos, fetchFixedDays, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import { formatRelativeDate } from '../../lib/format';
 import type { LatLon } from '../../lib/geo';
@@ -90,6 +90,7 @@ export function PriorityListScreen() {
   const [locating, setLocating] = useState(false);
   const [locationFailed, setLocationFailed] = useState(false);
   const [showRoute, setShowRoute] = useState(false);
+  const [photos, setPhotos] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (!live || !backendConfigured) return;
@@ -147,6 +148,18 @@ export function PriorityListScreen() {
       }),
     [all, severity, area, here],
   );
+  // Blurred photos, for moderator accounts only (issue #6). Everyone else gets none.
+  const topIds = useMemo(() => all.slice(0, 100).map(({ hazard }) => Number(hazard.id)), [all]);
+  useEffect(() => {
+    if (!live || !backendConfigured || topIds.length === 0) return;
+    let active = true;
+    void fetchCrewPhotos(topIds).then((found) => {
+      if (active) setPhotos(found);
+    });
+    return () => {
+      active = false;
+    };
+  }, [live, topIds]);
   const stats = useMemo(() => crewStats(all.length, live ? fixedDays : []), [all, live, fixedDays]);
   const route = useMemo(
     () => (showRoute ? planRoute(rows.slice(0, ROUTE_STOPS).map(({ hazard }) => hazard), here) : null),
@@ -268,6 +281,9 @@ export function PriorityListScreen() {
                                 : p.reasonBikeLane(reason.distanceM)}
                             </span>
                           ))}
+                          {photos[hazard.id] ? (
+                            <img className="priority-photo" src={photos[hazard.id]} alt={p.crewPhotoAlt} loading="lazy" />
+                          ) : null}
                         </>
                       }
                       trailing={

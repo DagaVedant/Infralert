@@ -55,7 +55,9 @@ export function voteLabel(choice: VoteChoice): string {
 export function voteErrorMessage(error: unknown): string {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return strings.hazard.voteOffline;
   const message = error instanceof Error ? error.message : '';
-  if (message.includes('already submitted')) return strings.hazard.voteAlready;
+  if (message.includes('already submitted') || message.includes('one vote per hazard')) {
+    return strings.hazard.voteAlready;
+  }
   if (message.includes('not votable')) return strings.hazard.voteNotVotable;
   if (message.includes('rate limit')) return strings.hazard.voteLimit;
   return strings.hazard.voteError;

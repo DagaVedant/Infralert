@@ -9,6 +9,8 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Skeleton } from '../components/Skeleton';
 import { frameIntervalMs } from '../lib/vision/powerSaver';
+import { savePhoto } from '../lib/hazardPhotos';
+import { blurVideoFrame } from '../lib/photoBlur';
 import { lightingFromLuma, mountProblem, type Lighting, type MountProblem } from '../lib/vision/frameStats';
 import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
@@ -411,6 +413,12 @@ export function DriveScreen() {
         lighting: lightingRef.current,
       };
       addEvent(event);
+      if (settings.sharePhotos && event.detection_box) {
+        // Blurred outside the hazard right away; the sharp frame is never stored (issue #6).
+        void blurVideoFrame(videoRef.current, event.detection_box)
+          .then((photo) => (photo ? savePhoto({ eventId, ...photo }) : undefined))
+          .catch(() => undefined);
+      }
       setLiveAnnounce(strings.drive.ahead(strings.category[current.category], formatDistance(0)));
     }
     hadDetectionRef.current = Boolean(current);
