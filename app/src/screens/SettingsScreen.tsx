@@ -194,7 +194,10 @@ export function SettingsScreen() {
                 key={key}
                 title={label}
                 subtitle={
-                  <span className="settings-status">{permissionStatusText(status)}</span>
+                  <>
+                    <span className="settings-status">{permissionStatusText(status)}</span>
+                    {status === 'off' ? <div>{strings.settings.permissionChangeHint}</div> : null}
+                  </>
                 }
               />
             );

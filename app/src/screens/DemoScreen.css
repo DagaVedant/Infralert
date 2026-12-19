@@ -336,3 +336,15 @@
   font: var(--t-foot);
   color: var(--muted);
 }
+
+.demo-guided {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.demo-guided__progress {
+  font-size: 13px;
+  opacity: 0.8;
+}

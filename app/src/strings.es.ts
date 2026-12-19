@@ -282,6 +282,7 @@ export const es: Strings = {
     bench: 'Modo banco de pruebas',
     moderator: 'Moderador',
     groupPermissions: 'Permisos',
+    permissionChangeHint: 'Cámbialo en la app Ajustes del teléfono.',
     groupDrive: 'Conducción',
     groupStorage: 'Almacenamiento',
     groupYourData: 'Tus datos',
@@ -1069,6 +1070,9 @@ export const es: Strings = {
     start: 'Iniciar demo guiada',
     stop: 'Detener demo guiada',
     simulatedTag: 'Simulado',
+    next: 'Continuar',
+    done: 'Listo',
+    progress: (current: number, total: number) => `Paso ${current} de ${total}`,
     steps: {
       crowd: {
         title: 'Reportes de la comunidad',
