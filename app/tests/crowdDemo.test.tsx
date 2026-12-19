@@ -41,7 +41,7 @@ describe('crowd demo', () => {
     {
       render(<MemoryRouter><DemoScreen /></MemoryRouter>);
       fireEvent.click(screen.getByRole('button', { name: 'Start guided demo' }));
-      const titles = ['Crowd reports', 'Asking for access', 'Drive alert', 'Route choice', 'Incident report'];
+      const titles = ['Crowd reports', 'Drive alert', 'Route choice', 'Incident report'];
       for (const title of titles) {
         expect(screen.getByRole('heading', { name: title })).toBeTruthy();
         expect(screen.getByText('Simulated', { exact: true })).toBeTruthy();

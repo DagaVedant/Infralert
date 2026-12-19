@@ -282,6 +282,7 @@ export const es: Strings = {
     bench: 'Modo banco de pruebas',
     moderator: 'Moderador',
     groupPermissions: 'Permisos',
+    permissionChangeHint: 'Cámbialo en la app Ajustes del teléfono.',
     groupDrive: 'Conducción',
     groupStorage: 'Almacenamiento',
     groupYourData: 'Tus datos',
@@ -1072,19 +1073,10 @@ export const es: Strings = {
     next: 'Continuar',
     done: 'Listo',
     progress: (current: number, total: number) => `Paso ${current} de ${total}`,
-    asks: [
-      { title: 'Cámara', why: 'Infralert usa la cámara para buscar baches y grietas mientras conduces.' },
-      { title: 'Ubicación', why: 'Infralert usa tu ubicación para marcar cada peligro en el mapa y avisarte de los que vienen.' },
-      { title: 'Movimiento', why: 'Infralert usa los sensores de movimiento para sentir el golpe cuando pasas por algo.' },
-    ],
     steps: {
       crowd: {
         title: 'Reportes de la comunidad',
         body: 'Conductores simulados envían reportes de baches. El mapa une los reportes repetidos en un solo punto.',
-      },
-      permissions: {
-        title: 'Pedir acceso',
-        body: 'Infralert pide acceso cuando empiezas a conducir, nunca al abrir la app. Una pantalla corta como esta explica el motivo, con un solo botón que abre la solicitud del sistema. Puedes decir que no y seguir usando el mapa.',
       },
       alert: {
         title: 'Alerta de conducción',

@@ -411,16 +411,6 @@ export function DemoScreen() {
               {strings.guidedDemo.progress(GUIDED_STEPS.indexOf(guided) + 1, GUIDED_STEPS.length)}
             </p>
             <p>{strings.guidedDemo.steps[guided].body}</p>
-            {guided === 'permissions' ? (
-              <ul className="demo-guided__asks">
-                {strings.guidedDemo.asks.map((ask) => (
-                  <li key={ask.title}>
-                    <strong>{ask.title}</strong>
-                    <span>{ask.why}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
             <Button variant="primary" size="sm" onClick={() => setGuided(nextGuidedStep(guided))}>
               {nextGuidedStep(guided) ? strings.guidedDemo.next : strings.guidedDemo.done}
             </Button>

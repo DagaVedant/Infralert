@@ -281,6 +281,7 @@ export const en = {
     bench: 'Bench mode',
     moderator: 'Moderator',
     groupPermissions: 'Permissions',
+    permissionChangeHint: 'Change this in your phone Settings app.',
     groupDrive: 'Drive',
     groupStorage: 'Storage',
     groupYourData: 'Your data',
@@ -1056,19 +1057,10 @@ export const en = {
     next: 'Continue',
     done: 'Done',
     progress: (current: number, total: number) => `Step ${current} of ${total}`,
-    asks: [
-      { title: 'Camera', why: 'Infralert uses the camera to look for potholes and cracks while you drive.' },
-      { title: 'Location', why: 'Infralert uses your location to place each hazard on the map and warn you about ones ahead.' },
-      { title: 'Motion', why: 'Infralert uses motion sensors to feel the jolt when you hit something.' },
-    ],
     steps: {
       crowd: {
         title: 'Crowd reports',
         body: 'Simulated drivers send pothole reports. The map merges repeat reports into one spot.',
-      },
-      permissions: {
-        title: 'Asking for access',
-        body: 'Infralert asks when you start a drive, never at launch. A short screen like this explains why, with one button that opens the system request. You can say no and still use the map.',
       },
       alert: {
         title: 'Drive alert',

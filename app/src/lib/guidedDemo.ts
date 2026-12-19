@@ -1,5 +1,5 @@
 /** Order of the guided demo. The person moves on with Continue, nothing advances by itself. */
-export const GUIDED_STEPS = ['crowd', 'permissions', 'alert', 'route', 'incident'] as const;
+export const GUIDED_STEPS = ['crowd', 'alert', 'route', 'incident'] as const;
 export type GuidedStep = (typeof GUIDED_STEPS)[number];
 
 /** The step after `step`, the first step when none is running, or null when the demo is done. */

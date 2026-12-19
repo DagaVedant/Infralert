@@ -348,18 +348,3 @@
   font-size: 13px;
   opacity: 0.8;
 }
-
-.demo-guided__asks {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.demo-guided__asks li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
