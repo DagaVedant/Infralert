@@ -5,6 +5,7 @@ import './PhoneFrame.css';
 const W = 390;
 const H = 844;
 const BEZEL = 12;
+const STATUS_H = 44;
 const MARGIN = 32;
 
 /** Wide, mouse-driven screens get the app inside a phone, everything else gets the app itself. */
@@ -42,7 +43,7 @@ export function PhoneFrame() {
           title={strings.app.phoneFrameTitle}
           src={src}
           allow="camera; geolocation"
-          style={{ width: W, height: H }}
+          style={{ width: W, height: H - STATUS_H }}
         />
         <span className="phone-island" aria-hidden="true" />
       </div>

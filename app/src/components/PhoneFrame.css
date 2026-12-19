@@ -20,6 +20,9 @@
 .phone-screen {
   display: block;
   border: 0;
+  /* status area so the island never covers the app */
+  border-top: 44px solid var(--surface);
+  box-sizing: content-box;
   border-radius: 50px;
   background: #fff;
 }
