@@ -382,19 +382,19 @@ export const en = {
       {
         key: 'camera' as const,
         title: 'Camera',
-        why: 'Looks for potholes and cracks while you drive. Video stays on the phone.',
+        why: 'Infralert uses the camera to look for potholes and cracks while you drive. Video stays on your phone.',
         denied: 'If blocked, open your browser site settings, allow Camera and reload. Manual reports still work.',
       },
       {
         key: 'motion' as const,
         title: 'Motion',
-        why: 'Feels the jolt when you hit something.',
+        why: 'Infralert uses motion sensors to feel the jolt when you hit something.',
         denied: 'If blocked, on iPhone close the tab, reopen Infralert and tap Start again. Camera detection still works.',
       },
       {
         key: 'location' as const,
         title: 'Location',
-        why: 'Puts each hazard on the map and warns you about ones ahead.',
+        why: 'Infralert uses your location to place each hazard on the map and warn you about ones ahead.',
         denied: 'If blocked, allow Location in your browser and phone settings. You can still place a report on the map by hand.',
       },
     ],
@@ -1053,10 +1053,22 @@ export const en = {
     start: 'Start guided demo',
     stop: 'Stop guided demo',
     simulatedTag: 'Simulated',
+    next: 'Continue',
+    done: 'Done',
+    progress: (current: number, total: number) => `Step ${current} of ${total}`,
+    asks: [
+      { title: 'Camera', why: 'Infralert uses the camera to look for potholes and cracks while you drive.' },
+      { title: 'Location', why: 'Infralert uses your location to place each hazard on the map and warn you about ones ahead.' },
+      { title: 'Motion', why: 'Infralert uses motion sensors to feel the jolt when you hit something.' },
+    ],
     steps: {
       crowd: {
         title: 'Crowd reports',
         body: 'Simulated drivers send pothole reports. The map merges repeat reports into one spot.',
+      },
+      permissions: {
+        title: 'Asking for access',
+        body: 'Infralert asks when you start a drive, never at launch. A short screen like this explains why, with one button that opens the system request. You can say no and still use the map.',
       },
       alert: {
         title: 'Drive alert',

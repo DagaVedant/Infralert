@@ -13,7 +13,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { severityLabel, strings } from '../strings';
 import { CrowdSim, type SimLogEntry, type SimTally, type SimVehicleState } from '../lib/sim/crowdSim';
 import { formatDuration } from '../lib/format';
-import { GUIDED_STEP_MS, nextGuidedStep, type GuidedStep } from '../lib/guidedDemo';
+import { GUIDED_STEPS, nextGuidedStep, type GuidedStep } from '../lib/guidedDemo';
 import { toSimHazards, type SimHazard } from './dev/demoSim';
 import './DemoScreen.css';
 
@@ -85,13 +85,9 @@ export function DemoScreen() {
     runningRef.current = running;
   }, [running]);
 
-  // Guided demo: only the crowd step runs the simulator; each step ends after GUIDED_STEP_MS.
+  // Guided demo: only the crowd step runs the simulator. The person moves on with Continue.
   useEffect(() => {
     setRunning(guided === 'crowd');
-    if (!guided) return;
-    const timer = window.setTimeout(() => setGuided(nextGuidedStep(guided)), GUIDED_STEP_MS);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guided]);
 
   useEffect(() => {
@@ -411,7 +407,23 @@ export function DemoScreen() {
           <section className="demo-guided" aria-live="polite">
             <p className="demo-sim-label">{strings.guidedDemo.simulatedTag}</p>
             <h2>{strings.guidedDemo.steps[guided].title}</h2>
+            <p className="demo-guided__progress">
+              {strings.guidedDemo.progress(GUIDED_STEPS.indexOf(guided) + 1, GUIDED_STEPS.length)}
+            </p>
             <p>{strings.guidedDemo.steps[guided].body}</p>
+            {guided === 'permissions' ? (
+              <ul className="demo-guided__asks">
+                {strings.guidedDemo.asks.map((ask) => (
+                  <li key={ask.title}>
+                    <strong>{ask.title}</strong>
+                    <span>{ask.why}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <Button variant="primary" size="sm" onClick={() => setGuided(nextGuidedStep(guided))}>
+              {nextGuidedStep(guided) ? strings.guidedDemo.next : strings.guidedDemo.done}
+            </Button>
           </section>
         ) : null}
       </div>
