@@ -3,7 +3,6 @@ import type {
   EventShape,
   Hazard,
   ManualReport,
-  OutboxStats,
   Severity,
   Trip,
   Vehicle,
@@ -344,13 +343,6 @@ export const manualReports: ManualReport[] = [
     error: 'Network timed out',
   },
 ];
-
-export const outboxStats: OutboxStats = {
-  pending: 2,
-  failed: 1,
-  last_sync: '2025-12-08T18:45:00Z',
-  size_kb: 186,
-};
 
 export const liveTrace = generateImuSamples(99, 80, 'pothole');
 

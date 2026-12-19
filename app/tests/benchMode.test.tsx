@@ -21,7 +21,7 @@ describe('bench mode', () => {
     expect(screen.getByText('Bench mode: test events, not uploaded')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Inject bump' }));
     expect(screen.getByText('Synthetic bump')).toBeTruthy();
-    expect(screen.getByText('Rise then drop, longer than a spike, so it is a bump.')).toBeTruthy();
+    expect(screen.getByText('Rise then drop, longer than a spike, so a bump.')).toBeTruthy();
   });
 
   it('turns a tap on the phone into an event with the speed gate off', async () => {

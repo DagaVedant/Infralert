@@ -1074,63 +1074,6 @@ button.row:hover {
   padding: var(--s4) 0;
 }
 
-.hazard-block {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s3);
-}
-
-.hazard-block__diamond {
-  flex: none;
-  width: 136px;
-  opacity: 0;
-  transform: translateX(-12px);
-}
-
-.hazard-block__diamond.show {
-  opacity: 1;
-  transform: translateX(0);
-  transition:
-    opacity var(--d-mid) var(--ease),
-    transform var(--d-mid) var(--ease);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hazard-block__diamond.show {
-    transition: none;
-  }
-}
-
-.hazard-block__gauge {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.ahead-copy {
-  margin-top: var(--s4);
-  text-align: center;
-}
-
-.ahead-copy__text {
-  font-weight: 800;
-  font-size: 26px;
-  line-height: 1.15;
-}
-
-.ahead-copy__meta {
-  font-size: 15px;
-  margin-top: 6px;
-  color: color-mix(in srgb, var(--on-sign) 90%, transparent);
-}
-
-.ahead-copy__sev {
-  font-weight: 800;
-}
-
 .hold-stop {
   flex: none;
   width: 100%;

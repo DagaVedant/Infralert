@@ -884,9 +884,9 @@ export const es: Strings = {
       bike: 'Bicicleta',
     },
     alertsFrom: {
-      low: 'Avisa de cada peligro confirmado',
-      medium: 'Avisa de peligros medios y altos',
-      high: 'Avisa solo de peligros altos',
+      low: 'Todos los peligros',
+      medium: 'Medios y altos',
+      high: 'Solo altos',
     },
     saved: (name: string) => `Vehículo cambiado a ${name}.`,
     done: 'Listo',

@@ -160,16 +160,6 @@
   gap: var(--s3);
   padding-bottom: var(--s4);
 }
-
-.onboarding-actions__row {
-  display: flex;
-  gap: var(--s3);
-}
-
-.onboarding-actions__row .btn {
-  flex: 1;
-}
-
 @media (min-width: 900px) {
   .onboarding-screen .screen-scroll {
     max-width: 480px;

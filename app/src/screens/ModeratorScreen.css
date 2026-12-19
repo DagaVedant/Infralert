@@ -1,20 +1,6 @@
 .moderator-screen .screen-scroll {
   gap: var(--s5);
 }
-
-.moderator-actions {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  justify-content: flex-end;
-  max-width: 220px;
-}
-
-.moderator-actions .btn {
-  width: auto;
-  flex: none;
-}
-
 .moderator-toast {
   display: flex;
   align-items: center;
