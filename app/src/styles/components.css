@@ -535,7 +535,7 @@ button.row:hover {
 .chip-row {
   display: flex;
   gap: var(--s2);
-  overflow-x: auto;
+  flex-wrap: wrap;
   padding: var(--s1) var(--s4) var(--s1) 0;
   -webkit-overflow-scrolling: touch;
 }

@@ -1,7 +1,7 @@
-import * as ort from 'onnxruntime-web/wasm';
-import modelUrl from '../../../../model/artifacts/infralert_y11s_fp32.onnx?url';
-import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
-import wasmMjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
+import * as ort from 'onnxruntime-web/webgpu';
+import modelUrl from '../../../../model/artifacts/infralert_y11s_fp16.onnx?url';
+import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import wasmMjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import { decodeYoloOutput, MODEL_SIZE } from './modelPostprocess';
 
 type WorkerRequest =
@@ -27,10 +27,13 @@ async function initialize(): Promise<void> {
   initializing ??= (async () => {
     ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: wasmMjsUrl };
-    session = await ort.InferenceSession.create(modelUrl, {
-      executionProviders: ['wasm'],
-      graphOptimizationLevel: 'all',
-    });
+    const create = (provider: 'webgpu' | 'wasm') =>
+      ort.InferenceSession.create(modelUrl, {
+        executionProviders: [provider],
+        graphOptimizationLevel: 'all',
+      });
+    // the GPU is about ten times faster, the CPU path covers phones that cannot run it
+    session = await create('webgpu').catch(() => create('wasm'));
   })();
   await initializing;
 }
