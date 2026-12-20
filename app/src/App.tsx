@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
-import { simulatedData } from './lib/backend';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
@@ -23,7 +22,6 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { TripReviewScreen } from './screens/TripReviewScreen';
 import { HowItWorksScreen } from './screens/HowItWorksScreen';
 import { AssistantScreen } from './screens/AssistantScreen';
-import { strings } from './strings';
 import { LicensesScreen } from './screens/legal/LicensesScreen';
 import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
 import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
@@ -59,7 +57,6 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <div className="app-column">
-        {simulatedData ? <p className="app-simulated">{strings.app.simulatedBanner}</p> : null}
         <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
           <Outlet />
         </main>

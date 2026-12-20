@@ -49,6 +49,13 @@ function markerText(h: Hazard): string {
 }
 
 
+/** Where most hazards are (median), so one far off report cannot move the view away from the rest. */
+export function crowdCenter(items: { lat: number; lon: number }[]): [number, number] {
+  if (items.length === 0) return [ORIGIN.lon, ORIGIN.lat];
+  const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1]!;
+  return [middle(items.map((h) => h.lon)), middle(items.map((h) => h.lat))];
+}
+
 export function MapScreen() {
   const state = useDemoState();
   const live = isLive(state) && backendConfigured;
@@ -101,7 +108,8 @@ export function MapScreen() {
     );
   };
 
-  const firstHazard = data[0];
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
@@ -113,17 +121,23 @@ export function MapScreen() {
       const map = new maplibregl.Map({
         container: mapRef.current,
         style,
-        center: firstHazard ? [firstHazard.lon, firstHazard.lat] : [ORIGIN.lon, ORIGIN.lat],
+        center: crowdCenter(dataRef.current),
         zoom: 13.2,
         attributionControl: { compact: true },
       });
       mapInstance.current = map;
 
+      // zoomed out, the words under neighbouring markers pile up, so only the signs show
+      const showLabels = () => map.getContainer().classList.toggle('map-canvas--labels', map.getZoom() >= 15);
+      map.on('zoom', showLabels);
+      showLabels();
+
       map.on('error', () => {
         if (!cancelled) setMapFailed(true);
       });
 
-      map.on('load', () => {
+      // not 'load', which also waits for every tile and left the map without markers on a slow network
+      map.on('style.load', () => {
         if (!cancelled) setMapReady(true);
       });
     } catch {
@@ -136,7 +150,7 @@ export function MapScreen() {
       mapInstance.current?.remove();
       mapInstance.current = null;
     };
-  }, [loading, empty, error, firstHazard]);
+  }, [loading, empty, error]);
 
   // Road smoothness: colored cells from server totals, refreshed when the view stops moving.
   useEffect(() => {
@@ -356,7 +370,6 @@ export function MapScreen() {
             title={`${strings.category[h.category]}, ${severityLabel(h.severity)}, ${statusLabel(h)}${h.distance_m === undefined ? '' : `, ${formatDistance(h.distance_m)}`}`}
           />
         ))}
-        <p className="map-sheet__note">{strings.app.communityNote}</p>
         {offline ? (
           <p className="map-sheet__note">
             {strings.map.offlineTitle}. {remote.cachedAt ? `${strings.map.cachedAge(minutesAgo(remote.cachedAt))}. ` : ''}

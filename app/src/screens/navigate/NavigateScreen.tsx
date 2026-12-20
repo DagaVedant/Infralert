@@ -502,7 +502,6 @@ export function NavigateScreen() {
               {rerouting ? t.recalculating : next?.maneuver.instruction ?? activeRoute.maneuvers[0]?.instruction}
             </span>
           </div>
-          {simulated ? <span className="nav-badge">{t.simulated}</span> : null}
         </div>
         <div className="sr-only" aria-live="polite">{announce}</div>
 

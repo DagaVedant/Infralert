@@ -24,8 +24,15 @@ export const categoryPaths: Record<HazardCategory, string> = {
 const ICON_ATTRS =
   'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
+// Ukraine road sign 1.12 (dip or pothole), public domain, "UA road sign 1.12.svg" on Wikimedia Commons.
+const POTHOLE_SIGN =
+  '<image class="pothole-sign" href="/signs/pothole.svg" x="1" y="2.5" width="26" height="23"/>';
+
 /** Bare pictogram, for pickers and lists that do not show severity. */
 export function categoryIconSvg(category: HazardCategory): string {
+  if (category === 'pothole') {
+    return `<svg viewBox="0 0 28 28" width="100%" height="100%" aria-hidden="true">${POTHOLE_SIGN}</svg>`;
+  }
   return `<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" ${ICON_ATTRS}>${categoryPaths[category]}</svg>`;
 }
 
@@ -51,6 +58,18 @@ export function hazardBadgeSvg(category: HazardCategory, status: HazardStatus, s
   const tone = filled
     ? { ring: base.ring, fill: base.ring, ink: 'var(--on-accent)' }
     : gone ? base : { ring: base.ring, fill: 'var(--surface)', ink: base.ink };
+  if (category === 'pothole') {
+    // Severity is written beside the sign. Status shows as a dashed ring, fading or gray.
+    const look = gone ? ' style="filter:grayscale(1)"' : status === 'possibly_fixed' ? ' opacity="0.5"' : '';
+    const ring =
+      status === 'candidate'
+        ? '<circle cx="14" cy="15" r="13.5" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3.2 2.4"/>'
+        : '';
+    return (
+      `<svg viewBox="0 0 28 28" width="100%" height="100%" overflow="visible" aria-hidden="true"${look} data-fill="${status === 'confirmed' ? 'filled' : 'hollow'}">` +
+      `${ring}${POTHOLE_SIGN}</svg>`
+    );
+  }
   const dashed = status === 'candidate' ? ' stroke-dasharray="3.2 2.4"' : '';
   const fade = status === 'possibly_fixed' ? ' opacity="0.5"' : '';
   return (

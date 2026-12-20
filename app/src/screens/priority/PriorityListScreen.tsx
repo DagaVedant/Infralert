@@ -251,7 +251,6 @@ export function PriorityListScreen() {
                 <dd>{p.medianDays(stats.medianDaysToFix)}</dd>
               </div>
             </dl>
-            {live ? null : <p className="priority-note">{p.statsSimulated}</p>}
 
             <p className="priority-count">{p.count(rows.length, all.length)}</p>
 

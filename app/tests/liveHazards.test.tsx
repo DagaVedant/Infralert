@@ -17,8 +17,11 @@ const markers = vi.hoisted(() => [] as HTMLElement[]);
 vi.mock('maplibre-gl', () => {
   class FakeMap {
     on(event: string, done: () => void) {
-      if (event === 'load') queueMicrotask(done);
+      if (event === 'style.load') queueMicrotask(done);
       return this;
+    }
+    getContainer() {
+      return document.createElement('div');
     }
     flyTo() {}
     remove() {}
@@ -180,5 +183,13 @@ describe('hazard detail with real data', () => {
     show(`/hazard/${far.id}`);
     fireEvent.click(await screen.findByRole('button', { name: 'Still there' }));
     expect(await screen.findByText('You already voted on this hazard in the last 24 hours.')).toBeTruthy();
+  });
+});
+
+describe('map center', () => {
+  it('stays with the crowd when one report is far away', async () => {
+    const { crowdCenter } = await import('../src/screens/MapScreen');
+    const crowd = [0, 1, 2].map((i) => ({ lat: 37.44 + i / 1000, lon: -122.14 }));
+    expect(crowdCenter([{ lat: 40, lon: -75 }, ...crowd])[0]).toBeCloseTo(-122.14);
   });
 });

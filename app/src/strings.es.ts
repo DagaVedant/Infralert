@@ -2,11 +2,9 @@ import type { Strings } from './strings.en';
 
 export const es: Strings = {
   app: {
-    communityNote: 'Reportado por la comunidad. Puede estar incompleto.',
     imuTrace: 'Traza IMU',
     phoneFrameTitle: 'Infralert en un telefono',
     viewLabel: 'Ver',
-    simulatedBanner: 'Datos simulados',
   },
 
   tabs: {
@@ -694,7 +692,6 @@ export const es: Strings = {
     statsLabel: 'Estadísticas de reparación de peligros',
     medianDays: (days: number | null) =>
       days === null ? 'Ninguno todavía' : `${Number(days.toFixed(1))} día${days === 1 ? '' : 's'}`,
-    statsSimulated: 'Datos simulados',
     rowTitle: (rank: number, category: string, severity: string) => `${rank}. ${category}, ${severity}`,
     rowDetail: (trips: number, firstSeen: string) =>
       `${trips} viaje${trips === 1 ? '' : 's'}, visto por primera vez el ${firstSeen}`,

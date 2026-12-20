@@ -106,16 +106,6 @@ ol {
   background: var(--bg);
 }
 
-.app-simulated {
-  margin: 0;
-  padding: 6px 12px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--muted);
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
 .app-main {
   flex: 1;
   min-height: 0;

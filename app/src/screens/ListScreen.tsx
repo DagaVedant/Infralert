@@ -86,7 +86,6 @@ export function ListScreen() {
         {!loading && !error ? (
           <p className="map-sheet__note">{sortedByDistance ? strings.list.sortDistance : strings.list.noLocation}</p>
         ) : null}
-        <p className="map-sheet__note">{strings.app.communityNote}</p>
 
         {offline ? (
           <Banner variant="offline">

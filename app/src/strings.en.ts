@@ -1,10 +1,8 @@
 export const en = {
   app: {
-    communityNote: 'Community reported. May be incomplete.',
     imuTrace: 'IMU trace',
     phoneFrameTitle: 'Infralert on a phone',
     viewLabel: 'View',
-    simulatedBanner: 'Simulated data',
   },
 
   tabs: {
@@ -693,7 +691,6 @@ export const en = {
     statsLabel: 'Hazard fix stats',
     medianDays: (days: number | null) =>
       days === null ? 'None yet' : `${Number(days.toFixed(1))} day${days === 1 ? '' : 's'}`,
-    statsSimulated: 'Simulated data',
     rowTitle: (rank: number, category: string, severity: string) => `${rank}. ${category}, ${severity}`,
     rowDetail: (trips: number, firstSeen: string) =>
       `${trips} trip${trips === 1 ? '' : 's'}, first seen ${firstSeen}`,

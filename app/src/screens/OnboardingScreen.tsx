@@ -1,4 +1,3 @@
-import { categoryPaths } from '../components/hazardIcons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
@@ -66,22 +65,7 @@ function OnboardingArt({ step }: { step: number }) {
         >
           {ART.tagline}
         </text>
-        <polygon
-          points="236,28 292,84 236,140 180,84"
-          fill="var(--warn)"
-          stroke="var(--ink)"
-          strokeWidth="3"
-        />
-        <g
-          transform="translate(209.6 59.6) scale(2.2)"
-          color="var(--ink)"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          dangerouslySetInnerHTML={{ __html: categoryPaths.pothole }}
-        />
+        <image href="/signs/pothole.svg" x="180" y="34" width="112" height="99" />
       </svg>
     );
   }

@@ -745,7 +745,6 @@ button.row:hover {
 }
 
 .map-marker {
-  position: relative;
   width: 28px;
   height: 28px;
   display: flex;
@@ -757,6 +756,12 @@ button.row:hover {
   padding: 0;
   box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 16%, transparent);
   color: var(--ink);
+}
+
+/* the sign has its own outline, so no round shadow behind it */
+.map-marker:has(.pothole-sign) {
+  box-shadow: none;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--ink) 30%, transparent));
 }
 
 .map-marker::before {
@@ -783,6 +788,10 @@ button.row:hover {
 .map-marker--unrated {
   width: 26px;
   height: 26px;
+}
+
+.map-canvas:not(.map-canvas--labels) .map-marker__label {
+  display: none;
 }
 
 .map-marker__label {
