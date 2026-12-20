@@ -34,7 +34,7 @@ import { useRainWarning } from '../lib/weather';
 import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
 import { spokenMeters } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
-import { backendConfigured } from '../lib/backend';
+import { backendConfigured, simulatedData } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
@@ -145,11 +145,8 @@ export function DriveScreen() {
   const [dimmed, setDimmed] = useState(false);
   const [cameraDetection, setCameraDetection] = useState<CameraDetection | null>(null);
   const [motionSamples, setMotionSamples] = useState<number[]>([]);
-  const [liveDurationS, setLiveDurationS] = useState(0);
   const [liveEventCount, setLiveEventCount] = useState(0);
-  const [currentSpeedKmh, setCurrentSpeedKmh] = useState<number | null>(null);
   const [motionAvailable, setMotionAvailable] = useState(false);
-  const [locationAvailable, setLocationAvailable] = useState(false);
   const [incidentCount, setIncidentCount] = useState(0);
   const [imuTooSlow, setImuTooSlow] = useState(false);
   const [hazardAlert, setHazardAlert] = useState<{ hazard: Hazard; distanceM: number; seq: number } | null>(null);
@@ -217,7 +214,8 @@ export function DriveScreen() {
   }, [cameraStarted]);
 
   useEffect(() => {
-    if (!cameraStarted || phase !== 'watching') {
+    // the public demo keeps the footage visible, real drives dim to save battery and attention
+    if (!cameraStarted || phase !== 'watching' || simulatedData) {
       setDimmed(false);
       return;
     }
@@ -441,13 +439,16 @@ export function DriveScreen() {
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
+  // laptops have no motion sensor, so the labeled web demo replays a sample trace
   useEffect(() => {
-    if (phase !== 'watching' || demoMode) return;
+    if (!simulatedData || motionAvailable || phase !== 'watching') return;
+    let i = 0;
     const timer = window.setInterval(() => {
-      setLiveDurationS(Math.max(0, Math.floor((Date.now() - startedAtRef.current) / 1000)));
-    }, 1000);
+      const next = liveTrace[i++ % liveTrace.length];
+      setMotionSamples((prev) => [...prev.slice(-63), next]);
+    }, 80);
     return () => window.clearInterval(timer);
-  }, [phase, demoMode]);
+  }, [motionAvailable, phase]);
 
   useEffect(() => {
     if (phase !== 'calibrating') return;
@@ -619,11 +620,9 @@ export function DriveScreen() {
       headingRef.current = null;
       lastFixRef.current = null;
       alerterRef.current.reset();
-      setLiveDurationS(0);
       setMotionSamples([]);
       setCameraDetection(null);
       setMotionAvailable(false);
-      setLocationAvailable(false);
 
       void motionPermission.then((motionGranted) => {
         if (!driveAliveRef.current) return;
@@ -708,7 +707,6 @@ export function DriveScreen() {
               lon: position.coords.longitude,
             };
             accuracyRef.current = position.coords.accuracy;
-            setLocationAvailable(true);
             locationWatchRef.current = navigator.geolocation.watchPosition(
               (next) => {
                 if (!driveAliveRef.current) return;
@@ -724,13 +722,11 @@ export function DriveScreen() {
                 currentLocationRef.current = point;
                 accuracyRef.current = next.coords.accuracy;
                 speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
-                setCurrentSpeedKmh(speedRef.current);
                 onFix(next.coords.latitude, next.coords.longitude, speedRef.current, next.coords.heading);
               },
               () => {
                 if (!driveAliveRef.current) return;
                 speedRef.current = null;
-                setCurrentSpeedKmh(null);
               },
               { enableHighAccuracy: true, maximumAge: 2_000 },
             );
@@ -741,7 +737,6 @@ export function DriveScreen() {
           },
           () => {
             if (!driveAliveRef.current) return;
-            setLocationAvailable(false);
             markSensorMissing('location');
           },
           { enableHighAccuracy: true, maximumAge: 10_000, timeout: 10_000 },
@@ -881,10 +876,17 @@ export function DriveScreen() {
   }
 
   return (
-    <div className="screen drive-screen">
+    <div className={`screen drive-screen drive-screen--${phase}`}>
       <div className="drive-body">
+        <div className="drive-view">
         <div className={`drive-camera-frame${cameraStarted ? ' is-active' : ''}`}>
+          <div className="drive-camera-layer">
           <video
+            onLoadedMetadata={(e) => {
+              const { videoWidth, videoHeight, parentElement } = e.currentTarget;
+              // the layer keeps the video's shape so detection boxes line up after cropping
+              if (videoHeight) parentElement?.style.setProperty('--ar', String(videoWidth / videoHeight));
+            }}
             ref={videoRef}
             className="drive-camera-preview"
             muted
@@ -892,12 +894,6 @@ export function DriveScreen() {
             aria-label={cameraStarted ? strings.drive.cameraPreview : undefined}
             aria-hidden={!cameraStarted}
           />
-          {cameraStarted ? (
-            <svg className="drive-mount-guide" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="40" x2="160" y2="40" />
-              <path d="M62 40 L10 90 M98 40 L150 90" />
-            </svg>
-          ) : null}
           {cameraStarted && cameraDetection ? (
             <div
               className="drive-detection-box"
@@ -910,10 +906,41 @@ export function DriveScreen() {
               aria-hidden="true"
             />
           ) : null}
+          </div>
         </div>
-        {cameraStarted && phase !== 'watching' ? (
-          <p className="drive-ready__body">{driveQualityStrings.mountGuide}</p>
-        ) : null}
+          {phase === 'watching' || phase === 'paused' ? (
+            <div className={`hazard-zone${passenger ? '' : ' hazard-zone--locked'}`}>
+              {!demoMode && hazardAlert ? (
+                <AlertPill
+                  autoExpandSignal={hazardAlert.seq}
+                  title={strings.drive.ahead(
+                    strings.category[hazardAlert.hazard.category],
+                    severityLabel(hazardAlert.hazard.severity),
+                  )}
+                  distance={formatDistance(hazardAlert.distanceM)}
+                  lane={strings.drive.unknownValue}
+                  distanceLabel={strings.drive.distanceLabel}
+                  laneLabel={strings.drive.laneLabel}
+                  expandLabel={strings.drive.showAlertDetails}
+                  collapseLabel={strings.drive.hideAlertDetails}
+                />
+              ) : alertShown ? (
+                <AlertPill
+                  title={strings.drive.detectionTitle(
+                    strings.category[cameraDetection?.category ?? 'pothole'],
+                    demoMode ? 82 : Math.round((cameraDetection?.confidence ?? 0) * 100),
+                  )}
+                  distance={demoMode ? formatDistance(needleM) : strings.drive.unknownValue}
+                  lane={strings.drive.unknownValue}
+                  distanceLabel={strings.drive.distanceLabel}
+                  laneLabel={strings.drive.laneLabel}
+                  expandLabel={strings.drive.showAlertDetails}
+                  collapseLabel={strings.drive.hideAlertDetails}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
         <div className="sr-only" aria-live="polite">
           {liveAnnounce}
         </div>
@@ -929,6 +956,7 @@ export function DriveScreen() {
           </button>
         ) : null}
 
+        <div className="drive-notices">
         {isOffline(demo) ? (
           <Banner variant="offline">
             <strong>{strings.drive.offlineTitle}</strong>
@@ -946,9 +974,6 @@ export function DriveScreen() {
             <strong>{strings.drive.sensorNoticeTitle}</strong>
             <div>{strings.drive.sensorNoticeBody(sensorNoticeNames)}</div>
           </Banner>
-        ) : null}
-        {dimmed ? (
-          <div className="drive-dim" role="presentation" aria-hidden="true" />
         ) : null}
         {mountIssue && cameraStarted ? (
           <Banner variant="info">
@@ -981,37 +1006,14 @@ export function DriveScreen() {
           </Banner>
         ) : null}
 
+        </div>
+        {dimmed ? (
+          <div className="drive-dim" role="presentation" aria-hidden="true" />
+        ) : null}
         {phase === 'ready' ? (
           <>
             <h2 className="drive-status">{strings.drive.readyTitle}</h2>
             <p className="drive-ready__body">{strings.drive.readyBody}</p>
-            <Group className="drive-checklist">
-              <Row
-                title={strings.drive.camera}
-                trailing={demoMode ? strings.drive.ready : strings.drive.startsAfterStart}
-              />
-              <Row
-                title={strings.drive.motionSensors}
-                trailing={
-                  demoMode
-                    ? strings.drive.ready
-                    : motionAvailable
-                      ? strings.drive.ready
-                      : strings.drive.notChecked
-                }
-              />
-              <Row
-                title={strings.drive.location}
-                trailing={
-                  demoMode
-                    ? strings.drive.ready
-                    : locationAvailable
-                      ? strings.drive.ready
-                      : strings.drive.notChecked
-                }
-              />
-              <Row title={strings.drive.mountCheck} trailing={strings.drive.phoneLevelOk} />
-            </Group>
             <div className="drive-ready__actions">
               <Button
                 variant="secondary"
@@ -1042,72 +1044,16 @@ export function DriveScreen() {
 
         {phase === 'watching' || phase === 'paused' ? (
           <>
-            <h2 className="drive-status">
+            <h2 className="sr-only">
               {phase === 'paused' ? strings.drive.paused : strings.drive.watching}
             </h2>
 
-            <div className="drive-stats">
-              <div>
-                <span className="drive-stats__num">
-                  {formatDuration(demoMode ? trips[0].duration_s : liveDurationS)}
-                </span>
-                <span className="drive-stats__label">{strings.drive.tripTimer}</span>
-              </div>
-              <div>
-                <span className="drive-stats__num">
-                  {demoMode ? trips[0].events.length : liveEventCount}
-                </span>
-                <span className="drive-stats__label">{strings.drive.eventsCaptured}</span>
-              </div>
-              <div>
-                <span className="drive-stats__num">
-                  {demoMode
-                    ? strings.drive.speedKmh(38)
-                    : currentSpeedKmh == null
-                      ? strings.drive.speedUnknown
-                      : strings.drive.speedKmh(Math.round(currentSpeedKmh))}
-                </span>
-                <span className="drive-stats__label">{strings.drive.speed}</span>
-              </div>
-            </div>
-
             <div className="drive-trace">
-              <p className="drive-trace__title">{strings.drive.traceTitle}</p>
               <Trace
                 samples={demoMode ? liveTrace : motionSamples}
+                height={140}
                 label={strings.drive.traceTitle}
               />
-            </div>
-
-            <div className={`hazard-zone${passenger ? '' : ' hazard-zone--locked'}`}>
-              {!demoMode && hazardAlert ? (
-                <AlertPill
-                  autoExpandSignal={hazardAlert.seq}
-                  title={strings.drive.ahead(
-                    strings.category[hazardAlert.hazard.category],
-                    severityLabel(hazardAlert.hazard.severity),
-                  )}
-                  distance={formatDistance(hazardAlert.distanceM)}
-                  lane={strings.drive.unknownValue}
-                  distanceLabel={strings.drive.distanceLabel}
-                  laneLabel={strings.drive.laneLabel}
-                  expandLabel={strings.drive.showAlertDetails}
-                  collapseLabel={strings.drive.hideAlertDetails}
-                />
-              ) : alertShown ? (
-                <AlertPill
-                  title={strings.drive.detectionTitle(
-                    strings.category[cameraDetection?.category ?? 'pothole'],
-                    demoMode ? 82 : Math.round((cameraDetection?.confidence ?? 0) * 100),
-                  )}
-                  distance={demoMode ? formatDistance(needleM) : strings.drive.unknownValue}
-                  lane={strings.drive.unknownValue}
-                  distanceLabel={strings.drive.distanceLabel}
-                  laneLabel={strings.drive.laneLabel}
-                  expandLabel={strings.drive.showAlertDetails}
-                  collapseLabel={strings.drive.hideAlertDetails}
-                />
-              ) : null}
             </div>
 
             <div className="drive-actions">

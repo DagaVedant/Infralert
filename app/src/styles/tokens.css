@@ -23,7 +23,7 @@
   --on-accent: #ffffff;
   --warn: #f2b705;
   --danger: var(--red);
-  --drive-bg: var(--green);
+  --drive-bg: #111417;
   --t-large: 800 32px/1.15 Overpass, system-ui, sans-serif;
   --t-title: 800 22px/1.2 Overpass, system-ui, sans-serif;
   --t-headline: 800 17px/1.3 Overpass, system-ui, sans-serif;
@@ -46,6 +46,7 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --d-fast: 140ms;
   --d-mid: 240ms;
+  --d-slow: 360ms;
 
   --app-max: 480px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -56,6 +57,7 @@
   :root {
     --d-fast: 0ms;
     --d-mid: 0ms;
+    --d-slow: 0ms;
   }
 
   *,

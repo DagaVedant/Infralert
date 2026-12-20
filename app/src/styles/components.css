@@ -109,15 +109,6 @@
   padding: 14px var(--s4);
 }
 
-.sign-panel::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border: 2px solid color-mix(in srgb, var(--on-sign) 90%, transparent);
-  border-radius: 7px;
-  pointer-events: none;
-}
-
 .sign-panel__title {
   font: var(--t-headline);
   font-size: 18px;
@@ -902,15 +893,33 @@ button.row:hover {
 .drive-screen {
   background: var(--drive-bg);
   color: var(--on-sign);
-  min-height: 100dvh;
+}
+
+.app-column:has(.drive-screen) {
+  height: 100dvh;
 }
 
 .drive-body {
-  padding: 12px 20px 20px;
+  position: relative;
+  padding: 0 20px 12px;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+}
+
+.drive-view {
+  position: relative;
+  flex: none;
+  margin: 0 -20px;
+}
+
+.drive-screen--watching .drive-view,
+.drive-screen--paused .drive-view,
+.drive-screen--calibrating .drive-view {
+  flex: 1;
+  min-height: 45dvh;
 }
 
 .drive-camera-frame {
@@ -919,18 +928,29 @@ button.row:hover {
 
 .drive-camera-frame.is-active {
   display: block;
-  position: relative;
-  width: 100%;
-  margin-bottom: var(--s3);
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border-radius: var(--r-card);
-  background: #101820;
+  container-type: size;
+  background: #000;
+  animation: fade var(--d-slow) var(--ease);
+}
+
+/* covers the frame while keeping the video's aspect ratio */
+.drive-camera-layer {
+  --ar: 1.7778;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * var(--ar));
+  aspect-ratio: var(--ar);
+  transform: translate(-50%, -50%);
 }
 
 .drive-camera-preview {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -941,33 +961,20 @@ button.row:hover {
   background: rgba(0, 0, 0, 0.82);
 }
 
-.drive-mount-guide {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.55);
-  stroke-width: 1;
-  stroke-dasharray: 4 3;
-  vector-effect: non-scaling-stroke;
-}
-
-.drive-mount-guide * {
-  vector-effect: non-scaling-stroke;
-}
-
 .drive-detection-box {
   position: absolute;
   border: 3px solid var(--warn);
   box-shadow: 0 0 0 1px var(--ink);
   pointer-events: none;
+  border-radius: 6px;
+  animation: lock-on var(--d-mid) var(--ease);
+  transition: left var(--d-fast) linear, top var(--d-fast) linear, width var(--d-fast) linear, height var(--d-fast) linear;
 }
 
 .drive-close {
+  flex: none;
   color: var(--on-sign);
-  margin: 0 0 var(--s2) -10px;
+  margin: var(--s2) 0 var(--s2) -10px;
 }
 
 .drive-status {
@@ -982,85 +989,57 @@ button.row:hover {
   font: var(--t-sub);
 }
 
-.drive-checklist {
-  margin-top: var(--s5);
-  flex: 1;
-}
-
-.drive-checklist .group {
-  background: color-mix(in srgb, var(--on-sign) 6%, transparent);
-  border: none;
-}
-
-.drive-checklist .row {
-  color: var(--on-sign);
-}
-
-.drive-checklist .row + .row::before {
-  background: color-mix(in srgb, var(--on-sign) 28%, transparent);
-  left: var(--s4);
-}
-
-.drive-checklist .row__trailing {
-  color: var(--on-sign);
-}
-
 .drive-ready__actions {
   margin-top: auto;
   padding-top: var(--s5);
 }
 
-.drive-stats {
-  display: flex;
-  gap: var(--s2);
-  margin-top: var(--s4);
-}
-
-.drive-stats > div {
-  flex: 1;
-  border: 1px solid color-mix(in srgb, var(--on-sign) 35%, transparent);
-  border-radius: var(--r-card);
-  padding: 10px 12px;
-}
-
-.drive-stats__num {
-  display: block;
-  font-weight: 800;
-  font-size: 20px;
-  line-height: 1.2;
-}
-
-.drive-stats__label {
-  display: block;
-  font-size: 13px;
-  line-height: 1.3;
-  margin-top: 2px;
-  color: color-mix(in srgb, var(--on-sign) 92%, transparent);
-}
-
 .drive-trace {
-  margin-top: var(--s2);
-  border: 1px solid color-mix(in srgb, var(--on-sign) 35%, transparent);
-  border-radius: var(--r-card);
-  padding: 10px 12px 6px;
+  flex: none;
+  padding-top: var(--s3);
+  animation: rise var(--d-slow) var(--ease);
 }
 
 .drive-trace .trace {
+  display: block;
   color: var(--on-sign);
 }
 
-.drive-trace__title {
-  font-size: 13px;
-  color: color-mix(in srgb, var(--on-sign) 92%, transparent);
-  margin-bottom: 4px;
+.drive-trace .trace__threshold {
+  stroke: color-mix(in srgb, var(--on-sign) 22%, transparent);
+}
+
+.drive-screen--calibrating .drive-notices,
+.drive-screen--watching .drive-notices,
+.drive-screen--paused .drive-notices {
+  position: absolute;
+  top: var(--s3);
+  left: var(--s3);
+  right: var(--s3);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.drive-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.drive-notices:not(:empty) {
+  margin-top: var(--s2);
 }
 
 .hazard-zone {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--s4) 0;
+  position: absolute;
+  top: var(--s3);
+  left: var(--s3);
+  right: var(--s3);
+  z-index: 2;
+}
+
+.hazard-zone > * {
+  animation: rise var(--d-mid) var(--ease);
 }
 
 .hold-stop {
@@ -1068,7 +1047,7 @@ button.row:hover {
   width: 100%;
   height: 56px;
   background: var(--on-sign);
-  color: var(--sign);
+  color: var(--drive-bg);
   font-weight: 800;
   font-size: 18px;
   border-radius: var(--r-btn);
@@ -1251,9 +1230,8 @@ button.row:hover {
   min-height: 44px;
   width: 100%;
   margin-top: var(--s2);
-  border: 1px solid currentColor;
   border-radius: 12px;
-  background: transparent;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   color: inherit;
   font: var(--t-foot);
   touch-action: none;
@@ -1282,4 +1260,79 @@ button.row:hover {
   bottom: 0;
   padding: var(--s2) 0;
   background: var(--drive-bg);
+}
+
+/* Motion */
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes lock-on {
+  from { opacity: 0; scale: 1.15; }
+}
+
+@keyframes pop {
+  50% { scale: 1.18; }
+}
+
+.app-column > .screen {
+  animation: fade var(--d-slow) var(--ease);
+}
+
+.screen-scroll > *,
+.drive-body > .drive-status,
+.drive-body > .drive-ready__body,
+.drive-ready__actions,
+.drive-summary {
+  animation: rise var(--d-slow) var(--ease) backwards;
+}
+
+.screen-scroll > :nth-child(2),
+.drive-body > .drive-ready__body { animation-delay: 40ms; }
+.screen-scroll > :nth-child(3),
+.drive-ready__actions { animation-delay: 80ms; }
+.screen-scroll > :nth-child(n + 4) { animation-delay: 120ms; }
+
+.tab-bar__ind {
+  transition: transform var(--d-fast) var(--ease);
+}
+
+.tab-bar__link.active .tab-bar__ind {
+  animation: pop var(--d-slow) var(--ease);
+}
+
+.tab-bar__link:active .tab-bar__ind,
+.chip:active,
+.hold-stop:active,
+.passenger-hold:active,
+.icon-btn:active {
+  transform: scale(0.96);
+}
+
+.chip,
+.hold-stop,
+.passenger-hold,
+.icon-btn {
+  transition: transform var(--d-fast) var(--ease);
+}
+
+.chip {
+  border-color: transparent;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: transparent;
+}
+
+/* sensor notices clear off the footage once read */
+.drive-screen--watching .drive-notices .banner--info {
+  animation: notice-away var(--d-slow) 6s var(--ease) forwards;
+}
+
+@keyframes notice-away {
+  to { opacity: 0; visibility: hidden; }
 }
