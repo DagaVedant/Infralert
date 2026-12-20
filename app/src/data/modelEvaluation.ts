@@ -1,15 +1,15 @@
 export const modelEvaluation = {
   confidenceThreshold: 0.4,
-  overallPrecision: '~84%',
+  overallPrecision: '~80%',
   heldOutImages: '2,471',
   countryCount: 6,
-  overallRecall: '~0.29',
-  usCrackPrecision: '~80%',
+  overallRecall: '~0.36',
+  usCrackPrecision: '~82%',
   usTestImages: 481,
-  czechPrecision: '~51%',
-  czechRecall: '~0.06',
+  czechPrecision: '~57%',
+  czechRecall: '~0.09',
   sources: [
-    'model/reports/rdd_y11n_onnx_fp32/metrics.json',
-    'model/reports/rdd_y11n_us/metrics.json',
+    'model/reports/rdd_y11s_onnx_fp32/metrics.json',
+    'model/reports/rdd_y11s_us/metrics.json',
   ],
 } as const;

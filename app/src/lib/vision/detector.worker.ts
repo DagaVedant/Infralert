@@ -1,5 +1,5 @@
 import * as ort from 'onnxruntime-web/wasm';
-import modelUrl from '../../../../model/artifacts/infralert_y11n_fp32.onnx?url';
+import modelUrl from '../../../../model/artifacts/infralert_y11s_fp32.onnx?url';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import wasmMjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url';
 import { decodeYoloOutput, MODEL_SIZE } from './modelPostprocess';

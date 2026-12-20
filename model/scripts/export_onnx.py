@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_WEIGHTS = MODEL_DIR / "runs" / "rdd_y11n" / "weights" / "best.pt"
 DEFAULT_OUT = MODEL_DIR / "artifacts"
-STEM = "infralert_y11n"
+STEM = "infralert_y11s"
 
 
 def parse_args() -> argparse.Namespace:

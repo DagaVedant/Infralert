@@ -1,13 +1,13 @@
 {
-  "weights": "model\\runs\\rdd_y11n\\weights\\best.pt",
+  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\runs\\rdd_y11s_640\\weights\\best.pt",
   "imgsz": 640,
   "opset": 17,
   "nms": false,
   "variants": [
     {
-      "path": "model\\artifacts\\infralert_y11n_fp32.onnx",
-      "size_bytes": 10664440,
-      "size_mb": 10.17,
+      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_fp32.onnx",
+      "size_bytes": 37929932,
+      "size_mb": 36.173,
       "loads_cpu": true,
       "inputs": [
         {
@@ -37,16 +37,16 @@
           ]
         }
       ],
-      "cpu_ms_mean": 13.481,
-      "cpu_ms_std": 4.792,
+      "cpu_ms_mean": 23.523,
+      "cpu_ms_std": 4.314,
       "cpu_ms_runs": 20,
       "name": "fp32",
       "mAP50": null
     },
     {
-      "path": "model\\artifacts\\infralert_y11n_fp16.onnx",
-      "size_bytes": 5386045,
-      "size_mb": 5.137,
+      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_fp16.onnx",
+      "size_bytes": 19019003,
+      "size_mb": 18.138,
       "loads_cpu": true,
       "inputs": [
         {
@@ -76,16 +76,16 @@
           ]
         }
       ],
-      "cpu_ms_mean": 14.453,
-      "cpu_ms_std": 3.368,
+      "cpu_ms_mean": 24.066,
+      "cpu_ms_std": 4.993,
       "cpu_ms_runs": 20,
       "name": "fp16",
       "mAP50": null
     },
     {
-      "path": "model\\artifacts\\infralert_y11n_int8.onnx",
-      "size_bytes": 3029253,
-      "size_mb": 2.889,
+      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_int8.onnx",
+      "size_bytes": 9867430,
+      "size_mb": 9.41,
       "loads_cpu": true,
       "inputs": [
         {
@@ -115,8 +115,8 @@
           ]
         }
       ],
-      "cpu_ms_mean": 34.255,
-      "cpu_ms_std": 4.413,
+      "cpu_ms_mean": 50.327,
+      "cpu_ms_std": 3.602,
       "cpu_ms_runs": 20,
       "name": "int8",
       "mAP50": null
@@ -134,5 +134,5 @@
     "nc": 2,
     "note": "output layout is [1, 4+nc, N] (cx, cy, w, h, class scores) with no objectness; NMS is applied in JS"
   },
-  "model_meta": "model\\artifacts\\model_meta.json"
+  "model_meta": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\model_meta.json"
 }
