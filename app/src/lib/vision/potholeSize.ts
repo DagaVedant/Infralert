@@ -15,6 +15,8 @@ export type PotholeSizeInputs = {
   box: CameraDetection['box'] | undefined;
   mountHeightCm: number;
   cameraFovDeg: number;
+  /** How far the camera points below the horizon. 0 (level) when the phone does not report it. */
+  tiltDownDeg?: number;
 };
 
 export type PotholeSize = { band: PotholeSizeBand; widthM: number | null };
@@ -22,11 +24,21 @@ export type PotholeSize = { band: PotholeSizeBand; widthM: number | null };
 const UNKNOWN: PotholeSize = { band: 'unknown', widthM: null };
 
 /**
- * Rough pothole width from the box, assuming a level camera with the horizon
- * at the middle of the frame. Returns unknown when inputs are missing or the
+ * Camera angle below the horizon from DeviceOrientation beta and gamma. The back
+ * camera looks along the device -z axis, so this holds in portrait and landscape.
+ */
+export function cameraTiltDownDeg(beta: number, gamma: number): number {
+  const down = Math.cos((beta * Math.PI) / 180) * Math.cos((gamma * Math.PI) / 180);
+  return (Math.asin(Math.max(-1, Math.min(1, down))) * 180) / Math.PI;
+}
+
+/**
+ * Rough pothole width from the box and the camera tilt. Returns unknown when inputs are missing or the
  * box sits too close to the horizon to convert into a ground distance.
  */
-export function estimatePotholeSize({ box, mountHeightCm, cameraFovDeg }: PotholeSizeInputs): PotholeSize {
+export function estimatePotholeSize(inputs: PotholeSizeInputs): PotholeSize {
+  const { box, mountHeightCm, cameraFovDeg, tiltDownDeg = 0 } = inputs;
+  if (!Number.isFinite(tiltDownDeg)) return UNKNOWN;
   if (!box || !Number.isFinite(mountHeightCm) || mountHeightCm <= 0) return UNKNOWN;
   if (!Number.isFinite(cameraFovDeg) || cameraFovDeg <= 0 || cameraFovDeg >= 180) return UNKNOWN;
   if (![box.x, box.y, box.width, box.height].every(Number.isFinite) || box.width <= 0 || box.height <= 0) {
@@ -35,10 +47,13 @@ export function estimatePotholeSize({ box, mountHeightCm, cameraFovDeg }: Pothol
 
   const tanHalfV = Math.tan((cameraFovDeg * Math.PI) / 360);
   const bottom = box.y + box.height;
-  const tanDepression = (bottom - 0.5) * 2 * tanHalfV;
-  if (Math.atan(tanDepression) < MIN_DEPRESSION_RAD) return UNKNOWN;
+  const offset = (bottom - 0.5) * 2 * tanHalfV;
+  const tilt = (tiltDownDeg * Math.PI) / 180;
+  if (tilt + Math.atan(offset) < MIN_DEPRESSION_RAD) return UNKNOWN;
 
-  const distanceM = mountHeightCm / 100 / tanDepression;
+  // distance along the camera axis; equals height / offset when level
+  const distanceM = mountHeightCm / 100 / (Math.sin(tilt) + offset * Math.cos(tilt));
+  if (!(distanceM > 0)) return UNKNOWN;
   if (distanceM > MAX_DISTANCE_M) return UNKNOWN;
 
   const widthM = box.width * 2 * distanceM * tanHalfV * FRAME_ASPECT;

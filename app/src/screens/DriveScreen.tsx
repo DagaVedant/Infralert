@@ -38,7 +38,7 @@ import { backendConfigured } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
 import type { CameraDetection } from '../lib/vision/modelPostprocess';
-import { estimatePotholeSize } from '../lib/vision/potholeSize';
+import { cameraTiltDownDeg, estimatePotholeSize } from '../lib/vision/potholeSize';
 import {
   requestMotionAccess,
   startDriveCamera,
@@ -48,6 +48,7 @@ import { startEventClipBuffer, type EventClipBuffer } from '../lib/vision/eventC
 import { severityLabel, strings } from '../strings';
 
 const HOLD_MS = 1000;
+const PASSENGER_HOLD_MS = 3000;
 const CALIBRATE_MS = 2000;
 const AHEAD_M = 80;
 const DIM_AFTER_MS = 20_000;
@@ -122,6 +123,11 @@ export function DriveScreen() {
   const [phase, setPhase] = useState<Phase>(forced ?? 'ready');
   const [calibratePct, setCalibratePct] = useState(0);
   const [holdPct, setHoldPct] = useState(0);
+  const [passenger, setPassenger] = useState(false);
+  const [passengerHolding, setPassengerHolding] = useState(false);
+  const passengerTimer = useRef<number | null>(null);
+  const tiltRef = useRef<number | undefined>(undefined);
+  const orientationListenerRef = useRef<((event: DeviceOrientationEvent) => void) | null>(null);
   const [alertShown, setAlertShown] = useState(false);
   const [needleM, setNeedleM] = useState(200);
   const [liveAnnounce, setLiveAnnounce] = useState('');
@@ -353,6 +359,10 @@ export function DriveScreen() {
       window.removeEventListener('devicemotion', motionListenerRef.current);
       motionListenerRef.current = null;
     }
+    if (orientationListenerRef.current) {
+      window.removeEventListener('deviceorientation', orientationListenerRef.current);
+      orientationListenerRef.current = null;
+    }
     if (locationWatchRef.current !== null && navigator.geolocation) {
       navigator.geolocation.clearWatch(locationWatchRef.current);
       locationWatchRef.current = null;
@@ -407,6 +417,7 @@ export function DriveScreen() {
                 box: current.box,
                 mountHeightCm: settings.mountHeightCm,
                 cameraFovDeg: settings.cameraFovDeg,
+                tiltDownDeg: tiltRef.current,
               }).band
             : undefined,
         keep: true,
@@ -486,15 +497,37 @@ export function DriveScreen() {
     setHoldPct(0);
   }, []);
 
+  const cancelPassengerHold = useCallback(() => {
+    if (passengerTimer.current !== null) window.clearTimeout(passengerTimer.current);
+    passengerTimer.current = null;
+    setPassengerHolding(false);
+  }, []);
+
+  const startPassengerHold = () => {
+    cancelPassengerHold();
+    setPassengerHolding(true);
+    passengerTimer.current = window.setTimeout(() => {
+      passengerTimer.current = null;
+      setPassengerHolding(false);
+      setPassenger(true);
+      setLiveAnnounce(strings.drive.passengerUnlocked);
+    }, PASSENGER_HOLD_MS);
+  };
+
+  useEffect(() => cancelPassengerHold, [cancelPassengerHold]);
+
   const finishHold = useCallback(() => {
     clearHold();
+    cancelPassengerHold();
+    setPassenger(false);
     if (!demoMode) persistCurrentTrip();
     stopCamera();
     setLiveAnnounce(strings.drive.holdDone);
     setPhase('summary');
-  }, [clearHold, demoMode, persistCurrentTrip, stopCamera]);
+  }, [cancelPassengerHold, clearHold, demoMode, persistCurrentTrip, stopCamera]);
 
   const startDrive = async () => {
+    setPassenger(false);
     setCameraError(false);
     setMissingSensors([]);
     setWakeLockNotice(false);
@@ -650,9 +683,19 @@ export function DriveScreen() {
         };
         motionListenerRef.current = listener;
         window.addEventListener('devicemotion', listener);
+
+        tiltRef.current = undefined;
+        const onOrientation = (event: DeviceOrientationEvent) => {
+          if (event.beta === null || event.gamma === null) return;
+          tiltRef.current = cameraTiltDownDeg(event.beta, event.gamma);
+        };
+        orientationListenerRef.current = onOrientation;
+        window.addEventListener('deviceorientation', onOrientation);
         if (!driveAliveRef.current) {
           window.removeEventListener('devicemotion', listener);
           motionListenerRef.current = null;
+          window.removeEventListener('deviceorientation', onOrientation);
+          orientationListenerRef.current = null;
         }
       });
 
@@ -875,14 +918,16 @@ export function DriveScreen() {
           {liveAnnounce}
         </div>
 
-        <button
-          type="button"
-          className="icon-btn drive-close"
-          aria-label={strings.drive.closeDrive}
-          onClick={closeDrive}
-        >
-          <Icon name="close" />
-        </button>
+        {demoMode || passenger || (phase !== 'watching' && phase !== 'paused') ? (
+          <button
+            type="button"
+            className="icon-btn drive-close"
+            aria-label={strings.drive.closeDrive}
+            onClick={closeDrive}
+          >
+            <Icon name="close" />
+          </button>
+        ) : null}
 
         {isOffline(demo) ? (
           <Banner variant="offline">
@@ -1034,7 +1079,7 @@ export function DriveScreen() {
               />
             </div>
 
-            <div className="hazard-zone">
+            <div className={`hazard-zone${passenger ? '' : ' hazard-zone--locked'}`}>
               {!demoMode && hazardAlert ? (
                 <AlertPill
                   autoExpandSignal={hazardAlert.seq}
@@ -1065,21 +1110,57 @@ export function DriveScreen() {
               ) : null}
             </div>
 
-            <button
-              type="button"
-              className="hold-stop"
-              aria-label={strings.drive.holdToStop}
-              onPointerDown={(e) => {
-                e.currentTarget.setPointerCapture(e.pointerId);
-                startHold();
-              }}
-              onPointerUp={clearHold}
-              onPointerCancel={clearHold}
-              onContextMenu={(e) => e.preventDefault()}
-            >
-              <span className="hold-stop__fill" style={{ width: `${holdPct}%` }} aria-hidden="true" />
-              <span className="hold-stop__label">{strings.drive.holdToStop}</span>
-            </button>
+            <div className="drive-actions">
+              {passenger ? (
+                <>
+                  <p className="drive-passenger-note">{strings.drive.passengerUnlocked}</p>
+                  <button type="button" className="hold-stop" onClick={finishHold}>
+                    <span className="hold-stop__label">{strings.drive.stopTrip}</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="hold-stop"
+                    aria-label={strings.drive.holdToStop}
+                    onPointerDown={(e) => {
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                      startHold();
+                    }}
+                    onPointerUp={clearHold}
+                    onPointerCancel={clearHold}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <span className="hold-stop__fill" style={{ width: `${holdPct}%` }} aria-hidden="true" />
+                    <span className="hold-stop__label">{strings.drive.holdToStop}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="passenger-hold"
+                    onPointerDown={startPassengerHold}
+                    onPointerUp={cancelPassengerHold}
+                    onPointerLeave={cancelPassengerHold}
+                    onPointerCancel={cancelPassengerHold}
+                    onKeyDown={(e) => {
+                      if (e.key !== ' ' && e.key !== 'Enter') return;
+                      // keep Space from also starting the stop hold
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!e.repeat) startPassengerHold();
+                    }}
+                    onKeyUp={cancelPassengerHold}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <span
+                      className={`passenger-hold__fill${passengerHolding ? ' passenger-hold__fill--on' : ''}`}
+                      aria-hidden="true"
+                    />
+                    <span className="passenger-hold__label">{strings.drive.passengerHold}</span>
+                  </button>
+                </>
+              )}
+            </div>
           </>
         ) : null}
 

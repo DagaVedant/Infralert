@@ -1234,3 +1234,52 @@ button.row:hover {
   font: var(--t-foot);
   color: var(--muted);
 }
+
+.hazard-zone--locked {
+  pointer-events: none;
+}
+
+.drive-passenger-note {
+  margin: 0;
+  text-align: center;
+  font: var(--t-foot);
+}
+
+.passenger-hold {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  width: 100%;
+  margin-top: var(--s2);
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: var(--t-foot);
+  touch-action: none;
+  user-select: none;
+}
+
+.passenger-hold__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: currentColor;
+  opacity: 0.18;
+}
+
+.passenger-hold__fill--on {
+  width: 100%;
+  transition: width 3s linear;
+}
+
+.passenger-hold__label {
+  position: relative;
+}
+
+.drive-actions {
+  position: sticky;
+  bottom: 0;
+  padding: var(--s2) 0;
+  background: var(--drive-bg);
+}

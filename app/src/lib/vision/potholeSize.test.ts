@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { estimatePotholeSize } from './potholeSize';
+import { cameraTiltDownDeg, estimatePotholeSize } from './potholeSize';
 
 const box = (x: number, y: number, width: number, height: number) => ({ x, y, width, height });
 
 describe('estimatePotholeSize', () => {
+  it('reads the camera tilt in portrait and landscape', () => {
+    expect(cameraTiltDownDeg(90, 0)).toBeCloseTo(0);
+    expect(cameraTiltDownDeg(0, 90)).toBeCloseTo(0);
+    expect(cameraTiltDownDeg(75, 0)).toBeCloseTo(15);
+    expect(cameraTiltDownDeg(0, -75)).toBeCloseTo(15);
+  });
+
+  it('puts the same box nearer, so smaller, when the camera points down', () => {
+    const input = { box: box(0.4, 0.8, 0.1, 0.1), mountHeightCm: 120, cameraFovDeg: 60 };
+    const level = estimatePotholeSize(input).widthM!;
+    expect(estimatePotholeSize({ ...input, tiltDownDeg: 15 }).widthM!).toBeLessThan(level);
+  });
+
   it('estimates width from the box, mount height and field of view', () => {
     // bottom edge 0.4 of the frame below centre at 60 degrees FOV, phone 1.2 m up
     const size = estimatePotholeSize({ box: box(0.4, 0.8, 0.1, 0.1), mountHeightCm: 120, cameraFovDeg: 60 });
