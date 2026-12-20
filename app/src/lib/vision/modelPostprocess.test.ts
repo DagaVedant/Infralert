@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { decodeYoloOutput } from './modelPostprocess';
+import { decodeYoloOutput, MODEL_SIZE } from './modelPostprocess';
 
 function outputWithCandidates(
   candidates: Array<{ cx: number; cy: number; w: number; h: number; pothole: number; crack: number }>,
 ): Float32Array {
-  const count = 8400;
+  const count = 3549;
+  // boxes below are written on a 640 grid
+  const k = MODEL_SIZE / 640;
   const output = new Float32Array(6 * count);
   candidates.forEach((candidate, index) => {
-    output[index] = candidate.cx;
-    output[count + index] = candidate.cy;
-    output[count * 2 + index] = candidate.w;
-    output[count * 3 + index] = candidate.h;
+    output[index] = candidate.cx * k;
+    output[count + index] = candidate.cy * k;
+    output[count * 2 + index] = candidate.w * k;
+    output[count * 3 + index] = candidate.h * k;
     output[count * 4 + index] = candidate.pothole;
     output[count * 5 + index] = candidate.crack;
   });
@@ -52,6 +54,6 @@ describe('YOLO output decoding', () => {
 
   it('returns no detections for unsupported dimensions or invalid source sizes', () => {
     expect(decodeYoloOutput(new Float32Array(6), 640, 480)).toEqual([]);
-    expect(decodeYoloOutput(new Float32Array(6 * 8400), 0, 480)).toEqual([]);
+    expect(decodeYoloOutput(new Float32Array(6 * 3549), 0, 480)).toEqual([]);
   });
 });

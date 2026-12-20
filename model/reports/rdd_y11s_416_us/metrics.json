@@ -1,0 +1,65 @@
+{
+  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_fp16.onnx",
+  "imgsz": 416,
+  "conf_op": 0.4,
+  "splits": {
+    "random_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo\\rdd_us.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.5304057129562474,
+        "mAP50-95": 0.22268496731205492,
+        "precision": 0.9117359052639327,
+        "recall": 0.2883672320305205
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.4229202714870228,
+          "mAP50-95": 0.15473981694899205,
+          "precision": 1.0,
+          "recall": 0.1866158460361359
+        },
+        "crack": {
+          "mAP50": 0.6378911544254718,
+          "mAP50-95": 0.2906301176751179,
+          "precision": 0.8234718105278653,
+          "recall": 0.3901186180249051
+        }
+      },
+      "confusion_matrix_plots": [
+        "random_test_confusion_matrix.png",
+        "random_test_confusion_matrix_normalized.png"
+      ]
+    },
+    "czech_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\data\\yolo\\rdd_czech.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.1818849129942404,
+        "mAP50-95": 0.0641636092194617,
+        "precision": 0.6139435088696661,
+        "recall": 0.07148887278742277
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.09494245614138978,
+          "mAP50-95": 0.038805052689023664,
+          "precision": 0.5667081568908053,
+          "recall": 0.03330505249704194
+        },
+        "crack": {
+          "mAP50": 0.268827369847091,
+          "mAP50-95": 0.08952216574989968,
+          "precision": 0.6611788608485268,
+          "recall": 0.10967269307780363
+        }
+      },
+      "confusion_matrix_plots": [
+        "czech_test_confusion_matrix.png",
+        "czech_test_confusion_matrix_normalized.png"
+      ]
+    }
+  }
+}

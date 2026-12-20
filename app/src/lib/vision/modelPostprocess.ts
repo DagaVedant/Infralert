@@ -6,7 +6,7 @@ export type CameraDetection = {
   box: { x: number; y: number; width: number; height: number };
 };
 
-export const MODEL_SIZE = 640;
+export const MODEL_SIZE = 416;
 export const DEFAULT_CONFIDENCE_THRESHOLDS: Record<CameraHazardCategory, number> = {
   // picked from a sweep on US validation photos. Cracks stay higher to limit false alerts
   pothole: 0.3,
@@ -32,7 +32,8 @@ export function decodeYoloOutput(
   thresholds: Record<CameraHazardCategory, number> = DEFAULT_CONFIDENCE_THRESHOLDS,
   iouThreshold = 0.5,
 ): CameraDetection[] {
-  const candidateCount = 8400;
+  // one candidate per cell of the stride 8, 16 and 32 grids
+  const candidateCount = (MODEL_SIZE / 8) ** 2 + (MODEL_SIZE / 16) ** 2 + (MODEL_SIZE / 32) ** 2;
   const channelCount = 6;
   if (
     !Number.isInteger(sourceWidth) ||
