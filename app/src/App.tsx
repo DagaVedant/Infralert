@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
-import { backendConfigured } from './lib/backend';
+import { simulatedData } from './lib/backend';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
@@ -59,7 +59,7 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <div className="app-column">
-        {!backendConfigured ? <p className="app-simulated">{strings.app.simulatedBanner}</p> : null}
+        {simulatedData ? <p className="app-simulated">{strings.app.simulatedBanner}</p> : null}
         <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
           <Outlet />
         </main>

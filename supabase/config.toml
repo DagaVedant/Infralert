@@ -24,10 +24,12 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "http://localhost:5173"
+site_url = "https://infralert-app.vercel.app"
 # Email sign-in links return to Settings (issue #9). Add the deployed app's
 # https://<host>/settings here and in the hosted project's redirect allow list.
 additional_redirect_urls = [
+  "https://infralert-app.vercel.app/settings",
+  "http://localhost:5173",
   "http://localhost:3000",
   "http://localhost:5173/settings",
   "http://127.0.0.1:5173/settings"

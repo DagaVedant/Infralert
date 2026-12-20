@@ -11,7 +11,7 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { driveOutboxItems, manualReports, trips } from '../data/mock';
 import type { ReportState } from '../data/types';
-import { backendConfigured, fetchMyReports } from '../lib/backend';
+import { backendConfigured, fetchMyReports, simulatedData } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatRelativeDate } from '../lib/format';
 import { pendingReports, QUEUE_CHANGED, sentReports } from '../lib/reportQueue';
@@ -287,7 +287,7 @@ export function ReportsScreen() {
           </Group>
         )}
 
-        {backendConfigured ? null : (
+        {!simulatedData ? null : (
           <Group>
             {trips.map((trip) => (
               <Row

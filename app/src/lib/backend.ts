@@ -7,6 +7,8 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 export const backendConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+/** True while the data on screen is made up, so it stays labeled Simulated. */
+export const simulatedData = !backendConfigured || import.meta.env.VITE_SIMULATED === 'true';
 
 let client: SupabaseClient | null = null;
 

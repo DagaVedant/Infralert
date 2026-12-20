@@ -14,7 +14,7 @@ import { photos } from '../data/photos';
 import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
-import { backendConfigured } from '../lib/backend';
+import { backendConfigured, simulatedData } from '../lib/backend';
 import { deletePhoto } from '../lib/hazardPhotos';
 import { buildIngestBody, uploadRoadSegments, uploadTrip } from '../lib/tripUpload';
 import { tripSegmentCells } from '../lib/roadSegments';
@@ -82,7 +82,7 @@ export function TripReviewScreen() {
 
   const trip = demoMode
     ? getTrip(id) ?? getTrip('t1')
-    : localTrip ?? (!backendConfigured ? getTrip(id) ?? getTrip('t1') : null);
+    : localTrip ?? (!backendConfigured ? getTrip(id) ?? getTrip('t1') : simulatedData ? getTrip(id) : null);
 
   const loading = isLoading(demo) || (!demoMode && localTripLoading);
   const empty = isEmpty(demo) || (!loading && !trip);
@@ -286,7 +286,7 @@ export function TripReviewScreen() {
               active.model_class === 'crack' && active.peak_g === undefined ? strings.category.crack : undefined
             }
             clip={storedClip}
-            illustrativePreview={demoMode || (!backendConfigured && !localTrip)}
+            illustrativePreview={demoMode || !localTrip}
             photo={
               EVENT_PHOTOS[
                 Math.max(0, events.findIndex((e) => e.id === active.id)) % EVENT_PHOTOS.length
@@ -386,7 +386,7 @@ export function TripReviewScreen() {
         <div className="review-footer">
         {uploadError ? <Banner variant="error">{uploadError}</Banner> : null}
         {roadState === 'error' ? <Banner variant="error">{strings.tripReview.roadShareError}</Banner> : null}
-        {!demoMode && !backendConfigured ? (
+        {!demoMode && (!backendConfigured || !localTrip) ? (
           <p className="review-privacy">{strings.tripReview.localOnly}</p>
         ) : queuedUpload ? (
             <p className="review-success" role="status">
@@ -407,7 +407,7 @@ export function TripReviewScreen() {
               {uploading ? strings.tripReview.uploading : strings.tripReview.upload(keptCount)}
             </Button>
           )}
-          {!demoMode && backendConfigured && roadCellCount > 0 ? (
+          {!demoMode && backendConfigured && localTrip && roadCellCount > 0 ? (
             roadState === 'sent' ? (
               <p className="review-success" role="status">
                 {strings.tripReview.roadShared}
