@@ -387,7 +387,7 @@ export function TripReviewScreen() {
             onClipError={handleClipError}
           />
         ) : null}
-        {active ? (
+        {active && active.kind !== 'manual' ? (
           <DetectionExplain
             modelClass={active.model_class}
             modelConf={active.model_conf}

@@ -34,4 +34,8 @@ describe("security headers", () => {
       expect(rule("connect-src") || rule("default-src")).toMatch(new RegExp(`https:(\\s|$)|${host.split(".").slice(-2).join("\\.")}`));
     }
   });
+
+  it("lets recorded clips play", () => {
+    expect(headers()["content-security-policy"]).toMatch(/media-src [^;]*blob:/);
+  });
 });
