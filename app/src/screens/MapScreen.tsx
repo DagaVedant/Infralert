@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import maplibregl, { type GeoJSONSource } from 'maplibre-gl';
 import { Banner } from '../components/Banner';
@@ -29,6 +29,7 @@ import {
   NO_FILTERS,
   type HazardFilters,
 } from '../lib/hazardFilters';
+import { searchPlaces } from '../lib/photon';
 import { CELL_DEG, roadCellFeatures } from '../lib/roadSegments';
 import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
@@ -66,7 +67,9 @@ export function MapScreen() {
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapFailed, setMapFailed] = useState(false);
   const [mapReady, setMapReady] = useState(false);
-  const [locationFailed, setLocationFailed] = useState(false);
+  // a failed search or location, shown until the next try
+  const [notice, setNotice] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState('');
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -96,20 +99,37 @@ export function MapScreen() {
 
   const showMyLocation = () => {
     if (!navigator.geolocation) {
-      setLocationFailed(true);
+      setNotice(strings.map.locationError);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setLocationFailed(false);
+        setNotice(null);
         mapInstance.current?.flyTo({
           center: [coords.longitude, coords.latitude],
           zoom: 14,
         });
       },
-      () => setLocationFailed(true),
+      () => setNotice(strings.map.locationError),
       { enableHighAccuracy: false, maximumAge: 60_000, timeout: 8_000 },
     );
+  };
+
+  // moves the map to the best match near the area in view
+  const search = async (event: FormEvent) => {
+    event.preventDefault();
+    const map = mapInstance.current;
+    const text = searchText.trim();
+    if (!map || !text) return;
+    setNotice(null);
+    try {
+      const center = map.getCenter();
+      const [place] = await searchPlaces(text, { lat: center.lat, lon: center.lng });
+      if (place) mapInstance.current?.flyTo({ center: [place.lon, place.lat], zoom: 14 });
+      else setNotice(strings.navigate.noResults);
+    } catch {
+      setNotice(strings.navigate.searchFailed);
+    }
   };
 
   const dataRef = useRef(data);
@@ -274,18 +294,18 @@ export function MapScreen() {
     <div className="screen map-screen">
       <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
-      {(mapFailed || offline || locationFailed) && (
+      {(mapFailed || offline || notice) && (
         <div className="map-banner-slot">
           <Banner
-            variant={locationFailed && !mapFailed && !offline ? 'info' : offline ? 'offline' : 'error'}
+            variant={notice && !mapFailed ? 'info' : offline ? 'offline' : 'error'}
             action={
               <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
                 {strings.common.showList}
               </Button>
             }
           >
-            {locationFailed && !mapFailed && !offline
-              ? strings.map.locationError
+            {notice && !mapFailed
+              ? notice
               : offline
                 ? remote.cachedAt
                   ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
@@ -299,9 +319,17 @@ export function MapScreen() {
 
       {!mapFailed && (
         <>
-          <div className="map-search">
+          <form className="map-search" role="search" onSubmit={(event) => void search(event)}>
             <Icon name="search" size={22} />
-            <span className="map-search__label">{strings.map.search}</span>
+            <input
+              type="search"
+              className="map-search__label"
+              enterKeyHint="search"
+              aria-label={strings.map.search}
+              placeholder={strings.map.search}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
             <button
               type="button"
               className="icon-btn map-search__filter"
@@ -316,7 +344,7 @@ export function MapScreen() {
               <Icon name="tune" />
               {filterCount ? <span className="map-search__badge" aria-hidden="true">{filterCount}</span> : null}
             </button>
-          </div>
+          </form>
 
           {filtersOpen ? (
             <div className="map-filters" id="map-filters">

@@ -180,6 +180,16 @@ describe('Navigate reroute', () => {
 });
 
 describe('Map', () => {
+  it('U2: searching for a place that does not exist says so', async () => {
+    show('/map', <MapScreen />);
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ features: [] })));
+    const box = screen.getByRole('searchbox');
+    fireEvent.change(box, { target: { value: 'Nowhere Street' } });
+    fireEvent.submit(box);
+    expect(await screen.findByText(strings.navigate.noResults)).toBeTruthy();
+    expect(String(vi.mocked(fetch).mock.calls.at(-1)?.[0])).toContain('Nowhere%20Street');
+  });
+
   bug('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
     show('/map', <MapScreen />);
     act(() => mapEvents.get('style.load')?.());

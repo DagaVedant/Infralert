@@ -36,7 +36,7 @@ describe('buttons that do nothing', () => {
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: strings.tripReview.share }))).toBe(true);
   });
 
-  bug('U2: Map: the search bar can be typed in', async () => {
+  it('U2: Map: the search bar can be typed in', async () => {
     await open('/map');
     await screen.findByRole('button', { name: /layers/i });
     expect(screen.queryByRole('searchbox') ?? screen.queryByRole('textbox') ?? screen.queryByRole('combobox')).toBeTruthy();
