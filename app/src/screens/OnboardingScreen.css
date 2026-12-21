@@ -292,3 +292,40 @@
 .onboarding-actions[hidden] {
   display: none;
 }
+
+/* sideways, the picture and the words share the width so the buttons stay on the screen */
+@media (orientation: landscape) and (max-height: 480px) {
+  .app-column:has(.onboarding-screen) {
+    max-width: 760px;
+  }
+
+  .onboarding-layout {
+    gap: var(--s3);
+  }
+
+  .onboarding-main:not(:has(.perm-card)) {
+    flex-direction: row;
+    padding-top: 0;
+  }
+
+  .onboarding-main:not(:has(.perm-card)) > * {
+    flex: 1 1 0;
+  }
+
+  .onboarding-art {
+    max-height: 45dvh;
+  }
+
+  .onboarding-verify .det-photo img {
+    max-height: 45dvh;
+  }
+
+  .onboarding-actions {
+    flex-direction: row-reverse;
+    padding-bottom: 0;
+  }
+
+  .onboarding-actions .btn {
+    flex: 1;
+  }
+}

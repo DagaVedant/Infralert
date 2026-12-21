@@ -958,12 +958,13 @@ button.row:hover {
 
 .vote-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
 }
 
 .vote-row .btn {
-  flex: 1;
-  padding: 0 6px;
+  flex: 1 0 auto;
+  padding: 0 var(--s3);
   white-space: nowrap;
 }
 

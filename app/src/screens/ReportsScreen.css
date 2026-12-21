@@ -1,11 +1,9 @@
 .reports-filters {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   padding-bottom: var(--s1);
 }
 
 .reports-filters .segmented {
-  min-width: max-content;
+  flex-wrap: wrap;
 }
 
 .reports-state {

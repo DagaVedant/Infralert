@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
@@ -186,6 +186,10 @@ export function OnboardingScreen() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [vehicle, setVehicle] = useState<VehicleType>(getVehicleType);
+  // a long step leaves the page scrolled down, and the next one would open off the top
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+  }, [step]);
   const loading = isLoading(state);
   const empty = isEmpty(state);
   const error = isError(state);
