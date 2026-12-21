@@ -19,7 +19,7 @@ import type { HazardPass, Trip, TripEvent } from '../data/types';
 import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
-import { distanceBetweenM } from '../lib/smoothness';
+import { TripDistance } from '../lib/tripDistance';
 import { saveLocalTrip } from '../lib/localDriveTrips';
 import { addSegmentDistance } from '../lib/roadSegments';
 import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
@@ -183,6 +183,7 @@ export function DriveScreen() {
   const motionSamplesRef = useRef<number[]>([]);
   const currentLocationRef = useRef<{ lat: number; lon: number } | null>(null);
   const distanceRef = useRef(0);
+  const tripDistanceRef = useRef(new TripDistance());
   const segmentMRef = useRef<Record<string, number>>({});
   const accuracyRef = useRef<number | null>(null);
   const hardHitRef = useRef<HardHitDetector | null>(null);
@@ -612,6 +613,7 @@ export function DriveScreen() {
       startedAtRef.current = Date.now();
       liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
       distanceRef.current = 0;
+      tripDistanceRef.current.reset();
       segmentMRef.current = {};
       lightingRef.current = 'good';
       setLighting('good');
@@ -718,19 +720,17 @@ export function DriveScreen() {
           (next) => {
             if (!driveAliveRef.current) return;
             const point = { lat: next.coords.latitude, lon: next.coords.longitude };
-            const prev = currentLocationRef.current;
-            if (prev) {
-              const step = distanceBetweenM(prev, point);
-              if (step < 500) {
-                distanceRef.current += step;
-                addSegmentDistance(segmentMRef.current, point.lat, point.lon, step);
-              }
-            } else {
+            if (!currentLocationRef.current) {
               setMissingSensors((missing) => missing.filter((sensor) => sensor !== 'location'));
             }
             currentLocationRef.current = point;
             accuracyRef.current = next.coords.accuracy;
             speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
+            const step = tripDistanceRef.current.step(point, next.coords.accuracy, speedRef.current);
+            if (step > 0) {
+              distanceRef.current += step;
+              addSegmentDistance(segmentMRef.current, point.lat, point.lon, step);
+            }
             onFix(next.coords.latitude, next.coords.longitude, speedRef.current, next.coords.heading);
           },
           () => {
