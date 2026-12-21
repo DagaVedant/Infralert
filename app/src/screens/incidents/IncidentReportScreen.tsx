@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppBar } from '../../components/AppBar';
 import { Banner } from '../../components/Banner';
@@ -33,15 +33,27 @@ export function IncidentReportScreen() {
   const [looking, setLooking] = useState(false);
   const [lookupError, setLookupError] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const lookupController = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const current = getIncident(id);
-    setReport(current);
-    if (!current || current.lookedUpAt || current.lat === null || current.lon === null) return;
+    setReport(getIncident(id));
+    setLooking(false);
+    setLookupError(false);
+    return () => lookupController.current?.abort();
+  }, [id]);
+
+  const lookUp = () => {
+    if (!report || report.lat === null || report.lon === null || report.lookedUpAt || looking) return;
+    lookupController.current?.abort();
     const controller = new AbortController();
+    lookupController.current = controller;
     setLooking(true);
     setLookupError(false);
-    lookUpIncidentDetails(id, controller.signal)
+    void lookUpIncidentDetails(
+      id,
+      { sendLocationToLookupServices: true },
+      controller.signal,
+    )
       .then((updated) => {
         if (!controller.signal.aborted && updated) setReport(updated);
       })
@@ -54,8 +66,7 @@ export function IncidentReportScreen() {
       .finally(() => {
         if (!controller.signal.aborted) setLooking(false);
       });
-    return () => controller.abort();
-  }, [id]);
+  };
 
   if (!report) {
     return (
@@ -88,66 +99,115 @@ export function IncidentReportScreen() {
     <div className="screen">
       <AppBar title={s.title} showBack />
       <div className="screen-scroll">
-        {report.lat !== null ? <p className="incident-note">{s.lookupNotice}</p> : null}
-        {lookupError ? <Banner variant="error">{s.lookupFailed}</Banner> : null}
+        <section className="incident-print-sheet">
+          <h1>{s.title}</h1>
+          <dl>
+            <div>
+              <dt>{s.fieldDate}</dt>
+              <dd>{formatIncidentTime(report.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>{s.fieldLocation}</dt>
+              <dd>
+                {report.lat === null || report.lon === null
+                  ? s.unknown
+                  : `${report.lat.toFixed(5)}, ${report.lon.toFixed(5)}`}
+              </dd>
+            </div>
+            <div>
+              <dt>{s.fieldRoad}</dt>
+              <dd>{incidentValue(report.roadName, (road) => road)}</dd>
+            </div>
+            <div>
+              <dt>{s.fieldSpeed}</dt>
+              <dd>{incidentValue(report.speedKmh, s.speedValue)}</dd>
+            </div>
+            <div>
+              <dt>{s.fieldPeak}</dt>
+              <dd>{s.forceValue(report.peakG)}</dd>
+            </div>
+            <div>
+              <dt>{s.fieldTrough}</dt>
+              <dd>{s.forceValue(report.troughG)}</dd>
+            </div>
+            <div>
+              <dt>{s.fieldWeather}</dt>
+              <dd>{weatherText(report, false)}</dd>
+            </div>
+          </dl>
+          <p>{s.disclaimer}</p>
+        </section>
 
-        <Group>
-          <Row title={s.fieldDate} subtitle={formatIncidentTime(report.createdAt)} />
-          <Row
-            title={s.fieldLocation}
-            subtitle={
-              report.lat === null || report.lon === null
-                ? s.unknown
-                : `${report.lat.toFixed(5)}, ${report.lon.toFixed(5)}`
-            }
-          />
-          <Row title={s.fieldAccuracy} subtitle={incidentValue(report.accuracyM, s.accuracyValue)} />
-          <Row title={s.fieldRoad} subtitle={roadText} />
-          <Row title={s.fieldLane} subtitle={incidentValue(report.lane, (lane) => s.lanes[lane])} />
-          <Row title={s.fieldSpeed} subtitle={incidentValue(report.speedKmh, s.speedValue)} />
-          <Row title={s.fieldVehicle} subtitle={strings.vehicle.types[report.vehicleType]} />
-          <Row title={s.fieldPeak} subtitle={s.forceValue(report.peakG)} />
-          <Row title={s.fieldTrough} subtitle={s.forceValue(report.troughG)} />
-          <Row title={s.fieldShape} subtitle={incidentValue(report.shape, (shape) => s.shapes[shape])} />
-          <Row title={s.fieldWeather} subtitle={weatherText(report, looking)} />
-          <Row title={s.fieldHistory} subtitle={historyText} />
-        </Group>
-
-        <Group heading={s.fieldPhoto}>
-          {report.photo ? (
-            <img className="incident-photo" src={report.photo} alt={s.photoAlt} />
-          ) : (
-            <Row title={s.noPhoto} />
-          )}
-        </Group>
-
-        <p className="incident-note">{s.disclaimer}</p>
-
-        <div className="incident-actions no-print">
-          <Button variant="primary" onClick={() => window.print()}>
-            {s.print}
-          </Button>
-          {confirmDelete ? (
-            <div className="incident-confirm" role="alertdialog" aria-label={s.deleteConfirm}>
-              <p>{s.deleteConfirm}</p>
-              <Button
-                variant="destructive"
-                onClick={() => {
-                  deleteIncident(report.id);
-                  navigate('/reports/incidents', { replace: true });
-                }}
-              >
-                {s.deleteYes}
-              </Button>
-              <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
-                {s.deleteNo}
+        <div className="incident-screen-details">
+          {report.lat !== null && report.lon !== null && !report.lookedUpAt ? (
+            <div className="incident-lookup no-print">
+              <p className="incident-note">{s.lookupNotice}</p>
+              <Button variant="secondary" onClick={lookUp} loading={looking}>
+                {looking ? s.lookingUp : s.lookupButton}
               </Button>
             </div>
-          ) : (
-            <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
-              {s.delete}
+          ) : null}
+          {lookupError ? <Banner variant="error">{s.lookupFailed}</Banner> : null}
+
+          <Group>
+            <Row title={s.fieldDate} subtitle={formatIncidentTime(report.createdAt)} />
+            <Row
+              title={s.fieldLocation}
+              subtitle={
+                report.lat === null || report.lon === null
+                  ? s.unknown
+                  : `${report.lat.toFixed(5)}, ${report.lon.toFixed(5)}`
+              }
+            />
+            <Row title={s.fieldAccuracy} subtitle={incidentValue(report.accuracyM, s.accuracyValue)} />
+            <Row title={s.fieldRoad} subtitle={roadText} />
+            <Row title={s.fieldLane} subtitle={incidentValue(report.lane, (lane) => s.lanes[lane])} />
+            <Row title={s.fieldSpeed} subtitle={incidentValue(report.speedKmh, s.speedValue)} />
+            <Row title={s.fieldVehicle} subtitle={strings.vehicle.types[report.vehicleType]} />
+            <Row title={s.fieldPeak} subtitle={s.forceValue(report.peakG)} />
+            <Row title={s.fieldTrough} subtitle={s.forceValue(report.troughG)} />
+            <Row title={s.fieldShape} subtitle={incidentValue(report.shape, (shape) => s.shapes[shape])} />
+            <Row title={s.fieldWeather} subtitle={weatherText(report, looking)} />
+            <Row title={s.fieldHistory} subtitle={historyText} />
+          </Group>
+
+          <Group heading={s.fieldPhoto}>
+            {report.photo ? (
+              <img className="incident-photo" src={report.photo} alt={s.photoAlt} />
+            ) : (
+              <Row title={s.noPhoto} />
+            )}
+          </Group>
+
+          <p className="incident-note">{s.disclaimer}</p>
+
+          <div className="incident-actions no-print">
+            <Button variant="primary" onClick={() => window.print()}>
+              {s.print}
             </Button>
-          )}
+            <p className="incident-note">{s.printHint}</p>
+            {confirmDelete ? (
+              <div className="incident-confirm" role="alertdialog" aria-label={s.deleteConfirm}>
+                <p>{s.deleteConfirm}</p>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    deleteIncident(report.id);
+                    navigate('/reports/incidents', { replace: true });
+                  }}
+                >
+                  {s.deleteYes}
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+                  {s.deleteNo}
+                </Button>
+              </div>
+            ) : (
+              <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
+                {s.delete}
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </div>

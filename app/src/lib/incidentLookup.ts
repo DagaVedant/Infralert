@@ -25,15 +25,21 @@ export function nearestHazardHistory(
     : null;
 }
 
-/**
- * Looks up road name, weather and earlier reports for an incident. Runs only
- * when the user opens the report, and keeps the answers on the phone so the
- * location is not sent again.
- */
-export async function lookUpIncidentDetails(id: string, signal?: AbortSignal): Promise<IncidentReport | null> {
+export type IncidentLookupConsent = {
+  sendLocationToLookupServices: true;
+};
+
+/** Looks up incident details only after the user agrees to send its coordinates. */
+export async function lookUpIncidentDetails(
+  id: string,
+  consent: IncidentLookupConsent | null,
+  signal?: AbortSignal,
+): Promise<IncidentReport | null> {
   const report = getIncident(id);
   if (!report) return null;
-  if (report.lookedUpAt || report.lat === null || report.lon === null) return report;
+  if (!consent?.sendLocationToLookupServices || report.lookedUpAt || report.lat === null || report.lon === null) {
+    return report;
+  }
 
   const [road, weather, hazards] = await Promise.allSettled([
     reverseRoadName(report.lat, report.lon, signal),

@@ -854,9 +854,10 @@ export const es: Strings = {
     disclaimer:
       'Es un registro personal guardado en este teléfono. No es una prueba, no es una reclamación presentada y no significa que alguien vaya a pagar daños. Las reglas de reclamación cambian según el lugar.',
     lookupNotice:
-      'Al abrir este reporte, su ubicación se envía a Photon (komoot) para el nombre de la vía y a Open-Meteo para el clima. No se envía nada más, y las respuestas se guardan en este teléfono.',
+      'Los datos de la vía y el clima son opcionales. Pulsa Buscar para enviar las coordenadas del reporte a Photon (Komoot) y Open-Meteo. El reporte y los resultados se guardan en este teléfono.',
+    lookupButton: 'Buscar vía y clima',
     lookingUp: 'Buscando el nombre de la vía y el clima',
-    lookupFailed: 'No se pudo buscar el nombre de la vía ni el clima. Se intentará de nuevo la próxima vez.',
+    lookupFailed: 'No se pudo buscar el nombre de la vía ni el clima. Puedes volver a intentarlo.',
     unknown: 'desconocido',
     fieldDate: 'Fecha y hora',
     fieldLocation: 'Ubicación',
@@ -887,6 +888,7 @@ export const es: Strings = {
       `Peligro conocido, visto por primera vez el ${firstSeen}, ${trips} viaje${trips === 1 ? '' : 's'}`,
     historyNone: 'No hay un peligro confirmado registrado aquí',
     print: 'Imprimir o guardar como PDF',
+    printHint: 'Usa el menú de impresión del navegador o teléfono para guardar o compartir esta página como PDF.',
     delete: 'Eliminar reporte',
     deleteConfirm: '¿Eliminar este reporte de incidente de este teléfono? No se puede deshacer.',
     deleteYes: 'Eliminar',
