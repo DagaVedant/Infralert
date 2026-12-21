@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
 import type { SegmentRequest } from '../../../packages/core/api.ts';
+import { localDay } from './format';
 import { RequestError } from './requestError';
 import type { RoadCell } from './roadSegments';
 
@@ -312,7 +313,7 @@ function saveJsonFile(data: unknown, filename: string, type: string): void {
 /** Everything the server keeps for this account, as one JSON file (issue #7). */
 export async function downloadMyData(): Promise<void> {
   const data = await request<unknown>('export-me', { method: 'GET' }, true);
-  saveJsonFile(data, `infralert-my-data-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+  saveJsonFile(data, `infralert-my-data-${localDay()}.json`, 'application/json');
 }
 
 // ---------------------------------------------------------------------------

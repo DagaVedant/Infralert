@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { alertsVehicle } from '../../../packages/core/severity.ts';
 import { search, tokens } from '../../src/lib/assistant';
-import { formatRelativeDate } from '../../src/lib/format';
+import { formatRelativeDate, localDay } from '../../src/lib/format';
 import { formatRouteDistance } from '../../src/lib/navigation/format';
 import { TurnPrompter } from '../../src/lib/navigation/guidance';
 import { saveSettings } from '../../src/lib/settings';
@@ -51,13 +51,18 @@ describe('dates', () => {
     else process.env.TZ = zone;
   });
 
-  bug('B19: a plain date shows as that day west of Greenwich', () => {
+  it('B19: a plain date shows as that day west of Greenwich', () => {
     process.env.TZ = 'America/New_York';
     expect(new Date('2026-07-01T00:00:00Z').getHours()).toBe(20); // the time zone took effect
     expect(formatRelativeDate('2026-10-05', new Date('2026-12-20T12:00:00Z'))).toMatch(/\b5\b/);
   });
 
-  bug('B19: relative dates follow the app language, not the browser language', () => {
+  it('uses the day here, not the day in Greenwich', () => {
+    process.env.TZ = 'America/New_York';
+    expect(localDay(new Date('2026-12-21T02:00:00Z'))).toBe('2026-12-20');
+  });
+
+  it('B19: relative dates follow the app language, not the browser language', () => {
     saveSettings({ language: 'es' });
     expect(formatRelativeDate('2026-12-17T12:00:00Z', new Date('2026-12-20T12:00:00Z'))).toMatch(/hace/);
   });

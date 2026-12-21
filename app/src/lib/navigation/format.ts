@@ -1,3 +1,4 @@
+import { languageTag } from '../format';
 import { strings } from '../../strings';
 import { getSettings, type AppSettings } from '../settings';
 
@@ -28,7 +29,7 @@ export function formatRouteTime(seconds: number): string {
 }
 
 export function formatArrival(secondsFromNow: number, now = new Date()): string {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(
+  return new Intl.DateTimeFormat(languageTag(), { hour: 'numeric', minute: '2-digit' }).format(
     new Date(now.getTime() + secondsFromNow * 1000),
   );
 }

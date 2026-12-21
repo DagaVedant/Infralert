@@ -1,4 +1,4 @@
-import { getSettings } from './settings';
+import { getSettings, LANGUAGE_TAG } from './settings';
 
 /** Round metres to nearest 10, then format in m or ft by the distance unit setting. */
 export function formatDistance(metres: number, unit: 'metric' | 'imperial' = getSettings().distanceUnit): string {
@@ -11,11 +11,23 @@ export function formatDistance(metres: number, unit: 'metric' | 'imperial' = get
   return `${rounded} m`;
 }
 
+/** A day without a time. The browser reads it as midnight in Greenwich, which is the day before in America. */
+const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Dates and numbers follow the language chosen in the app, not the browser's. */
+export const languageTag = (): string => LANGUAGE_TAG[getSettings().language];
+
+/** Today's date here as YYYY-MM-DD. The ISO date in UTC can already be tomorrow. */
+export function localDay(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 export function formatRelativeDate(iso: string, now = new Date()): string {
-  const then = new Date(iso);
+  const then = new Date(DAY_ONLY.test(iso) ? `${iso}T00:00` : iso);
   const diffMs = then.getTime() - now.getTime();
   const absMs = Math.abs(diffMs);
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(languageTag(), { numeric: 'auto' });
 
   const minute = 60_000;
   const hour = 60 * minute;
@@ -31,14 +43,14 @@ export function formatRelativeDate(iso: string, now = new Date()): string {
     return rtf.format(Math.round(diffMs / day), 'day');
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(languageTag(), {
     month: 'short',
     day: 'numeric',
   }).format(then);
 }
 
 export function formatNumber(value: number, digits = 2): string {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(languageTag(), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
