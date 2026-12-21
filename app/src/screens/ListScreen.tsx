@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
+import { SampleNote } from '../components/SampleNote';
 import { EmptyState } from '../components/EmptyState';
 import { FilterChips } from '../components/FilterChips';
 import { Group } from '../components/Group';
@@ -71,6 +72,7 @@ export function ListScreen() {
     <div className="screen">
       <AppBar title={strings.list.title} centerTitle />
       <div className="screen-scroll">
+        <SampleNote />
         <Segmented
           label={strings.app.viewLabel}
           value="list"

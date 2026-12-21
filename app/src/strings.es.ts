@@ -825,7 +825,7 @@ export const es: Strings = {
     streetsEmptyBody:
       'Los nombres de las vías se buscan uno a uno, así que esta lista se llena a medida que se encuentran nombres.',
     simulatedLabel: 'Simulado',
-    simulatedNote: 'Datos simulados para la demo. Ningún conductor reportó estos peligros.',
+    simulatedNote: 'Incluye peligros de muestra que ningún conductor reportó.',
     routeShow: 'Planear ruta de la cuadrilla',
     routeHide: 'Ocultar ruta de la cuadrilla',
     routeTitle: 'Ruta sugerida para la cuadrilla',

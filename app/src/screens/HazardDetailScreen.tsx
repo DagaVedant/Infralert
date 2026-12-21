@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { ArcGauge } from '../components/ArcGauge';
 import { Banner } from '../components/Banner';
+import { SampleNote } from '../components/SampleNote';
 import { Button } from '../components/Button';
 import { DetectionPhoto } from '../components/DetectionPhoto';
 import { EmptyState } from '../components/EmptyState';
@@ -190,6 +191,7 @@ export function HazardDetailScreen() {
         }
       />
       <div className="screen-scroll">
+        <SampleNote />
         {shareResult === 'copied' || shareResult === 'failed' ? (
           <p className="vote-note" role="status">
             {shareResult === 'copied' ? strings.hazard.shareCopied : strings.hazard.shareFailed}

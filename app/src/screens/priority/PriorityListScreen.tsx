@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppBar } from '../../components/AppBar';
+import { SampleNote } from '../../components/SampleNote';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
 import { EmptyState } from '../../components/EmptyState';
@@ -178,11 +179,7 @@ export function PriorityListScreen() {
       <div className="screen-scroll">
         <p className="priority-note">{view === 'streets' ? p.streetsIntro : p.intro}</p>
         <Banner variant="info">{p.notice}</Banner>
-        {live ? null : (
-          <Banner variant="info">
-            <strong>{p.simulatedLabel}</strong> {p.simulatedNote}
-          </Banner>
-        )}
+        <SampleNote />
 
         {error ? (
           <EmptyState

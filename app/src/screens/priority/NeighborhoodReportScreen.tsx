@@ -14,6 +14,7 @@ import { formatRadius, localDay } from '../../lib/format';
 import { useRoadNames } from '../../lib/roadNames';
 import { LocationPicker } from '../report/LocationPicker';
 import { severityLabel, strings } from '../../strings';
+import { SampleNote } from '../../components/SampleNote';
 import './NeighborhoodReportScreen.css';
 
 const n = strings.neighborhood;
@@ -72,6 +73,7 @@ export function NeighborhoodReportScreen() {
     <div className="screen">
       <AppBar title={n.title} showBack onBack={() => navigate(-1)} />
       <div className="screen-scroll">
+        <SampleNote />
         {failed ? (
           <EmptyState
             icon="error"

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import maplibregl, { type GeoJSONSource } from 'maplibre-gl';
 import { Banner } from '../components/Banner';
+import { SampleNote } from '../components/SampleNote';
 import { Button } from '../components/Button';
 import { EmptyState } from '../components/EmptyState';
 import { FilterChips } from '../components/FilterChips';
@@ -370,6 +371,8 @@ export function MapScreen() {
                 : strings.map.mapFailed}
           </Banner>
         )}
+
+        {mapFailed || offline || notice ? null : <SampleNote />}
 
         {!mapFailed ? (
           <div className="map-overlay__tools">
