@@ -6,6 +6,8 @@ import type { CameraDetection } from './modelPostprocess';
 export type DriveCameraSession = {
   stream: MediaStream;
   stop(): void;
+  /** Stops looking at frames without closing the camera. */
+  setPaused(paused: boolean): void;
 };
 
 export async function startDriveCamera(
@@ -30,6 +32,7 @@ export async function startDriveCamera(
   });
 
   let running = true;
+  let paused = false;
   let animationFrame = 0;
   let lastFrameAt = 0;
   let lastStatsAt = 0;
@@ -72,7 +75,7 @@ export async function startDriveCamera(
     rejectStopped = undefined;
   };
 
-  const session: DriveCameraSession = { stream, stop };
+  const session: DriveCameraSession = { stream, stop, setPaused: (value) => { paused = value; } };
   onSession?.(session);
 
   try {
@@ -91,6 +94,7 @@ export async function startDriveCamera(
         sampleStats();
       }
       if (
+        !paused &&
         now - lastFrameAt >= getFrameIntervalMs() &&
         video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
       ) {

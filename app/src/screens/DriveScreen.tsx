@@ -40,6 +40,7 @@ import { getSettings } from '../lib/settings';
 import { transcribe } from '../lib/voice/client';
 import { parseCommand } from '../lib/voice/commands';
 import { listen } from '../lib/voice/mic';
+import { answer } from '../lib/assistant';
 import { backendConfigured, simulatedData } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
@@ -206,6 +207,7 @@ export function DriveScreen() {
   const alerterRef = useRef(new HazardAlerter());
   const passesRef = useRef(new PassTracker());
   const speechRef = useRef<SpeechQueue | null>(null);
+  const [answering, setAnswering] = useState(false);
   const hazardsRef = useRef<Hazard[]>([]);
   const raining = useRainWarning(() => currentLocationRef.current, !demoMode);
   const alertTimersRef = useRef<number[]>([]);
@@ -354,6 +356,13 @@ export function DriveScreen() {
       setLiveAnnounce(strings.voice.marked);
       return;
     }
+    cameraSessionRef.current?.setPaused(true);
+    setAnswering(true);
+    const hit = answer(command.question, loadHazardCache()).hits[0];
+    speech.say(hit ? `${hit.text} ${hit.sourceLabel}` : strings.assistant.unknown, 'info', () => {
+      cameraSessionRef.current?.setPaused(false);
+      setAnswering(false);
+    });
   }, [addEvent]);
 
   useEffect(() => {
@@ -1154,6 +1163,8 @@ export function DriveScreen() {
             <h2 className="sr-only">
               {phase === 'paused' ? strings.drive.paused : strings.drive.watching}
             </h2>
+
+            {answering ? <p className="drive-passenger-note" role="status">{strings.voice.answering}</p> : null}
 
             <div className="drive-trace">
               <Trace
