@@ -62,8 +62,8 @@ describe('severity', () => {
   it('is unchanged for a sedan', () => expect(serverSeverity('sedan')).toBeCloseTo(1));
 
   // B2: the phone multiplies by the force factor, then the server does it again (1.3 x 1.3 = 1.69)
-  bug('B2: counts a truck\'s force factor once', () => expect(serverSeverity('truck')).toBeCloseTo(1.3));
-  bug('B2: counts a bike\'s force factor once', () => expect(serverSeverity('bike')).toBeCloseTo(0.8));
+  it('B2: counts a truck\'s force factor once', () => expect(serverSeverity('truck')).toBeCloseTo(1.3));
+  it('B2: counts a bike\'s force factor once', () => expect(serverSeverity('bike')).toBeCloseTo(0.8));
 });
 
 describe('offline trips', () => {

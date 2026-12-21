@@ -5,6 +5,7 @@ import { getPhoto, uploadPhotos } from './hazardPhotos';
 import { ingestPasses, type IngestPassBody } from './passes';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
+import { VEHICLE_PROFILES } from './vehicleProfile';
 
 /**
  * Builds the ingest request for a trip's kept events and sends it, or keeps
@@ -90,8 +91,12 @@ function kindOf(event: TripEvent): Kind {
 const modelClass = (value: string | null): 'pothole' | 'crack' | null =>
   value === 'pothole' || value === 'crack' ? value : null;
 
-/** One event in the shape the server checks (packages/core/validate.ts). Null when it cannot be sent. */
-export function toIngestEvent(event: TripEvent): IngestEventBody | null {
+/**
+ * One event in the shape the server checks (packages/core/validate.ts). Null when it cannot be sent.
+ * The phone keeps severity on the shared scale, and the server converts the measured one itself
+ * (spec 30.2), so the vehicle's force factor is taken back out here.
+ */
+export function toIngestEvent(event: TripEvent, vehicle: VehicleType = 'sedan'): IngestEventBody | null {
   if (!UUID.test(event.id) || event.location_known === false) return null;
   const kind = kindOf(event);
   const category = modelClass(event.model_class) ?? (event.category === 'crack' ? 'crack' : 'pothole');
@@ -117,7 +122,7 @@ export function toIngestEvent(event: TripEvent): IngestEventBody | null {
     body.durationS = round(clamp(event.duration_s ?? 0, 0, 10));
     body.gyroPeakDps = event.gyro_peak_dps == null ? null : round(clamp(event.gyro_peak_dps, 0, 4000), 2);
     body.shape = event.shape;
-    body.severityScore = round(clamp(event.severity_score, 0, 100));
+    body.severityScore = round(clamp(event.severity_score / VEHICLE_PROFILES[vehicle].forceFactor, 0, 100));
     body.imuWindow = fitWindow(event.imu_window ?? event.imu_samples);
   }
   if (kind !== 'imu') {
@@ -141,7 +146,7 @@ export function buildIngestBody(trip: Trip, keptIds: Set<string>): IngestBody {
     },
     events: trip.events
       .filter((event) => keptIds.has(event.id))
-      .map(toIngestEvent)
+      .map((event) => toIngestEvent(event, trip.vehicle_type))
       .filter((event): event is IngestEventBody => event !== null),
     passes: ingestPasses(trip, (event) => keptIds.has(event.id)),
   };
