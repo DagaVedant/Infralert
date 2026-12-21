@@ -104,30 +104,46 @@ export function roadColor(score: number | null): string {
   return '#b4373f';
 }
 
-export type RoadCellFeature = {
+export type RoadLineFeature = {
   type: 'Feature';
-  properties: { fill: string; score: number | null };
-  geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+  properties: { color: string };
+  geometry: { type: 'LineString'; coordinates: [number, number][] };
 };
 
-/** GeoJSON squares for each cell, colored by score. Gray cells are included. */
-export function roadCellFeatures(cells: RoadCell[]): { type: 'FeatureCollection'; features: RoadCellFeature[] } {
-  return {
-    type: 'FeatureCollection',
-    features: cells.map((cell) => {
-      const west = cell.lonIdx * CELL_DEG;
-      const east = (cell.lonIdx + 1) * CELL_DEG;
-      const south = cell.latIdx * CELL_DEG;
-      const north = (cell.latIdx + 1) * CELL_DEG;
-      const score = roadScore(cell);
-      return {
-        type: 'Feature',
-        properties: { fill: roadColor(score), score },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
-        },
-      };
-    }),
-  };
+/**
+ * Road lines from the map tiles, cut at cell size and colored by their cell's score.
+ * Road without enough data is gray. Done on the phone, so nothing about the view leaves it.
+ */
+export function roadLineFeatures(
+  cells: RoadCell[],
+  lines: [number, number][][],
+): { type: 'FeatureCollection'; features: RoadLineFeature[] } {
+  const colors = new Map(cells.map((cell) => [cellKey(cell.latIdx, cell.lonIdx), roadColor(roadScore(cell))]));
+  const features: RoadLineFeature[] = [];
+  for (const line of lines) {
+    let current: RoadLineFeature | undefined;
+    for (let i = 1; i < line.length; i++) {
+      const [lon1, lat1] = line[i - 1]!;
+      const [lon2, lat2] = line[i]!;
+      // long straight pieces are cut so each part lands in the cell it crosses
+      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(lon2 - lon1), Math.abs(lat2 - lat1)) / (CELL_DEG / 5)));
+      for (let k = 0; k < steps; k++) {
+        const at = (t: number): [number, number] => [lon1 + (lon2 - lon1) * t, lat1 + (lat2 - lat1) * t];
+        const middle = at((k + 0.5) / steps);
+        const { latIdx, lonIdx } = cellIndex(middle[1], middle[0]);
+        const color = colors.get(cellKey(latIdx, lonIdx)) ?? roadColor(null);
+        const end = at((k + 1) / steps);
+        if (current?.properties.color === color) current.geometry.coordinates.push(end);
+        else {
+          current = {
+            type: 'Feature',
+            properties: { color },
+            geometry: { type: 'LineString', coordinates: [at(k / steps), end] },
+          };
+          features.push(current);
+        }
+      }
+    }
+  }
+  return { type: 'FeatureCollection', features };
 }

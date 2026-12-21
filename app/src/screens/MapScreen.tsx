@@ -32,7 +32,7 @@ import {
 } from '../lib/hazardFilters';
 import { loadStreets } from '../lib/mapStyle';
 import { searchPlaces } from '../lib/photon';
-import { CELL_DEG, roadCellFeatures } from '../lib/roadSegments';
+import { CELL_DEG, roadLineFeatures, type RoadCell } from '../lib/roadSegments';
 import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
 
@@ -54,7 +54,22 @@ function markerText(h: Hazard): string {
 
 
 /** Where most hazards are (median), so one far off report cannot move the view away from the rest. */
-export function crowdCenter(items: { lat: number; lon: number }[]): [number, number] {
+export /** Drivable road lines in the loaded map tiles. */
+function visibleRoads(map: maplibregl.Map): [number, number][][] {
+  const drivable = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'];
+  return map
+    .querySourceFeatures('openmaptiles', { sourceLayer: 'transportation' })
+    .filter((feature) => drivable.includes(String(feature.properties?.class)))
+    .flatMap(({ geometry }) =>
+      geometry.type === 'LineString'
+        ? [geometry.coordinates as [number, number][]]
+        : geometry.type === 'MultiLineString'
+          ? (geometry.coordinates as [number, number][][])
+          : [],
+    );
+}
+
+function crowdCenter(items: { lat: number; lon: number }[]): [number, number] {
   if (items.length === 0) return [ORIGIN.lon, ORIGIN.lat];
   const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1]!;
   return [middle(items.map((h) => h.lon)), middle(items.map((h) => h.lat))];
@@ -179,26 +194,31 @@ export function MapScreen() {
     };
   }, [loading, empty, error]);
 
-  // Road smoothness: colored cells from server totals, refreshed when the view stops moving.
+  // Road smoothness: road lines colored from server totals, redrawn when the view stops moving.
   useEffect(() => {
     const map = mapInstance.current;
     if (!mapReady || !map || !backendConfigured) return;
     const sourceId = 'road-smoothness';
     if (!map.getSource(sourceId)) {
-      map.addSource(sourceId, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      map.addSource(sourceId, { type: 'geojson', data: roadLineFeatures([], []) });
       map.addLayer({
-        id: 'road-smoothness-fill',
-        type: 'fill',
+        id: 'road-smoothness-line',
+        type: 'line',
         source: sourceId,
-        paint: { 'fill-color': ['get', 'fill'], 'fill-opacity': 0.35 },
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': ['get', 'color'], 'line-width': 3, 'line-opacity': 0.8 },
       });
     }
     const source = map.getSource<GeoJSONSource>(sourceId);
     let latest = 0;
+    const draw = (cells: RoadCell[]) => {
+      source?.setData(roadLineFeatures(cells, map.getSource('openmaptiles') ? visibleRoads(map) : []));
+    };
     const refresh = () => {
       const request = ++latest;
-      if (map.getZoom() < 10) {
-        source?.setData(roadCellFeatures([]));
+      // minor streets are only in the tiles from here in
+      if (map.getZoom() < 12) {
+        source?.setData(roadLineFeatures([], []));
         return;
       }
       const bounds = map.getBounds();
@@ -209,7 +229,9 @@ export function MapScreen() {
         maxLonIdx: Math.floor(bounds.getEast() / CELL_DEG),
       })
         .then((cells) => {
-          if (request === latest) source?.setData(roadCellFeatures(cells));
+          if (request !== latest) return;
+          if (map.areTilesLoaded()) draw(cells);
+          else void map.once('idle', () => request === latest && draw(cells));
         })
         .catch(() => undefined);
     };
@@ -224,7 +246,7 @@ export function MapScreen() {
   useEffect(() => {
     const map = mapInstance.current;
     if (!mapReady || !map || !backendConfigured) return;
-    map.setLayoutProperty('road-smoothness-fill', 'visibility', showRoads ? 'visible' : 'none');
+    map.setLayoutProperty('road-smoothness-line', 'visibility', showRoads ? 'visible' : 'none');
   }, [mapReady, showRoads]);
 
   // Markers follow the filters without rebuilding the map.

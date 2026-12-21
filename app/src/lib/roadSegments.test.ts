@@ -5,7 +5,7 @@ import {
   MIN_DEVICES,
   MIN_SEGMENT_M,
   roadScore,
-  roadCellFeatures,
+  roadLineFeatures,
   tripSegmentCells,
 } from './roadSegments';
 
@@ -58,19 +58,6 @@ describe('roadScore', () => {
   });
 });
 
-describe('roadCellFeatures', () => {
-  it('shows low-distance cells in gray without inventing cells that have no aggregate', () => {
-    const features = roadCellFeatures([
-      { latIdx: 4000, lonIdx: -7501, devices: 5, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 },
-    ]).features;
-
-    expect(features).toHaveLength(1);
-    expect(features[0]?.properties).toEqual({ fill: '#8a8f98', score: null });
-    expect(features[0]?.geometry.coordinates[0]).toHaveLength(5);
-    expect(roadCellFeatures([]).features).toEqual([]);
-  });
-});
-
 describe('tripSegmentCells', () => {
   it('turns per-cell distance and kept events into the upload shape', () => {
     const key = addSegmentDistance;
@@ -98,5 +85,14 @@ describe('tripSegmentCells', () => {
     const cells = tripSegmentCells(trip({ segment_m: segments }));
     expect(cells).toHaveLength(500);
     expect(cells[0]?.distanceM).toBe(600);
+  });
+});
+
+describe('roadLineFeatures', () => {
+  it('colors each part of a road by its cell and grays the rest', () => {
+    const cell = { latIdx: 4000, lonIdx: -7501, devices: 5, distanceM: 2000, hazards: 0, hardHits: 0 };
+    const { features } = roadLineFeatures([cell], [[[-75.009, 40.005], [-74.991, 40.005]]]);
+    expect(features.map((f) => f.properties.color)).toEqual(['#2f7a57', '#8a8f98']);
+    expect(features[0]?.geometry.coordinates.at(-1)).toEqual(features[1]?.geometry.coordinates[0]);
   });
 });

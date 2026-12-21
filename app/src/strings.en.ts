@@ -34,7 +34,7 @@ export const en = {
     layerHazards: 'Hazard signs',
     layerRoads: 'Road smoothness',
 
-    roadLegend: 'Road smoothness uses coarse ~1 km cells. Green is smoother, red is rougher. Gray means at least 5 phones but under 500 m driven. Cells with fewer phones are hidden for privacy.',
+    roadLegend: 'Zoom in to see road colors. Green is smoother, red is rougher, each scored over about 1 km. Gray roads do not have enough data from at least 5 phones.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
