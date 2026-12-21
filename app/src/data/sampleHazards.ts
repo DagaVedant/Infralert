@@ -46,14 +46,19 @@ export const sampleHazards: Hazard[] = Array.from({ length: 40 }, (_, i) => {
   const firstMs = START_MS + Math.floor(rand() * (END_MS - START_MS));
   const lastMs = Math.min(END_MS, firstMs + Math.floor(rand() * (END_MS - START_MS)));
 
+  // a confirmed hazard has reached the score that confirms one, so all its parts are high
+  const part = (min: number, max: number) => {
+    const from = status === 'confirmed' ? 0.72 : min;
+    return Number((from + rand() * (max - from)).toFixed(2));
+  };
   const score_parts = {
-    model: Number((0.2 + rand() * 0.8).toFixed(2)),
-    crowd: Number((0.1 + rand() * 0.8).toFixed(2)),
-    shape: Number((0.2 + rand() * 0.7).toFixed(2)),
-    recency: Number((0.4 + rand() * 0.6).toFixed(2)),
+    model: part(0.2, 1),
+    crowd: part(0.1, 0.9),
+    shape: part(0.2, 0.9),
+    recency: part(0.4, 1),
   };
   const score = Number(
-    (score_parts.model * 0.4 + score_parts.crowd * 0.3 + score_parts.shape * 0.2 + score_parts.recency * 0.1).toFixed(2),
+    (score_parts.model * 0.4 + score_parts.crowd * 0.25 + score_parts.shape * 0.25 + score_parts.recency * 0.1).toFixed(2),
   );
 
   return {
