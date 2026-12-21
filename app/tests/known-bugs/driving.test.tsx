@@ -50,7 +50,11 @@ const routeReply = {
 const spoken: string[] = [];
 let watcher: PositionCallback | null = null;
 let firstFixFails = false;
-const watchPosition = vi.fn((ok: PositionCallback) => { watcher = ok; return 1; });
+const watchPosition = vi.fn((ok: PositionCallback, fail?: PositionErrorCallback) => {
+  watcher = ok;
+  if (firstFixFails) fail?.({ code: 3, message: 'timeout' } as GeolocationPositionError);
+  return 1;
+});
 
 function fix(latitude: number, longitude = -75) {
   act(() => watcher?.({ coords: { latitude, longitude, speed: 11, heading: 0, accuracy: 5 } } as GeolocationPosition));
@@ -119,10 +123,13 @@ describe('Drive', () => {
   });
 
   // one slow first fix (over 10 s, common indoors or in a garage) and the whole drive has no location
-  bug('B4: keeps trying the GPS when the first fix times out', async () => {
+  it('B4: keeps trying the GPS when the first fix times out', async () => {
     firstFixFails = true;
     await startDrive();
     expect(watchPosition).toHaveBeenCalledOnce();
+    expect(screen.queryByText(strings.drive.sensorNoticeBody(strings.drive.sensorMotionAndLocation))).toBeTruthy();
+    fix(40);
+    expect(screen.queryByText(strings.drive.sensorNoticeBody(strings.drive.sensorMotion))).toBeTruthy();
   });
 });
 

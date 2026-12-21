@@ -706,47 +706,32 @@ export function DriveScreen() {
       });
 
       if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
+        // the watch keeps trying, so a slow or failed first fix does not cost the whole drive
+        locationWatchRef.current = navigator.geolocation.watchPosition(
+          (next) => {
             if (!driveAliveRef.current) return;
-            currentLocationRef.current = {
-              lat: position.coords.latitude,
-              lon: position.coords.longitude,
-            };
-            accuracyRef.current = position.coords.accuracy;
-            locationWatchRef.current = navigator.geolocation.watchPosition(
-              (next) => {
-                if (!driveAliveRef.current) return;
-                const point = { lat: next.coords.latitude, lon: next.coords.longitude };
-                const prev = currentLocationRef.current;
-                if (prev) {
-                  const step = distanceBetweenM(prev, point);
-                  if (step < 500) {
-                    distanceRef.current += step;
-                    addSegmentDistance(segmentMRef.current, point.lat, point.lon, step);
-                  }
-                }
-                currentLocationRef.current = point;
-                accuracyRef.current = next.coords.accuracy;
-                speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
-                onFix(next.coords.latitude, next.coords.longitude, speedRef.current, next.coords.heading);
-              },
-              () => {
-                if (!driveAliveRef.current) return;
-                speedRef.current = null;
-              },
-              { enableHighAccuracy: true, maximumAge: 2_000 },
-            );
-            if (!driveAliveRef.current && locationWatchRef.current !== null) {
-              navigator.geolocation.clearWatch(locationWatchRef.current);
-              locationWatchRef.current = null;
+            const point = { lat: next.coords.latitude, lon: next.coords.longitude };
+            const prev = currentLocationRef.current;
+            if (prev) {
+              const step = distanceBetweenM(prev, point);
+              if (step < 500) {
+                distanceRef.current += step;
+                addSegmentDistance(segmentMRef.current, point.lat, point.lon, step);
+              }
+            } else {
+              setMissingSensors((missing) => missing.filter((sensor) => sensor !== 'location'));
             }
+            currentLocationRef.current = point;
+            accuracyRef.current = next.coords.accuracy;
+            speedRef.current = next.coords.speed == null ? null : next.coords.speed * 3.6;
+            onFix(next.coords.latitude, next.coords.longitude, speedRef.current, next.coords.heading);
           },
           () => {
             if (!driveAliveRef.current) return;
-            markSensorMissing('location');
+            speedRef.current = null;
+            if (!currentLocationRef.current) markSensorMissing('location');
           },
-          { enableHighAccuracy: true, maximumAge: 10_000, timeout: 10_000 },
+          { enableHighAccuracy: true, maximumAge: 2_000, timeout: 10_000 },
         );
       } else if (driveAliveRef.current) {
         markSensorMissing('location');
