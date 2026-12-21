@@ -615,6 +615,15 @@ button.row:hover {
   padding-right: var(--s3);
 }
 
+.map-layers__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-right: var(--s3);
+  font: var(--t-sub);
+}
+
 /* Map screen */
 .map-screen {
   position: relative;

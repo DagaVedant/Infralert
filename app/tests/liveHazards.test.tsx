@@ -32,6 +32,7 @@ vi.mock('maplibre-gl', () => {
       return undefined;
     }
     addSource() {}
+    setLayoutProperty() {}
     addLayer() {}
     getZoom() {
       return 13;

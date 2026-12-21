@@ -16,6 +16,7 @@ export const en = {
   common: {
     back: 'Go back',
     retry: 'Try again',
+    done: 'Done',
     showList: 'Show list',
     offline: 'You are offline',
     emptyAction: 'Open the map',
@@ -27,6 +28,8 @@ export const en = {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
+    layerHazards: 'Hazard signs',
+    layerRoads: 'Road smoothness',
     roadLegend: 'Green is smoother, red rougher, gray has no data.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',

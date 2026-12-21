@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
+import { Toggle } from '../components/Toggle';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { backendConfigured, fetchRoadCells } from '../lib/backend';
@@ -68,6 +69,9 @@ export function MapScreen() {
   const [locationFailed, setLocationFailed] = useState(false);
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [showRoads, setShowRoads] = useState(true);
   const remote = useLiveHazards(live);
   const here = useMyLocation(live);
 
@@ -194,12 +198,18 @@ export function MapScreen() {
     };
   }, [mapReady]);
 
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!mapReady || !map || !backendConfigured) return;
+    map.setLayoutProperty('road-smoothness-fill', 'visibility', showRoads ? 'visible' : 'none');
+  }, [mapReady, showRoads]);
+
   // Markers follow the filters without rebuilding the map.
   useEffect(() => {
     const map = mapInstance.current;
     if (!mapReady || !map) return;
     markersRef.current.forEach((m) => m.remove());
-    markersRef.current = visible.map((h) => {
+    markersRef.current = (showMarkers ? visible : []).map((h) => {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = `map-marker map-marker--${h.severity ?? 'unrated'}`;
@@ -222,7 +232,7 @@ export function MapScreen() {
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
     };
-  }, [mapReady, visible, navigate]);
+  }, [mapReady, visible, showMarkers, navigate]);
 
   if (loading) {
     return (
@@ -285,7 +295,7 @@ export function MapScreen() {
         </div>
       )}
 
-      {!mapFailed && backendConfigured ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
+      {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
 
       {!mapFailed && (
         <>
@@ -298,7 +308,10 @@ export function MapScreen() {
               aria-label={filterCount ? strings.map.filterCount(filterCount) : strings.map.filter}
               aria-expanded={filtersOpen}
               aria-controls="map-filters"
-              onClick={() => setFiltersOpen((open) => !open)}
+              onClick={() => {
+                setLayersOpen(false);
+                setFiltersOpen((open) => !open);
+              }}
             >
               <Icon name="tune" />
               {filterCount ? <span className="map-search__badge" aria-hidden="true">{filterCount}</span> : null}
@@ -322,6 +335,26 @@ export function MapScreen() {
             </div>
           ) : null}
 
+          {layersOpen ? (
+            <div className="map-filters" id="map-layers" role="group" aria-label={strings.map.layers}>
+              <div className="map-layers__row">
+                <span>{strings.map.layerHazards}</span>
+                <Toggle checked={showMarkers} onChange={setShowMarkers} label={strings.map.layerHazards} />
+              </div>
+              {backendConfigured ? (
+                <div className="map-layers__row">
+                  <span>{strings.map.layerRoads}</span>
+                  <Toggle checked={showRoads} onChange={setShowRoads} label={strings.map.layerRoads} />
+                </div>
+              ) : null}
+              <div className="map-filters__actions">
+                <Button variant="secondary" size="sm" onClick={() => setLayersOpen(false)}>
+                  {strings.common.done}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
           <div className="map-top-controls map-top-controls--below-search">
             <Segmented
               label={strings.app.viewLabel}
@@ -335,7 +368,17 @@ export function MapScreen() {
               }}
             />
             <div className="map-fabs">
-              <button type="button" className="fab" aria-label={strings.map.layers}>
+              <button
+                type="button"
+                className="fab"
+                aria-label={strings.map.layers}
+                aria-expanded={layersOpen}
+                aria-controls="map-layers"
+                onClick={() => {
+                  setFiltersOpen(false);
+                  setLayersOpen((open) => !open);
+                }}
+              >
                 <Icon name="layers" size={22} />
               </button>
               <button

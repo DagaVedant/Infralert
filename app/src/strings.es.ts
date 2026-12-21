@@ -18,6 +18,7 @@ export const es: Strings = {
   common: {
     back: 'Volver',
     retry: 'Intentar de nuevo',
+    done: 'Listo',
     showList: 'Mostrar lista',
     offline: 'Sin conexión',
     emptyAction: 'Abrir el mapa',
@@ -29,6 +30,8 @@ export const es: Strings = {
     search: 'Buscar en esta zona',
     filter: 'Filtrar peligros',
     layers: 'Capas del mapa',
+    layerHazards: 'Señales de peligro',
+    layerRoads: 'Suavidad de la vía',
     roadLegend: 'Verde más suave, rojo más áspero, gris sin datos.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',

@@ -26,7 +26,7 @@ describe('buttons that do nothing', () => {
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: /filter/i }))).toBe(true);
   });
 
-  bug('U1: Map: Layers', async () => {
+  it('U1: Map: Layers', async () => {
     await open('/map');
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: /layers/i }))).toBe(true);
   });
