@@ -526,6 +526,16 @@ describe("moderators and abuse limits (#28)", () => {
   }, 30_000);
 });
 
+describe("road totals (#180, #181)", () => {
+  it("accepts every rate limit action the functions use", async () => {
+    for (const action of ["events", "passes", "reports", "votes", "segments"]) {
+      expect(await rpc("consume_rate_limit", {
+        p_device_id: A, p_action: action, p_limit: 1, p_window_seconds: 60, p_amount: 1
+      }), action).toBe(true);
+    }
+  }, 30_000);
+});
+
 describe("my data and settings (#7, #9)", () => {
   it("exports all of one device's data and nothing from others", async () => {
     await confirmedPothole(A, B);
