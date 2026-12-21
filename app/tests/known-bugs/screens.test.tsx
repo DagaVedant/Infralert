@@ -185,7 +185,7 @@ describe('headings', () => {
 });
 
 describe('page titles', () => {
-  bug('U33: each screen has its own page title', async () => {
+  it('U33: each screen has its own page title', async () => {
     await open('/settings');
     const settings = document.title;
     await open('/list');
