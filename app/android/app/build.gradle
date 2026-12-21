@@ -24,6 +24,8 @@ android {
     }
     buildTypes {
         release {
+            // Debug key on purpose (issue #187): the APK is only sideloaded for the challenge.
+            // Play Store release needs a release key kept in GitHub secrets.
             signingConfig signingConfigs.debug
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
