@@ -230,10 +230,6 @@ export function ModeratorScreen() {
       <div className="screen moderator-screen">
         <AppBar title={strings.moderator.title} showBack />
         <div className="screen-scroll">
-          <Banner variant="error">
-            <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : m.unavailableTitle}</strong>
-            <div>{message}</div>
-          </Banner>
           <EmptyState
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : m.loadFailedTitle}

@@ -61,6 +61,15 @@ describe('Trip review', () => {
   });
 });
 
+describe('error pages', () => {
+  it('U29: Settings and Moderator show their error once', async () => {
+    const settings = await open('/settings?state=error');
+    expect(screen.getAllByText(settings.strings.settings.errorBody)).toHaveLength(1);
+    const moderator = await open('/settings/moderator', { production: true });
+    expect(screen.getAllByText(moderator.strings.common.backendUnavailableBody)).toHaveLength(1);
+  });
+});
+
 describe('Hazard list', () => {
   it('U14: the filters stay closed until they are asked for', async () => {
     const { strings } = await open('/list');

@@ -493,7 +493,6 @@ export const en = {
     zoneCreated: 'Feature zone created.',
     zoneCreatedDemo: 'Zone added to sample data.',
     invalidZone: 'Enter valid coordinates and choose a zone type.',
-    unavailableTitle: 'Moderator data unavailable',
     loadFailedTitle: 'Could not load moderator data',
     retry: 'Retry',
     demoBanner: 'Demo mode is active. No live moderator data is shown.',

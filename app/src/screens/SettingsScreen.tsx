@@ -165,10 +165,6 @@ export function SettingsScreen() {
       <div className="screen settings-screen">
         <AppBar title={strings.settings.title} centerTitle />
         <div className="screen-scroll">
-          <Banner variant="error">
-            <strong>{strings.settings.errorTitle}</strong>
-            <div>{strings.settings.errorBody}</div>
-          </Banner>
           <EmptyState
             icon="error"
             title={strings.settings.errorTitle}

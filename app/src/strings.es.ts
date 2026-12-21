@@ -498,7 +498,6 @@ export const es: Strings = {
     zoneCreated: 'Zona de característica creada.',
     zoneCreatedDemo: 'Zona añadida a los datos de muestra.',
     invalidZone: 'Escribe coordenadas válidas y elige un tipo de zona.',
-    unavailableTitle: 'Datos del moderador no disponibles',
     loadFailedTitle: 'No se pudieron cargar los datos del moderador',
     retry: 'Reintentar',
     demoBanner: 'El modo demo está activo. No se muestran datos reales del moderador.',
