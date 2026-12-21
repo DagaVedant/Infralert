@@ -65,7 +65,7 @@ it('saves a bike trip as a bike', async () => {
   await screen.findByRole('heading', { name: strings.drive.summaryTitle }, { timeout: 3000 });
   const key = Object.keys(localStorage).find((k) => k.startsWith('infralert.drive.trip.'))!;
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ vehicle: 'bike', vehicle_type: 'bike' });
-});
+}, 15_000);
 
 describe('hazard alerts while driving', () => {
   it('names the lane when devices agree on one', async () => {

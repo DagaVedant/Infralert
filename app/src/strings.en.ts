@@ -188,7 +188,6 @@ export const en = {
     stopTrip: 'Stop trip',
     holdToStop: 'Hold to stop',
     holdProgress: 'Keep holding to stop the trip',
-    holdDone: 'Stopping trip',
     reviewTrip: 'Review trip',
     events: 'Events',
     passes: 'Passes',

@@ -193,7 +193,6 @@ export const es: Strings = {
     stopTrip: 'Detener viaje',
     holdToStop: 'Mantén para detener',
     holdProgress: 'Sigue manteniendo para detener el viaje',
-    holdDone: 'Deteniendo el viaje',
     reviewTrip: 'Revisar viaje',
     events: 'Eventos',
     passes: 'Pasadas',

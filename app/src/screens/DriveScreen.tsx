@@ -473,7 +473,11 @@ export function DriveScreen() {
       const pct = Math.min(100, ((now - start) / CALIBRATE_MS) * 100);
       setCalibratePct(pct);
       if (pct >= 100) {
-        if (!forced) setPhase('watching');
+        if (!forced) {
+          setPhase('watching');
+          // replaces the hold still message, which screen readers could still find
+          setLiveAnnounce(strings.drive.watching);
+        }
         return;
       }
       id = requestAnimationFrame(tick);
@@ -510,6 +514,7 @@ export function DriveScreen() {
     holdStart.current = null;
     raf.current = null;
     setHoldPct(0);
+    setLiveAnnounce((text) => (text === strings.drive.holdProgress ? '' : text));
   }, []);
 
   const cancelPassengerHold = useCallback(() => {
@@ -537,7 +542,7 @@ export function DriveScreen() {
     setPassenger(false);
     if (!demoMode) persistCurrentTrip();
     stopCamera();
-    setLiveAnnounce(strings.drive.holdDone);
+    setLiveAnnounce(strings.drive.summaryTitle);
     setPhase('summary');
   }, [cancelPassengerHold, clearHold, demoMode, persistCurrentTrip, stopCamera]);
 
