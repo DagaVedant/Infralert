@@ -24,6 +24,7 @@ vi.mock('maplibre-gl', () => {
       return document.createElement('div');
     }
     flyTo() {}
+    setStyle() {}
     remove() {}
     off() {
       return this;

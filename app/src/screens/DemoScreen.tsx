@@ -13,6 +13,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { severityLabel, strings } from '../strings';
 import { CrowdSim, type SimLogEntry, type SimTally, type SimVehicleState } from '../lib/sim/crowdSim';
 import { formatDuration } from '../lib/format';
+import { loadStreets } from '../lib/mapStyle';
 import { GUIDED_STEPS, GUIDED_STEP_MS, nextGuidedStep, type GuidedStep } from '../lib/guidedDemo';
 import { AlertPill } from '../components/AlertPill';
 import { toSimHazards, type SimHazard } from './dev/demoSim';
@@ -106,7 +107,6 @@ export function DemoScreen() {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
     const container = mapRef.current;
-    const style = 'https://tiles.openfreemap.org/styles/liberty';
     const signColor =
       getComputedStyle(document.documentElement).getPropertyValue('--sign').trim() ||
       getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
@@ -116,12 +116,12 @@ export function DemoScreen() {
     try {
       const map = new maplibregl.Map({
         container,
-        style,
         center: [ORIGIN.lon, ORIGIN.lat],
         zoom: 14,
         attributionControl: { compact: true },
       });
       mapInstance.current = map;
+      loadStreets(map);
 
       const resizeMap = () => {
         if (cancelled || !mapInstance.current) return;

@@ -30,6 +30,7 @@ import {
   NO_FILTERS,
   type HazardFilters,
 } from '../lib/hazardFilters';
+import { loadStreets } from '../lib/mapStyle';
 import { searchPlaces } from '../lib/photon';
 import { CELL_DEG, roadCellFeatures } from '../lib/roadSegments';
 import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
@@ -139,18 +140,16 @@ export function MapScreen() {
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
-    const style = 'https://tiles.openfreemap.org/styles/liberty';
-
     let cancelled = false;
     try {
       const map = new maplibregl.Map({
         container: mapRef.current,
-        style,
         center: crowdCenter(dataRef.current),
         zoom: 13.2,
         attributionControl: { compact: true },
       });
       mapInstance.current = map;
+      loadStreets(map);
 
       // zoomed out, the words under neighbouring markers pile up, so only the signs show
       const showLabels = () => map.getContainer().classList.toggle('map-canvas--labels', map.getZoom() >= 15);
