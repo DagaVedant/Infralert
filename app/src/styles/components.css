@@ -1116,6 +1116,11 @@ button.row:hover {
   margin: var(--s2) 0 var(--s4);
 }
 
+/* below the close button when there is one */
+:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-close ~ .drive-notices {
+  top: calc(60px + var(--s3));
+}
+
 /* sideways, the camera takes the left half and everything else the right half */
 @media (orientation: landscape) and (max-height: 480px) {
   .app-column:has(:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused)) {

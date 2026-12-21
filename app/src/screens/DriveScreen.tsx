@@ -874,6 +874,17 @@ export function DriveScreen() {
   return (
     <div className={`screen drive-screen drive-screen--${phase}`}>
       <div className="drive-body">
+        {/* first, so it stays in the same corner in every phase */}
+        {demoMode || passenger || (phase !== 'watching' && phase !== 'paused') ? (
+          <button
+            type="button"
+            className="icon-btn drive-close"
+            aria-label={strings.drive.closeDrive}
+            onClick={closeDrive}
+          >
+            <Icon name="close" />
+          </button>
+        ) : null}
         <div className="drive-view">
         <div className={`drive-camera-frame${cameraStarted ? ' is-active' : ''}`}>
           <div className="drive-camera-layer">
@@ -941,17 +952,6 @@ export function DriveScreen() {
         <div className="sr-only" aria-live="polite">
           {liveAnnounce}
         </div>
-
-        {demoMode || passenger || (phase !== 'watching' && phase !== 'paused') ? (
-          <button
-            type="button"
-            className="icon-btn drive-close"
-            aria-label={strings.drive.closeDrive}
-            onClick={closeDrive}
-          >
-            <Icon name="close" />
-          </button>
-        ) : null}
 
         <div className="drive-notices">
         {isOffline(demo) ? (
