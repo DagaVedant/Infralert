@@ -18,7 +18,7 @@ describe("shape matching on a busy hazard", () => {
       deviceId: `d${i}`, tripId: `t${i}`, kind: "imu" as const, shape: "pothole" as const,
       modelClass: null, modelConf: null, lowAccuracy: false,
       recordedAtMs: now - i * 1000, receivedAtMs: now - i * 1000, deviceCreatedAtMs: now - 1e10,
-      severityScore: 1, vehicleType: null, imuWindow: window, lane: null
+      severityScore: 1, vehicleType: null, imuWindow: window, speedKmh: 36, lane: null
     }));
     summarizeHazard({ id: 1, category: "pothole", status: "candidate", statusChangedAtMs: 0, events, passes: [] }, now);
     const n = PARAMS.dtwMaxWindows;
