@@ -9,6 +9,14 @@ import { minutesAgo } from './useHazards';
  * phone may only rewrite those quotes, and is not asked when search finds nothing.
  */
 
+/** Claim pages, in the order of strings.assistant.cities. Kept here because strings hold no punctuation like this. */
+export const CITY_URLS = [
+  'https://comptroller.nyc.gov/services/for-the-public/claims/property-damage-claim-faqs/',
+  'https://chicityclerk.com/claims',
+  'https://clerk.lacity.gov/clerk-services/council-and-public-services/claim-damage',
+  'https://houstontx.gov/legal/fileclaim',
+];
+
 /** Accents are often left out when typing on a phone, so they do not count when comparing words. */
 const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '');
 

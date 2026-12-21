@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { strings } from '../strings';
 import { AssistantScreen } from './AssistantScreen';
+import { CITY_URLS } from '../lib/assistant';
 
 describe('assistant screen privacy', () => {
   afterEach(() => {
@@ -21,9 +22,9 @@ describe('assistant screen privacy', () => {
     );
 
     expect(screen.getByText(strings.assistant.intro)).toBeTruthy();
-    for (const { city, url } of strings.assistant.cities) {
-      expect(screen.getByRole('link', { name: city }).getAttribute('href')).toBe(url);
-    }
+    strings.assistant.cities.forEach(({ city }, i) => {
+      expect(screen.getByRole('link', { name: city }).getAttribute('href')).toBe(CITY_URLS[i]);
+    });
 
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'pothole near my home' },

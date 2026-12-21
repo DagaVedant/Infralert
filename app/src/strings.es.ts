@@ -624,7 +624,6 @@ export const es: Strings = {
     cities: [
       {
         city: 'Nueva York',
-        url: 'https://comptroller.nyc.gov/services/for-the-public/claims/property-damage-claim-faqs/',
         facts: [
           'En Nueva York, un reclamo por daños de un bache a un vehículo se presenta ante el Comptroller con el formulario Vehicular Property Damage Claim Form. No se aceptan reclamos por correo electrónico.',
           'En Nueva York, el reclamo se debe presentar en los 90 días siguientes al incidente.',
@@ -632,7 +631,6 @@ export const es: Strings = {
       },
       {
         city: 'Chicago',
-        url: 'https://chicityclerk.com/claims',
         facts: [
           'En Chicago, un reclamo por daños a un vehículo de menos de 2500 dólares se presenta ante el City Clerk en línea, por correo o en persona en 121 N. LaSalle St, Room 107.',
           'Un reclamo por un bache en Chicago necesita la tarjeta del seguro, la licencia de conducir, el formulario y un recibo de reparación pagado o dos presupuestos escritos. No se exige informe policial por daños de baches. Los reclamos de más de 500 dólares también necesitan una carta de la aseguradora.',
@@ -640,14 +638,12 @@ export const es: Strings = {
       },
       {
         city: 'Los Ángeles',
-        url: 'https://clerk.lacity.gov/clerk-services/council-and-public-services/claim-damage',
         facts: [
           'En Los Ángeles, un reclamo por daños se presenta ante el City Clerk en línea, por correo o en persona en 200 North Spring Street, Room 395. No se aceptan reclamos por correo electrónico ni por fax.',
         ],
       },
       {
         city: 'Houston',
-        url: 'https://houstontx.gov/legal/fileclaim',
         facts: [
           'Houston dice que no reembolsa daños a vehículos causados por baches, porque según la ley de Texas la ciudad no responde por daños causados por el estado de sus calles.',
         ],

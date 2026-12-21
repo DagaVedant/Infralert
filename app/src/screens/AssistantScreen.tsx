@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { AppBar } from '../components/AppBar';
 import { Button } from '../components/Button';
 import { Group } from '../components/Group';
-import { answer, modelMessages, type AssistantAnswer } from '../lib/assistant';
+import { answer, CITY_URLS, modelMessages, type AssistantAnswer } from '../lib/assistant';
 import { loadHazardCache } from '../lib/hazardCache';
 import { getSettings } from '../lib/settings';
 import { chatReply, transcribe } from '../lib/voice/client';
@@ -127,10 +127,10 @@ export function AssistantScreen() {
         ) : null}
 
         <Group heading={t.officialTitle}>
-          {t.cities.map((source) => (
+          {t.cities.map((source, i) => (
             <a
-              key={source.url}
-              href={source.url}
+              key={source.city}
+              href={CITY_URLS[i]}
               target="_blank"
               rel="noreferrer"
               style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 var(--s4)' }}

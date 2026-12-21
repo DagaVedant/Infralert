@@ -618,7 +618,6 @@ export const en = {
     cities: [
       {
         city: 'New York City',
-        url: 'https://comptroller.nyc.gov/services/for-the-public/claims/property-damage-claim-faqs/',
         facts: [
           'In New York City, a claim for pothole damage to a vehicle is filed with the Comptroller using the Vehicular Property Damage Claim Form. Claims cannot be filed by email.',
           'In New York City, a claim must be filed within 90 days of the incident.',
@@ -626,7 +625,6 @@ export const en = {
       },
       {
         city: 'Chicago',
-        url: 'https://chicityclerk.com/claims',
         facts: [
           'In Chicago, a vehicle damage claim under 2500 dollars is filed with the City Clerk online, by mail or in person at 121 N. LaSalle St, Room 107.',
           'A Chicago pothole claim needs your insurance card, driver licence, claim form and either a paid repair receipt or two written estimates. A police report is not required for pothole damage. Claims over 500 dollars also need a letter from your insurer.',
@@ -634,14 +632,12 @@ export const en = {
       },
       {
         city: 'Los Angeles',
-        url: 'https://clerk.lacity.gov/clerk-services/council-and-public-services/claim-damage',
         facts: [
           'In Los Angeles, a claim for damages is filed with the City Clerk online, by mail or in person at 200 North Spring Street, Room 395. Emailed or faxed claims are not accepted.',
         ],
       },
       {
         city: 'Houston',
-        url: 'https://houstontx.gov/legal/fileclaim',
         facts: [
           'Houston says it does not reimburse vehicle damage caused by a pothole, because under Texas law the city is not liable for damage caused by the condition of its streets.',
         ],
