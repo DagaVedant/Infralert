@@ -297,31 +297,10 @@ export function MapScreen() {
     <div className="screen map-screen">
       <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
-      {(mapFailed || offline || notice) && (
-        <div className="map-banner-slot">
-          <Banner
-            variant={notice && !mapFailed ? 'info' : offline ? 'offline' : 'error'}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
-                {strings.common.showList}
-              </Button>
-            }
-          >
-            {notice && !mapFailed
-              ? notice
-              : offline
-                ? remote.cachedAt
-                  ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
-                  : strings.map.mapOffline
-                : strings.map.mapFailed}
-          </Banner>
-        </div>
-      )}
-
       {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
 
-      {!mapFailed && (
-        <>
+      <div className="map-overlay">
+        {!mapFailed ? (
           <form className="map-search" role="search" onSubmit={(event) => void search(event)}>
             <Icon name="search" size={22} />
             <input
@@ -348,85 +327,108 @@ export function MapScreen() {
               {filterCount ? <span className="map-search__badge" aria-hidden="true">{filterCount}</span> : null}
             </button>
           </form>
+        ) : null}
 
-          {filtersOpen ? (
-            <div className="map-filters" id="map-filters">
-              <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
-              <div className="map-filters__actions">
-                <Button variant="plain" size="sm" disabled={!filterCount} onClick={() => setFilters(NO_FILTERS)}>
-                  {strings.map.clearFilters}
-                </Button>
-                <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(false)}>
-                  {strings.map.showResults(visible.length)}
-                </Button>
-              </div>
-            </div>
-          ) : null}
+        {(mapFailed || offline || notice) && (
+          <Banner
+            variant={notice && !mapFailed ? 'info' : offline ? 'offline' : 'error'}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
+                {strings.common.showList}
+              </Button>
+            }
+          >
+            {notice && !mapFailed
+              ? notice
+              : offline
+                ? remote.cachedAt
+                  ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
+                  : strings.map.mapOffline
+                : strings.map.mapFailed}
+          </Banner>
+        )}
 
-          {layersOpen ? (
-            <div className="map-filters" id="map-layers" role="group" aria-label={strings.map.layers}>
-              <div className="map-layers__row">
-                <span>{strings.map.layerHazards}</span>
-                <Toggle checked={showMarkers} onChange={setShowMarkers} label={strings.map.layerHazards} />
-              </div>
-              {backendConfigured ? (
-                <div className="map-layers__row">
-                  <span>{strings.map.layerRoads}</span>
-                  <Toggle checked={showRoads} onChange={setShowRoads} label={strings.map.layerRoads} />
+        {!mapFailed ? (
+          <div className="map-overlay__tools">
+            {filtersOpen ? (
+              <div className="map-filters" id="map-filters">
+                <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
+                <div className="map-filters__actions">
+                  <Button variant="plain" size="sm" disabled={!filterCount} onClick={() => setFilters(NO_FILTERS)}>
+                    {strings.map.clearFilters}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(false)}>
+                    {strings.map.showResults(visible.length)}
+                  </Button>
                 </div>
-              ) : null}
-              <div className="map-filters__actions">
-                <Button variant="secondary" size="sm" onClick={() => setLayersOpen(false)}>
-                  {strings.common.done}
-                </Button>
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          <div className="map-top-controls map-top-controls--below-search">
-            <Segmented
-              label={strings.app.viewLabel}
-              value="map"
-              options={[
-                { value: 'map', label: strings.map.segmentMap },
-                { value: 'list', label: strings.map.segmentList },
-              ]}
-              onChange={(v) => {
-                if (v === 'list') navigate('/list');
-              }}
-            />
-            <div className="map-fabs">
-              <button
-                type="button"
-                className="fab"
-                aria-label={strings.map.layers}
-                aria-expanded={layersOpen}
-                aria-controls="map-layers"
-                onClick={() => {
-                  setFiltersOpen(false);
-                  setLayersOpen((open) => !open);
+            {layersOpen ? (
+              <div className="map-filters" id="map-layers" role="group" aria-label={strings.map.layers}>
+                <div className="map-layers__row">
+                  <span>{strings.map.layerHazards}</span>
+                  <Toggle checked={showMarkers} onChange={setShowMarkers} label={strings.map.layerHazards} />
+                </div>
+                {backendConfigured ? (
+                  <div className="map-layers__row">
+                    <span>{strings.map.layerRoads}</span>
+                    <Toggle checked={showRoads} onChange={setShowRoads} label={strings.map.layerRoads} />
+                  </div>
+                ) : null}
+                <div className="map-filters__actions">
+                  <Button variant="secondary" size="sm" onClick={() => setLayersOpen(false)}>
+                    {strings.common.done}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="map-top-controls">
+              <Segmented
+                label={strings.app.viewLabel}
+                value="map"
+                options={[
+                  { value: 'map', label: strings.map.segmentMap },
+                  { value: 'list', label: strings.map.segmentList },
+                ]}
+                onChange={(v) => {
+                  if (v === 'list') navigate('/list');
                 }}
-              >
-                <Icon name="layers" size={22} />
-              </button>
-              <button
-                type="button"
-                className="fab"
-                aria-label={strings.navigate.open}
-                onClick={() => navigate('/navigate')}
-              >
-                <Icon name="directions" size={22} />
-              </button>
-              <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
-                <Icon name="my_location" size={22} />
-              </button>
+              />
+              <div className="map-fabs">
+                <button
+                  type="button"
+                  className="fab"
+                  aria-label={strings.map.layers}
+                  aria-expanded={layersOpen}
+                  aria-controls="map-layers"
+                  onClick={() => {
+                    setFiltersOpen(false);
+                    setLayersOpen((open) => !open);
+                  }}
+                >
+                  <Icon name="layers" size={22} />
+                </button>
+                <button
+                  type="button"
+                  className="fab"
+                  aria-label={strings.navigate.open}
+                  onClick={() => navigate('/navigate')}
+                >
+                  <Icon name="directions" size={22} />
+                </button>
+                <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
+                  <Icon name="my_location" size={22} />
+                </button>
+              </div>
             </div>
           </div>
-        </>
-      )}
+        ) : null}
+      </div>
 
       <div className="map-sheet">
         <div className="map-sheet__grab" aria-hidden="true" />
