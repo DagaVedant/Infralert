@@ -60,15 +60,12 @@ export class TurnPrompter {
   check(next: NextManeuver | null): { stage: number; distanceM: number } | null {
     if (!next) return null;
     const done = this.spoken.get(next.index) ?? new Set<number>();
-    for (const stage of TURN_PROMPTS_M) {
-      if (next.distanceM <= stage && !done.has(stage)) {
-        // skip the farther prompts once a closer one applies
-        for (const s of TURN_PROMPTS_M) if (s >= stage) done.add(s);
-        this.spoken.set(next.index, done);
-        return { stage, distanceM: next.distanceM };
-      }
-    }
-    return null;
+    // only the closest prompt that applies, so a turn first seen nearby is not spoken once per stage
+    const stage = TURN_PROMPTS_M.findLast((s) => next.distanceM <= s);
+    if (stage === undefined || done.has(stage)) return null;
+    for (const s of TURN_PROMPTS_M) if (s >= stage) done.add(s);
+    this.spoken.set(next.index, done);
+    return { stage, distanceM: next.distanceM };
   }
 
   reset(): void {

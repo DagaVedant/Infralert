@@ -30,7 +30,7 @@ describe('turn prompts', () => {
     maneuver: { type: 10, instruction: 'Turn right.', verbal: 'Turn right.', streetNames: [], beginIndex: 1, lengthM: 1, timeS: 1 },
   };
 
-  bug('B8: a turn first seen 30 m away is spoken once, not three times', () => {
+  it('B8: a turn first seen 30 m away is spoken once, not three times', () => {
     const prompter = new TurnPrompter();
     const prompts = [30, 28, 26, 24].map((distanceM) => prompter.check({ ...next, distanceM })).filter(Boolean);
     expect(prompts).toHaveLength(1);
