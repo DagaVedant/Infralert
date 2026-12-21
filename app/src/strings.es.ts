@@ -324,6 +324,9 @@ export const es: Strings = {
     groupDeveloper: 'Desarrollo',
     groupAbout: 'Acerca de',
     camera: 'Cámara',
+    voiceMarking: 'Marcar por voz al conducir',
+    voiceMarkingDescription:
+      'Di marcar bache para guardar uno donde estás, o di pregunta y luego pregunta. La voz se lee en este teléfono y nunca se guarda ni se envía. El primer uso descarga un modelo de voz de unos 40 MB.',
     pocketMode: 'Modo bolsillo (cámara apagada)',
     pocketModeDescription:
       'Omite el acceso a la cámara durante el viaje. El movimiento y la ubicación podrían no estar disponibles. El consumo de batería varía según el teléfono.',
@@ -599,18 +602,66 @@ export const es: Strings = {
     ],
   },
 
+  voice: {
+    marked: 'Marcado. Puedes quitarlo al revisar el viaje.',
+    noLocation: 'No se guardó, todavía no hay posición GPS.',
+    answering: 'Detección en pausa mientras responde',
+    micFailed: 'El marcado por voz está apagado, no se pudo usar el micrófono.',
+  },
+
   assistant: {
     title: 'Pregunta a la app',
-    intro: 'Esta versión solo busca texto guardado en este teléfono y la ayuda de la app. No usa un modelo de lenguaje ni envía preguntas por internet.',
+    intro: 'Las respuestas salen de los peligros guardados en este teléfono, la ayuda de la app y las páginas de reclamos de ciudades. Las preguntas y el audio nunca se envían.',
     label: 'Pregunta',
     placeholder: 'Por ejemplo bache o cómo funciona',
     ask: 'Buscar',
-    unknown: 'No lo sé. Nada de los peligros guardados ni de la ayuda de la app coincide lo suficiente.',
+    unknown: 'No lo sé. Nada en los peligros guardados, la ayuda ni las páginas de ciudades coincide lo suficiente.',
     noCache: 'Todavía no hay una lista de peligros guardada en este teléfono, así que no se pueden buscar.',
     sourceHazards: 'Lista de peligros guardada',
     simulated: 'Simulado',
     officialTitle: 'Páginas oficiales de la ciudad',
-    officialEmpty: 'Todavía no hay páginas oficiales de la ciudad enlazadas.',
+    cityNote: 'Resumen de la página de la ciudad, revisado en diciembre de 2026',
+    cities: [
+      {
+        city: 'Nueva York',
+        url: 'https://comptroller.nyc.gov/services/for-the-public/claims/property-damage-claim-faqs/',
+        facts: [
+          'En Nueva York, un reclamo por daños de un bache a un vehículo se presenta ante el Comptroller con el formulario Vehicular Property Damage Claim Form. No se aceptan reclamos por correo electrónico.',
+          'En Nueva York, el reclamo se debe presentar en los 90 días siguientes al incidente.',
+        ],
+      },
+      {
+        city: 'Chicago',
+        url: 'https://chicityclerk.com/claims',
+        facts: [
+          'En Chicago, un reclamo por daños a un vehículo de menos de 2500 dólares se presenta ante el City Clerk en línea, por correo o en persona en 121 N. LaSalle St, Room 107.',
+          'Un reclamo por un bache en Chicago necesita la tarjeta del seguro, la licencia de conducir, el formulario y un recibo de reparación pagado o dos presupuestos escritos. No se exige informe policial por daños de baches. Los reclamos de más de 500 dólares también necesitan una carta de la aseguradora.',
+        ],
+      },
+      {
+        city: 'Los Ángeles',
+        url: 'https://clerk.lacity.gov/clerk-services/council-and-public-services/claim-damage',
+        facts: [
+          'En Los Ángeles, un reclamo por daños se presenta ante el City Clerk en línea, por correo o en persona en 200 North Spring Street, Room 395. No se aceptan reclamos por correo electrónico ni por fax.',
+        ],
+      },
+      {
+        city: 'Houston',
+        url: 'https://houstontx.gov/legal/fileclaim',
+        facts: [
+          'Houston dice que no reembolsa daños a vehículos causados por baches, porque según la ley de Texas la ciudad no responde por daños causados por el estado de sus calles.',
+        ],
+      },
+    ],
+    useModel: 'Escribir también una respuesta con un modelo de lenguaje en este teléfono (descarga de unos 510 MB la primera vez)',
+    modelLabel: 'Escrito por el modelo de este teléfono con los textos de abajo. Revísalos.',
+    thinking: 'Escribiendo una respuesta...',
+    modelFailed: 'El modelo no pudo funcionar, así que solo se muestran los textos que coinciden.',
+    speak: 'Preguntar por voz',
+    listening: 'Escuchando...',
+    transcribing: 'Leyendo tu pregunta...',
+    micFailed: 'No se pudo usar el micrófono.',
+    prompt: 'Responde la pregunta usando solo las fuentes. Nombra la fuente. Si las fuentes no la responden, contesta exactamente No lo sé. Responde en español en dos frases o menos.',
   },
 
   tripReview: {
@@ -650,6 +701,7 @@ export const es: Strings = {
     eventMeta: (shape: string, severity: string, sensors: string) => `${shape}, ${severity}, ${sensors}`,
     sensorsBoth: 'cámara + movimiento',
     sensorsMotion: 'solo movimiento',
+    sensorsVoice: 'marcado por voz',
     sensorsCamera: 'solo cámara',
     upload: (n: number) => `Subir ${n} evento${n === 1 ? '' : 's'} conservado${n === 1 ? '' : 's'}`,
     uploadPasses: (n: number) => `Enviar ${n} ${n === 1 ? 'revisión de peligro' : 'revisiones de peligros'}`,
@@ -1234,6 +1286,7 @@ export const es: Strings = {
       'Los mapas se dibujan con MapLibre GL JS (BSD 3-Clause). Las teselas del mapa vienen de OpenFreeMap, con OpenMapTiles y datos de los colaboradores de OpenStreetMap (Open Database License).',
       'Las fuentes son Overpass (SIL Open Font License 1.1) y Material Symbols (Apache License 2.0). React y el cliente de Supabase tienen licencia MIT, igual que Vite.',
       'Las fotos de vías de demo vienen de RDD2022 (Arya et al., 2022) bajo Creative Commons Attribution-ShareAlike 4.0. Los recuadros que se muestran con esas fotos son las etiquetas propias del conjunto de datos.',
+      'La voz la lee en este teléfono Whisper tiny, y las respuestas escritas opcionales vienen de Qwen2.5 0.5B Instruct. Ambos tienen Apache License 2.0 y funcionan con Transformers.js (Apache License 2.0).',
     ],
     termsTitle: 'Condiciones de uso',
     termsParagraphs: [

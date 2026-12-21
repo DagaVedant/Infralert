@@ -11,6 +11,7 @@ export const privacyPolicyEn = {
         'The upload also says which known hazards you drove over, with the time rounded to the minute and whether you hit them, so the map can notice repairs. It has no places of its own, is stored with the anonymous account id, is never shown publicly, and is removed by Delete my data.',
         'When you choose Share road smoothness on a trip review, the app sends one row for each map square the trip drove through, about 1 km across. A row has the anonymous account id, a random trip id, the square position, the metres driven in it, the number of kept events in it, and how many of those were hard hits. No times, no order of squares, no GPS points, and no motion samples are sent with it.',
         'On this phone, Infralert can store a report draft, unsent reports, the sign-in session, a finished guide flag, your vehicle type, drive trips, detection places, motion samples, incident reports, and short event clips.',
+        'Voice marking and Ask by voice are off until you use them. The microphone is then read by a speech model running on this phone. Audio is never saved or sent. A pothole you mark by voice is kept in the trip like any other event and is sent only if you upload it. The speech model and the optional language model are downloaded from Hugging Face on first use and kept on this phone. That download shows Hugging Face your network address.',
       ],
     },
     {

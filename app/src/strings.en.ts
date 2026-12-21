@@ -319,6 +319,9 @@ export const en = {
     groupDeveloper: 'Developer',
     groupAbout: 'About',
     camera: 'Camera',
+    voiceMarking: 'Voice marking while driving',
+    voiceMarkingDescription:
+      'Say mark pothole to save one at your spot, or say question and then ask. Speech is read on this phone and never saved or sent. The first use downloads a speech model of about 40 MB.',
     pocketMode: 'Pocket mode (camera off)',
     pocketModeDescription:
       'Skips camera access during a drive. Motion and location may be unavailable; battery use varies by phone.',
@@ -593,18 +596,66 @@ export const en = {
     ],
   },
 
+  voice: {
+    marked: 'Marked. You can remove it in trip review.',
+    noLocation: 'Not saved, there is no GPS position yet.',
+    answering: 'Detection paused while answering',
+    micFailed: 'Voice marking is off, the microphone could not be used.',
+  },
+
   assistant: {
     title: 'Ask the app',
-    intro: 'This version searches text saved on this phone and the app help. It does not use a language model or send questions online.',
+    intro: 'Answers come from hazards saved on this phone, the app help and city claim pages. Questions and audio are never sent online.',
     label: 'Question',
     placeholder: 'For example pothole or how does it work',
     ask: 'Search',
-    unknown: 'I do not know. Nothing in the saved hazards or the app help matches this well enough.',
+    unknown: 'I do not know. Nothing in the saved hazards, the app help or the city pages matches this well enough.',
     noCache: 'No hazard list is saved on this phone yet, so hazards cannot be searched.',
     sourceHazards: 'Saved hazard list',
     simulated: 'Simulated',
     officialTitle: 'Official city pages',
-    officialEmpty: 'No official city pages are linked yet.',
+    cityNote: 'Summary of the city page, checked December 2026',
+    cities: [
+      {
+        city: 'New York City',
+        url: 'https://comptroller.nyc.gov/services/for-the-public/claims/property-damage-claim-faqs/',
+        facts: [
+          'In New York City, a claim for pothole damage to a vehicle is filed with the Comptroller using the Vehicular Property Damage Claim Form. Claims cannot be filed by email.',
+          'In New York City, a claim must be filed within 90 days of the incident.',
+        ],
+      },
+      {
+        city: 'Chicago',
+        url: 'https://chicityclerk.com/claims',
+        facts: [
+          'In Chicago, a vehicle damage claim under 2500 dollars is filed with the City Clerk online, by mail or in person at 121 N. LaSalle St, Room 107.',
+          'A Chicago pothole claim needs your insurance card, driver licence, claim form and either a paid repair receipt or two written estimates. A police report is not required for pothole damage. Claims over 500 dollars also need a letter from your insurer.',
+        ],
+      },
+      {
+        city: 'Los Angeles',
+        url: 'https://clerk.lacity.gov/clerk-services/council-and-public-services/claim-damage',
+        facts: [
+          'In Los Angeles, a claim for damages is filed with the City Clerk online, by mail or in person at 200 North Spring Street, Room 395. Emailed or faxed claims are not accepted.',
+        ],
+      },
+      {
+        city: 'Houston',
+        url: 'https://houstontx.gov/legal/fileclaim',
+        facts: [
+          'Houston says it does not reimburse vehicle damage caused by a pothole, because under Texas law the city is not liable for damage caused by the condition of its streets.',
+        ],
+      },
+    ],
+    useModel: 'Also write an answer with a language model on this phone (about 510 MB download the first time)',
+    modelLabel: 'Written by the model on this phone from the texts below. Check them.',
+    thinking: 'Writing an answer...',
+    modelFailed: 'The model could not run, so only the matching texts are shown.',
+    speak: 'Ask by voice',
+    listening: 'Listening...',
+    transcribing: 'Reading your question...',
+    micFailed: 'The microphone could not be used.',
+    prompt: 'Answer the question using only the sources. Name the source. If the sources do not answer it, reply exactly I do not know. Answer in English in two sentences or fewer.',
   },
 
   tripReview: {
@@ -646,6 +697,7 @@ export const en = {
       `${shape}, ${severity}, ${sensors}`,
     sensorsBoth: 'camera + motion',
     sensorsMotion: 'motion only',
+    sensorsVoice: 'marked by voice',
     sensorsCamera: 'camera only',
     upload: (n: number) => `Upload ${n} kept event${n === 1 ? '' : 's'}`,
     uploadPasses: (n: number) => `Send ${n} hazard check${n === 1 ? '' : 's'}`,
@@ -1211,6 +1263,7 @@ export const en = {
       'Maps are drawn with MapLibre GL JS (BSD 3-Clause). Map tiles come from OpenFreeMap, using OpenMapTiles and data from OpenStreetMap contributors (Open Database License).',
       'Fonts are Overpass (SIL Open Font License 1.1) and Material Symbols (Apache License 2.0). React and the Supabase client are MIT licensed, as is Vite.',
       "Demo road photos come from RDD2022 (Arya et al., 2022) under Creative Commons Attribution-ShareAlike 4.0. Bounding boxes shown with those photos are the dataset's own labels.",
+      'Speech is read on this phone by Whisper tiny, and the optional written answers come from Qwen2.5 0.5B Instruct. Both are Apache License 2.0 and run with Transformers.js (Apache License 2.0).',
     ],
     termsTitle: 'Terms of use',
     termsParagraphs: [

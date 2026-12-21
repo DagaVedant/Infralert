@@ -11,7 +11,7 @@ describe('assistant screen privacy', () => {
     localStorage.clear();
   });
 
-  it('discloses retrieval-only behavior and never sends the question online', () => {
+  it('lists city claim pages and never sends the question online', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
     render(
@@ -21,7 +21,9 @@ describe('assistant screen privacy', () => {
     );
 
     expect(screen.getByText(strings.assistant.intro)).toBeTruthy();
-    expect(screen.getByText(strings.assistant.officialEmpty)).toBeTruthy();
+    for (const { city, url } of strings.assistant.cities) {
+      expect(screen.getByRole('link', { name: city }).getAttribute('href')).toBe(url);
+    }
 
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'pothole near my home' },

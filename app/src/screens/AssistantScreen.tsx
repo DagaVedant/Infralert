@@ -1,9 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { AppBar } from '../components/AppBar';
 import { Button } from '../components/Button';
 import { Group } from '../components/Group';
-import { answer, OFFICIAL_SOURCES, type AssistantAnswer } from '../lib/assistant';
+import { answer, modelMessages, type AssistantAnswer } from '../lib/assistant';
 import { loadHazardCache } from '../lib/hazardCache';
+import { getSettings } from '../lib/settings';
+import { chatReply, transcribe } from '../lib/voice/client';
+import { listen } from '../lib/voice/mic';
 import { strings } from '../strings';
 
 export function AssistantScreen() {
@@ -11,10 +14,50 @@ export function AssistantScreen() {
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<AssistantAnswer | null>(null);
   const hasCache = loadHazardCache() !== null;
+  const [useModel, setUseModel] = useState(false);
+  const [written, setWritten] = useState<{ text: string; byModel: boolean } | null>(null);
+  const [voice, setVoice] = useState<'idle' | 'listening' | 'transcribing' | 'failed'>('idle');
+  /** only the answer to the latest question is shown */
+  const askedRef = useRef(0);
+
+  async function respond(question: string) {
+    const asked = ++askedRef.current;
+    const found = answer(question, loadHazardCache());
+    setResult(found);
+    setWritten(null);
+    if (!useModel || found.hits.length === 0) return;
+    setWritten({ text: t.thinking, byModel: false });
+    try {
+      const text = await chatReply(modelMessages(question, found.hits));
+      if (asked === askedRef.current) setWritten({ text, byModel: true });
+    } catch {
+      if (asked === askedRef.current) setWritten({ text: t.modelFailed, byModel: false });
+    }
+  }
 
   function ask(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setResult(answer(query, loadHazardCache()));
+    void respond(query);
+  }
+
+  async function askByVoice() {
+    setVoice('listening');
+    try {
+      const stop = await listen((audio) => {
+        stop();
+        setVoice('transcribing');
+        transcribe(audio, getSettings().language).then(
+          (question) => {
+            setVoice('idle');
+            setQuery(question);
+            void respond(question);
+          },
+          () => setVoice('failed'),
+        );
+      });
+    } catch {
+      setVoice('failed');
+    }
   }
 
   return (
@@ -37,7 +80,32 @@ export function AssistantScreen() {
             />
           </label>
           <Button type="submit" variant="secondary">{t.ask}</Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={voice === 'listening' || voice === 'transcribing'}
+            onClick={() => void askByVoice()}
+          >
+            {t.speak}
+          </Button>
+          <label style={{ display: 'flex', gap: 'var(--s2)', alignItems: 'flex-start', minHeight: 44 }}>
+            <input type="checkbox" checked={useModel} onChange={(e) => setUseModel(e.target.checked)} />
+            <span>{t.useModel}</span>
+          </label>
         </form>
+
+        {voice !== 'idle' ? (
+          <p role="status">
+            {voice === 'listening' ? t.listening : voice === 'transcribing' ? t.transcribing : t.micFailed}
+          </p>
+        ) : null}
+
+        {written ? (
+          <div role="status" style={{ display: 'grid', gap: 'var(--s1)' }}>
+            <p style={{ margin: 0 }}>{written.text}</p>
+            {written.byModel ? <p className="row__date">{t.modelLabel}</p> : null}
+          </div>
+        ) : null}
 
         {result ? (
           result.hits.length === 0 ? (
@@ -59,13 +127,17 @@ export function AssistantScreen() {
         ) : null}
 
         <Group heading={t.officialTitle}>
-          {OFFICIAL_SOURCES.length === 0 ? (
-            <p className="nav-note">{t.officialEmpty}</p>
-          ) : (
-            OFFICIAL_SOURCES.map((source) => (
-              <a key={source.url} href={source.url}>{source.title}</a>
-            ))
-          )}
+          {t.cities.map((source) => (
+            <a
+              key={source.url}
+              href={source.url}
+              target="_blank"
+              rel="noreferrer"
+              style={{ display: 'flex', alignItems: 'center', minHeight: 44, padding: '0 var(--s4)' }}
+            >
+              {source.city}
+            </a>
+          ))}
         </Group>
       </div>
     </div>

@@ -4,12 +4,10 @@ import type { CachedHazards } from './hazardCache';
 import { minutesAgo } from './useHazards';
 
 /**
- * Offline search over the cached hazard list and the app help text. Nothing is
- * generated: an answer is always a quote of a stored text with its source.
+ * Offline search over the cached hazard list, the app help and the city claim pages.
+ * Search results are quotes of stored texts with their source. The optional model on the
+ * phone may only rewrite those quotes, and is not asked when search finds nothing.
  */
-
-/** Official city claim pages go here once they are chosen. Left empty on purpose. */
-export const OFFICIAL_SOURCES: { title: string; url: string }[] = [];
 
 /** Accents are often left out when typing on a phone, so they do not count when comparing words. */
 const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '');
@@ -20,6 +18,7 @@ const MAX_HITS = 3;
 const STOP_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'what', 'which', 'where', 'when', 'how', 'of', 'on',
   'in', 'to', 'at', 'and', 'or', 'it', 'do', 'does', 'i', 'my', 'me', 'about', 'there', 'any', 'be',
+  'have', 'long', 'can', 'will',
   // Spanish, the app's other language
   'el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', 'unas', 'es', 'son', 'está', 'están', 'hay', 'qué', 'que',
   'cuál', 'dónde', 'donde', 'cuándo', 'cuando', 'cómo', 'como', 'de', 'del', 'al', 'en', 'por', 'para', 'con', 'se',
@@ -73,6 +72,26 @@ function helpDocs(): AssistantDoc[] {
   );
 }
 
+function cityDocs(): AssistantDoc[] {
+  return strings.assistant.cities.flatMap((city) =>
+    city.facts.map((text) => ({
+      text,
+      sourceLabel: `${city.city}, ${strings.assistant.cityNote}`,
+      simulated: false,
+      fromCache: false,
+    })),
+  );
+}
+
+/** The question and the found texts, the only thing the model is given. */
+export function modelMessages(query: string, hits: AssistantHit[]) {
+  const sources = hits.map((hit) => `[${hit.sourceLabel}] ${hit.text}`).join('\n');
+  return [
+    { role: 'system' as const, content: strings.assistant.prompt },
+    { role: 'user' as const, content: `Sources\n${sources}\n\nQuestion\n${query}` },
+  ];
+}
+
 /** Scores each text by the share of distinct question words it contains. Keeps only texts that clear the bar. */
 export function search(query: string, docs: AssistantDoc[]): AssistantHit[] {
   const wanted = [...new Set(tokens(query).map(fold))];
@@ -89,7 +108,7 @@ export function search(query: string, docs: AssistantDoc[]): AssistantHit[] {
 
 export function answer(query: string, cache: CachedHazards | null, now = Date.now()): AssistantAnswer {
   const hazardDocs = (cache?.hazards ?? []).map(hazardDoc);
-  const hits = search(query, [...hazardDocs, ...helpDocs()]);
+  const hits = search(query, [...hazardDocs, ...cityDocs(), ...helpDocs()]);
   const cacheNote = cache && hits.some((h) => h.fromCache)
     ? strings.map.cachedAge(minutesAgo(cache.savedAt, now))
     : null;

@@ -11,10 +11,14 @@
     "typecheck": "tsc -b --noEmit",
     "test:issues": "vitest run -c vitest.issues.config.ts"
   },
+  "overrides": {
+    "onnxruntime-web": "$onnxruntime-web"
+  },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@fontsource/overpass": "^5.1.0",
+    "@huggingface/transformers": "^4.3.2",
     "@supabase/supabase-js": "^2.120.0",
     "maplibre-gl": "^5.24.1",
     "material-symbols": "^0.27.0",
