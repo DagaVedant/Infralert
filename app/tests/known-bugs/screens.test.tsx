@@ -54,6 +54,14 @@ describe('Drive', () => {
   });
 });
 
+describe('Map offline', () => {
+  it('U10: does not say the map is unavailable while it is showing', async () => {
+    const { strings } = await open('/map?state=offline');
+    await screen.findByRole('button', { name: /layers/i });
+    expect(pageText()).not.toContain(strings.map.mapOffline);
+  });
+});
+
 describe('a build with no server', () => {
   it('U8: Report has a button that opens the demo', async () => {
     const { strings } = await open('/report', { production: true });

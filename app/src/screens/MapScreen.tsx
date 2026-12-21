@@ -343,7 +343,7 @@ export function MapScreen() {
               : offline
                 ? remote.cachedAt
                   ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
-                  : strings.map.mapOffline
+                  : mapFailed ? strings.map.mapOffline : strings.map.offlineTitle
                 : strings.map.mapFailed}
           </Banner>
         )}
