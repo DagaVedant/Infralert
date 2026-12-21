@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { photoLayout } from './photoBlur';
+import { blurVideoFrame, photoLayout } from './photoBlur';
 
 describe('hazard photo layout (issue #6)', () => {
   it('scales a 1280x960 frame down to the 640 px limit', () => {
@@ -28,8 +28,12 @@ describe('hazard photo layout (issue #6)', () => {
     expect(sharp.y + sharp.h).toBeLessThanOrEqual(height);
   });
 
-  it('makes no photo for an empty frame or box', () => {
+  it('makes no photo for an empty frame, invalid box, or oversized sharp region', async () => {
     expect(photoLayout(0, 480, { x: 0.1, y: 0.1, w: 0.1, h: 0.1 })).toBeNull();
     expect(photoLayout(640, 480, { x: 0.1, y: 0.1, w: 0, h: 0.1 })).toBeNull();
+    expect(photoLayout(640, 480, { x: Number.NaN, y: 0.1, w: 0.1, h: 0.1 })).toBeNull();
+    expect(photoLayout(640, 480, { x: 0.1, y: 0.1, w: 0.8, h: 0.8 })).toBeNull();
+    const video = { videoWidth: 640, videoHeight: 480 } as HTMLVideoElement;
+    await expect(blurVideoFrame(video, { x: 0.1, y: 0.1, w: 0.8, h: 0.8 })).resolves.toBeNull();
   });
 });

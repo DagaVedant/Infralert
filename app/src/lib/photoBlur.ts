@@ -4,8 +4,9 @@ import { PARAMS } from '../../../packages/core/params.ts';
 /**
  * Hazard photos (issue #6). A photo is made on the phone from the camera frame at
  * the moment of a detection. Everything outside the detection box is blurred
- * before the photo is stored, so the phone never keeps or sends faces, plates or
- * house numbers around the pothole. Only the blurred JPEG leaves the phone.
+ * before the photo is stored. The box itself remains sharp, so this is not a
+ * face or license-plate detector and either could still appear in the photo.
+ * Only the blurred JPEG leaves the phone.
  */
 
 /** Normalized detection box, top left origin, 0..1 (TripEvent.detection_box). */
@@ -20,20 +21,25 @@ export type PhotoLayout = {
 
 /** Space kept sharp around the box, as a share of the box size. */
 const SHARP_PADDING = 0.1;
+/** Do not create a photo if the model's sharp region would cover most of the frame. */
+const MAX_SHARP_AREA_RATIO = 0.5;
 /** The blur draws the frame this many times smaller, then scales it back up. */
 const BLUR_FACTOR = 24;
 const JPEG_QUALITIES = [0.75, 0.6, 0.45, 0.3];
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-/** Output size (longest side at most maxPx) and the sharp rectangle. Null for an empty frame or box. */
+/** Output size (longest side at most maxPx) and sharp rectangle. Null for unsafe or empty input. */
 export function photoLayout(
   sourceWidth: number,
   sourceHeight: number,
   box: PhotoBox,
   maxPx: number = PARAMS.photo.maxPx,
 ): PhotoLayout | null {
-  if (!(sourceWidth > 0 && sourceHeight > 0 && box.w > 0 && box.h > 0)) return null;
+  if (
+    ![sourceWidth, sourceHeight, box.x, box.y, box.w, box.h, maxPx].every(Number.isFinite) ||
+    !(sourceWidth > 0 && sourceHeight > 0 && box.w > 0 && box.h > 0 && maxPx > 0)
+  ) return null;
   const scale = Math.min(1, maxPx / Math.max(sourceWidth, sourceHeight));
   const width = Math.max(1, Math.round(sourceWidth * scale));
   const height = Math.max(1, Math.round(sourceHeight * scale));
@@ -44,10 +50,13 @@ export function photoLayout(
   if (right <= left || bottom <= top) return null;
   const x = Math.floor(left * width);
   const y = Math.floor(top * height);
+  const sharpWidth = Math.ceil(right * width) - x;
+  const sharpHeight = Math.ceil(bottom * height) - y;
+  if ((sharpWidth * sharpHeight) / (width * height) > MAX_SHARP_AREA_RATIO) return null;
   return {
     width,
     height,
-    sharp: { x, y, w: Math.ceil(right * width) - x, h: Math.ceil(bottom * height) - y },
+    sharp: { x, y, w: sharpWidth, h: sharpHeight },
   };
 }
 
