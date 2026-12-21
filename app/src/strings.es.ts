@@ -24,6 +24,7 @@ export const es: Strings = {
     emptyAction: 'Abrir el mapa',
     backendUnavailableTitle: 'Sin datos en vivo',
     backendUnavailableBody: 'Esta versión no tiene servidor. Abre la demo para ver datos de muestra.',
+    openDemo: 'Abrir la demo',
   },
 
   map: {

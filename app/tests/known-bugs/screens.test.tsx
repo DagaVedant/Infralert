@@ -2,7 +2,7 @@
 // Bugs a person can see or hit on a screen. The demo build is used, so no server is needed.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { finishOnboarding, open, pageText, wait } from '../issues/support';
+import { currentPath, finishOnboarding, open, pageText, wait } from '../issues/support';
 import { bug } from './bug';
 
 beforeEach(finishOnboarding);
@@ -51,6 +51,14 @@ describe('Drive', () => {
     start.focus();
     // fireEvent returns false when the page cancelled the key, which stops the browser from clicking
     expect(fireEvent.keyDown(start, { key: ' ', code: 'Space' })).toBe(true);
+  });
+});
+
+describe('a build with no server', () => {
+  it('U8: Report has a button that opens the demo', async () => {
+    const { strings } = await open('/report', { production: true });
+    fireEvent.click(await screen.findByRole('button', { name: strings.common.openDemo }));
+    expect(currentPath()).toBe('/demo');
   });
 });
 

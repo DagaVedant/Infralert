@@ -22,6 +22,7 @@ export const en = {
     emptyAction: 'Open the map',
     backendUnavailableTitle: 'No live data',
     backendUnavailableBody: 'This build has no server. Open the demo to see sample data.',
+    openDemo: 'Open the demo',
   },
 
   map: {

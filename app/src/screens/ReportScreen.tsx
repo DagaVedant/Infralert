@@ -156,8 +156,8 @@ export function ReportScreen() {
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.report.errorTitle}
             body={backendUnavailable ? strings.common.backendUnavailableBody : strings.report.errorBody}
-            actionLabel={strings.common.retry}
-            onAction={() => navigate(0)}
+            actionLabel={backendUnavailable ? strings.common.openDemo : strings.common.retry}
+            onAction={() => backendUnavailable ? navigate('/demo') : navigate(0)}
           />
         </div>
       </div>

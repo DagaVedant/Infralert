@@ -237,8 +237,12 @@ export function ModeratorScreen() {
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : m.loadFailedTitle}
             body={message ?? m.errorBody}
-            actionLabel={backendConfigured ? m.retry : strings.common.retry}
-            onAction={() => backendConfigured ? void loadQueue() : navigate(0)}
+            actionLabel={backendUnavailable ? strings.common.openDemo : backendConfigured ? m.retry : strings.common.retry}
+            onAction={() => {
+              if (backendUnavailable) navigate('/demo');
+              else if (backendConfigured) void loadQueue();
+              else navigate(0);
+            }}
           />
         </div>
       </div>
