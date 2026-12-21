@@ -37,3 +37,11 @@ def test_choose_prefers_plates_and_split_has_no_overlap():
 
 def test_yolo_line_is_centered():
     assert pb.yolo_line((1, 0.2, 0.2, 0.4, 0.6)) == "1 0.300000 0.400000 0.200000 0.400000"
+
+
+def test_uc3m_boxes_use_polygon_bounds(tmp_path):
+    j = tmp_path / "a.json"
+    j.write_text('{"imageWidth":1000,"imageHeight":500,"lps":[{"poly_coord":[[100,50],[300,40],[310,90],[110,100]]}]}')
+    w, h, boxes = pb.uc3m_boxes(j)
+    assert (w, h) == (1000, 500)
+    assert boxes == [(1, 0.1, 0.08, 0.31, 0.2)]

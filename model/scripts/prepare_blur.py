@@ -104,6 +104,53 @@ def fetch(url: str, dest: Path) -> bool:
         return False
 
 
+def uc3m_boxes(json_path: Path) -> tuple[int, int, list[tuple]]:
+    """Plate boxes (class 1, normalised) from a UC3M-LP json, using each plate polygon's bounds."""
+    j = json.loads(json_path.read_text(encoding="utf-8"))
+    w, h = j["imageWidth"], j["imageHeight"]
+    boxes = []
+    for lp in j.get("lps", []):
+        xs = [pt[0] for pt in lp["poly_coord"]]
+        ys = [pt[1] for pt in lp["poly_coord"]]
+        boxes.append((1, min(xs) / w, min(ys) / h, max(xs) / w, max(ys) / h))
+    return w, h, boxes
+
+
+def add_uc3m(root: Path, out: Path, max_side: int = 1920, val_count: int = 158, seed: int = 1) -> dict:
+    """Add UC3M-LP plate photos: train split gives train and val, test split gives test.
+
+    Photos are 5184x3888, so they are shrunk to max_side to keep disk and loading sane.
+    Faces are not labelled in this set, so only plates are written.
+    """
+    import cv2
+
+    train = sorted((root / "train").glob("*.jpg"))
+    rng = random.Random(seed)
+    rng.shuffle(train)
+    groups = {"val": train[:val_count], "train": train[val_count:], "test": sorted((root / "test").glob("*.jpg"))}
+    counts = {}
+    for name, files in groups.items():
+        (out / "images" / name).mkdir(parents=True, exist_ok=True)
+        (out / "labels" / name).mkdir(parents=True, exist_ok=True)
+        n = 0
+        for f in files:
+            jp = f.with_suffix(".json")
+            if not jp.exists():
+                continue
+            _, _, boxes = uc3m_boxes(jp)
+            img = cv2.imread(str(f))
+            if img is None or not boxes:
+                continue
+            scale = max_side / max(img.shape[:2])
+            if scale < 1:
+                img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+            cv2.imwrite(str(out / "images" / name / f"uc3m_{f.stem}.jpg"), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+            (out / "labels" / name / f"uc3m_{f.stem}.txt").write_text("\n".join(yolo_line(b) for b in boxes) + "\n")
+            n += 1
+        counts[name] = n
+    return counts
+
+
 def ensure_csvs() -> dict[str, Path]:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     files = {
@@ -119,17 +166,29 @@ def ensure_csvs() -> dict[str, Path]:
     return out
 
 
+def write_yaml(out: Path) -> None:
+    (out / "blur.yaml").write_text(
+        f"path: {out.as_posix()}\ntrain: images/train\nval: images/val\ntest: images/test\nnames:\n  0: face\n  1: plate\n",
+        encoding="utf-8",
+    )
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Build the face and plate set from Open Images")
     p.add_argument("--out", default=str(DEFAULT_OUT))
     p.add_argument("--total", type=int, default=sum(SPLITS.values()))
     p.add_argument("--workers", type=int, default=16)
+    p.add_argument("--uc3m", default=None, help="folder with the extracted UC3M-LP set to merge in")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
 
     import truststore
 
     truststore.inject_into_ssl()
+    if args.uc3m and not args.dry_run:
+        print("uc3m", add_uc3m(Path(args.uc3m), Path(args.out)))
+        write_yaml(Path(args.out))
+        return
     pool: dict[str, dict] = {}
     for source, path in ensure_csvs().items():
         pool.update(read_boxes(path, source))
@@ -159,6 +218,7 @@ def main() -> None:
             continue
         lines = "\n".join(yolo_line(b) for b in pool[iid]["boxes"])
         (out / "labels" / name / f"oi_{iid}.txt").write_text(lines + "\n", encoding="utf-8")
+    write_yaml(out)
     (out / "oi_stats.json").write_text(json.dumps({"splits": report, "download_failed": missing}, indent=1))
     print(f"downloaded {len(jobs) - missing} of {len(jobs)}")
 
