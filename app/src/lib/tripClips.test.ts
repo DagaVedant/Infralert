@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deleteTripClip, getTripClip, saveTripClip, TripClipStorageError } from './tripClips';
+import { CLIP_MAX_AGE_MS, deleteTripClip, getTripClip, pruneTripClips, saveTripClip, TripClipStorageError } from './tripClips';
 
 function createIndexedDbFake(): IDBFactory {
-  const clips = new Map<string, Blob>();
+  const clips = new Map<string, unknown>();
   const database = {
     objectStoreNames: { contains: () => true },
     createObjectStore: vi.fn(),
@@ -19,11 +19,13 @@ function createIndexedDbFake(): IDBFactory {
         return request;
       };
       transaction.objectStore = () => ({
-        put: (clip: Blob, eventId: string) => requestFor(() => {
+        put: (clip: unknown, eventId: string) => requestFor(() => {
           clips.set(eventId, clip);
           return eventId;
         }),
         get: (eventId: string) => requestFor(() => clips.get(eventId)),
+        getAll: () => requestFor(() => [...clips.values()]),
+        getAllKeys: () => requestFor(() => [...clips.keys()]),
         delete: (eventId: string) => requestFor(() => {
           clips.delete(eventId);
           return undefined;
@@ -62,6 +64,24 @@ describe('local trip clips', () => {
     await expect(getTripClip('event-1')).resolves.toBe(clip);
     await deleteTripClip('event-1');
     await expect(getTripClip('event-1')).resolves.toBeNull();
+  });
+
+  it('removes clips past 14 days and the oldest ones over the cap (#186)', async () => {
+    vi.stubGlobal('indexedDB', createIndexedDbFake());
+    const clock = vi.spyOn(Date, 'now');
+    for (const [id, at] of [['expired', 0], ['older', CLIP_MAX_AGE_MS], ['newer', CLIP_MAX_AGE_MS + 1]] as const) {
+      clock.mockReturnValue(at);
+      await saveTripClip(id, new Blob(['12345']));
+    }
+    clock.mockRestore();
+
+    await pruneTripClips(CLIP_MAX_AGE_MS + 2);
+    await expect(getTripClip('expired')).resolves.toBeNull();
+    await expect(getTripClip('older')).resolves.not.toBeNull();
+
+    await pruneTripClips(CLIP_MAX_AGE_MS + 2, 7);
+    await expect(getTripClip('older')).resolves.toBeNull();
+    await expect(getTripClip('newer')).resolves.not.toBeNull();
   });
 
   it('surfaces unavailable local storage as a typed error', async () => {

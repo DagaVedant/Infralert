@@ -212,6 +212,16 @@ export function TripReviewScreen() {
     );
   }
 
+  // a discarded event keeps no video (#186)
+  const discardClip = async (eventId: string) => {
+    try {
+      await deleteTripClip(eventId);
+      if (eventId === active?.id) setStoredClip(null);
+    } catch {
+      setClipError(strings.tripReview.clipDeleteError);
+    }
+  };
+
   const upload = () => {
     if ((keptCount === 0 && passCount === 0) || uploading || uploaded) return;
     setUploading(true);
@@ -421,6 +431,7 @@ export function TripReviewScreen() {
                   onChange={(v) => {
                     setKeeps((prev) => ({ ...prev, [event.id]: v === 'keep' }));
                     setActiveId(event.id);
+                    if (v === 'discard') void discardClip(event.id);
                   }}
                 />
               </div>

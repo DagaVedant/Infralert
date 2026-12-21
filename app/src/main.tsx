@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { PhoneFrame, shouldFrame } from './components/PhoneFrame';
 import { LANGUAGE_TAG, getSettings } from './lib/settings';
+import { pruneTripClips } from './lib/tripClips';
 
 import '@fontsource/overpass/400.css';
 import '@fontsource/overpass/600.css';
@@ -16,6 +17,9 @@ import './styles/base.css';
 import './styles/components.css';
 
 document.documentElement.lang = LANGUAGE_TAG[getSettings().language];
+
+// old event clips go even when no new drive is recorded
+void pruneTripClips().catch(() => undefined);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing');
