@@ -134,6 +134,18 @@ def _pr_at_conf(metrics, conf_op: float, names: dict[int, str]) -> dict[str, Any
     }
 
 
+SWEEP_CONFS = tuple(round(0.15 + 0.05 * i, 2) for i in range(10))  # 0.15 to 0.60
+
+
+def sweep_pr(metrics, names: dict[int, str], confs=SWEEP_CONFS) -> list[dict[str, Any]]:
+    """Precision and recall per class at each confidence, for picking thresholds."""
+    rows = []
+    for c in confs:
+        pr = _pr_at_conf(metrics, c, names)
+        rows.append({"conf": c, "overall": pr["overall"], "per_class": pr["per_class"]})
+    return rows
+
+
 def _map_metrics(metrics, names: dict[int, str]) -> dict[str, Any]:
     box = getattr(metrics, "box", None)
     overall = {
@@ -241,6 +253,7 @@ def _collect_split(
             "recall": pr["overall"]["recall"],
         },
         "per_class": per_class,
+        "sweep": sweep_pr(metrics, names),
         "confusion_matrix_plots": plots,
     }
 
@@ -279,6 +292,16 @@ def write_metrics_md(payload: dict[str, Any], path: Path) -> None:
                 f"{_fmt(row['precision'])} | {_fmt(row['recall'])} |"
             )
         lines.append("")
+        if block.get("sweep"):
+            lines.append("Confidence sweep, precision / recall per class")
+            lines.append("")
+            cls = list(block["per_class"])
+            lines.append("| conf | " + " | ".join(cls) + " |")
+            lines.append("|---:|" + "---:|" * len(cls))
+            for row in block["sweep"]:
+                cells = [f"{row['per_class'][n]['precision']:.2f} / {row['per_class'][n]['recall']:.2f}" for n in cls]
+                lines.append(f"| {row['conf']:.2f} | " + " | ".join(cells) + " |")
+            lines.append("")
         if block.get("confusion_matrix_plots"):
             lines.append("Confusion matrix plots: " + ", ".join(f"`{p}`" for p in block["confusion_matrix_plots"]))
             lines.append("")
