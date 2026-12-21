@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+// Bugs in alerts, navigation, dates and search that need no screen to show.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { alertsVehicle } from '../../../packages/core/severity.ts';
+import { tokens } from '../../src/lib/assistant';
+import { formatRelativeDate } from '../../src/lib/format';
+import { formatRouteDistance } from '../../src/lib/navigation/format';
+import { TurnPrompter } from '../../src/lib/navigation/guidance';
+import { saveSettings } from '../../src/lib/settings';
+import { shouldAlert } from '../../src/lib/vehicleProfile';
+import { bug } from './bug';
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe('hazard alerts', () => {
+  // debris, signals and animals never have a severity, so the phone never warns about them
+  bug('B5: warns about a confirmed hazard of unknown severity, as the shared rule says', () => {
+    expect(alertsVehicle(null, 'sedan')).toBe(true);
+    expect(shouldAlert(null, 'sedan')).toBe(true);
+  });
+});
+
+describe('turn prompts', () => {
+  const next = {
+    index: 1, distanceM: 30,
+    maneuver: { type: 10, instruction: 'Turn right.', verbal: 'Turn right.', streetNames: [], beginIndex: 1, lengthM: 1, timeS: 1 },
+  };
+
+  bug('B8: a turn first seen 30 m away is spoken once, not three times', () => {
+    const prompter = new TurnPrompter();
+    const prompts = [30, 28, 26, 24].map((distanceM) => prompter.check({ ...next, distanceM })).filter(Boolean);
+    expect(prompts).toHaveLength(1);
+  });
+});
+
+describe('units', () => {
+  bug('B10: route distances use miles or feet when Imperial is chosen', () => {
+    saveSettings({ distanceUnit: 'imperial' });
+    expect(formatRouteDistance(5000)).toMatch(/mi|ft/);
+  });
+});
+
+describe('dates', () => {
+  const zone = process.env.TZ;
+  afterEach(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  bug('B19: a plain date shows as that day west of Greenwich', () => {
+    process.env.TZ = 'America/New_York';
+    expect(new Date('2026-07-01T00:00:00Z').getHours()).toBe(20); // the time zone took effect
+    expect(formatRelativeDate('2026-10-05', new Date('2026-12-20T12:00:00Z'))).toMatch(/\b5\b/);
+  });
+
+  bug('B19: relative dates follow the app language, not the browser language', () => {
+    saveSettings({ language: 'es' });
+    expect(formatRelativeDate('2026-12-17T12:00:00Z', new Date('2026-12-20T12:00:00Z'))).toMatch(/hace/);
+  });
+});
+
+describe('Ask the app in Spanish', () => {
+  it('splits English into words', () => expect(tokens('confirmed potholes')).toEqual(['confirmed', 'potholes']));
+  bug('B17: keeps accented words whole', () => {
+    expect(tokens('señal dañada vibración')).toEqual(['señal', 'dañada', 'vibración']);
+  });
+  bug('B17: ignores Spanish filler words', () => {
+    expect(tokens('dónde están los baches')).not.toContain('los');
+  });
+});
