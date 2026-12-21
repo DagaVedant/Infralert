@@ -134,7 +134,7 @@ export const es: Strings = {
     camera: 'Cámara',
     cameraOffPocket: 'Desactivada — modo bolsillo',
     pocketModeNotice:
-      'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor; las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',
+      'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor. Las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',
     motionSensors: 'Sensores de movimiento',
     location: 'Ubicación',
     mountCheck: 'Revisión del soporte',
@@ -296,7 +296,7 @@ export const es: Strings = {
     camera: 'Cámara',
     pocketMode: 'Modo bolsillo (cámara apagada)',
     pocketModeDescription:
-      'Omite el acceso a la cámara durante el viaje. El movimiento y la ubicación podrían no estar disponibles; el consumo de batería varía según el teléfono.',
+      'Omite el acceso a la cámara durante el viaje. El movimiento y la ubicación podrían no estar disponibles. El consumo de batería varía según el teléfono.',
     motion: 'Movimiento',
     location: 'Ubicación',
     wakeLock: 'Bloqueo de pantalla',

@@ -41,7 +41,7 @@ afterEach(() => {
 });
 
 describe('incident report screen', () => {
-  it('shows every field, says unknown for the lane, and looks up road and weather on open', async () => {
+  it('shows every field and looks up road and weather only after consent', async () => {
     const fetchMock = vi.fn(async (url: string) => {
       if (url.includes('photon')) {
         return new Response(JSON.stringify({ features: [{ properties: { street: 'Main Street' } }] }));
@@ -53,13 +53,15 @@ describe('incident report screen', () => {
     vi.stubGlobal('fetch', fetchMock);
     renderReport('r1');
 
-    expect(screen.getByText(/sends its location to Photon/)).toBeTruthy();
+    expect(screen.getByText(/Tap Look up to send this report.s coordinates to Photon/)).toBeTruthy();
     expect(screen.getByText('Motorcycle')).toBeTruthy();
-    expect(screen.getByText('42 km/h')).toBeTruthy();
+    expect(screen.getAllByText('42 km/h').length).toBeGreaterThan(0);
     expect(screen.getAllByText('unknown').length).toBeGreaterThan(0);
-    expect(screen.getByText(/not a filed claim/)).toBeTruthy();
-    await waitFor(() => expect(screen.getByText('Main Street')).toBeTruthy());
-    expect(screen.getByText(/Clear sky/)).toBeTruthy();
+    expect(screen.getAllByText(/not a filed claim/).length).toBeGreaterThan(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Look up road and weather' }));
+    await waitFor(() => expect(screen.getAllByText('Main Street').length).toBeGreaterThan(0));
+    expect(screen.getAllByText(/Clear sky/).length).toBeGreaterThan(0);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(getIncident('r1')?.lookedUpAt).toBeTruthy();
   });
@@ -69,7 +71,7 @@ describe('incident report screen', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     renderReport('r1');
-    expect(screen.getByText('Main Street')).toBeTruthy();
+    expect(screen.getAllByText('Main Street').length).toBeGreaterThan(0);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
