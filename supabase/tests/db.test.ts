@@ -230,6 +230,12 @@ describe("ingest and clustering (#25)", () => {
     expect(await rpc("list_hazards", { p_device_id: B })).toHaveLength(0);
   }, 30_000);
 
+  it("leaves candidates out of status=all for callers who did not report them (#183)", async () => {
+    await upload(A, [event()]);
+    expect(await rpc("list_hazards", { p_status: "all" })).toHaveLength(0);
+    expect(await rpc("list_hazards", { p_status: "all", p_device_id: A })).toHaveLength(1);
+  }, 30_000);
+
   it("keeps opposite directions apart", async () => {
     await upload(A, [event({ heading: 0 })]);
     await upload(B, [event({ heading: 180 })]);
