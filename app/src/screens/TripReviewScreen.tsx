@@ -53,6 +53,7 @@ function eventName(event: TripEvent): string {
 }
 
 function sensorsFor(event: TripEvent): string {
+  if (event.kind === 'manual') return strings.tripReview.sensorsVoice;
   const cam = event.model_class !== null;
   const motion = event.imu_samples.length > 0;
   if (cam && motion) return strings.tripReview.sensorsBoth;

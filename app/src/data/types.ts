@@ -94,7 +94,7 @@ export interface TripEvent {
   /** Camera lighting when the event was detected. Older events omit this. */
   lighting?: 'good' | 'dim' | 'dark';
   /** which sensors saw it (spec 9.4); missing on older saved trips */
-  kind?: 'paired' | 'camera' | 'imu';
+  kind?: 'paired' | 'camera' | 'imu' | 'manual';
   accuracy_m?: number | null;
   heading?: number | null;
   speed_kmh?: number | null;

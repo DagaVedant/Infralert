@@ -27,7 +27,7 @@ import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
 import { HardHitDetector, totalG } from '../lib/hardHit';
 import { newIncidentId, saveIncident } from '../lib/incidentReports';
 import { ImuDetector } from '../../../packages/core/detector.ts';
-import { keptEventId, pairEvents, tripEventFromImu } from '../lib/driveEvents';
+import { keptEventId, pairEvents, tripEventFromImu, voiceMarkEvent } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
 import { keepScreenOn } from '../lib/wakeLock';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
@@ -37,6 +37,9 @@ import { useRainWarning } from '../lib/weather';
 import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
 import { spokenDistance } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
+import { transcribe } from '../lib/voice/client';
+import { parseCommand } from '../lib/voice/commands';
+import { listen } from '../lib/voice/mic';
 import { backendConfigured, simulatedData } from '../lib/backend';
 import { uuid } from '../lib/uuid';
 import type { Hazard } from '../data/types';
@@ -324,6 +327,51 @@ export function DriveScreen() {
       HAZARD_ALERT_MS,
     ));
   }, []);
+
+  const onUtterance = useCallback(async (audio: Float32Array) => {
+    if (phaseRef.current !== 'watching' || !liveTripIdRef.current) return;
+    const tripId = liveTripIdRef.current;
+    // where the car was when the word was said, not when the model finished reading it
+    const location = currentLocationRef.current;
+    const accuracyM = accuracyRef.current;
+    const heading = headingRef.current;
+    const speedKmh = speedRef.current;
+    let command;
+    try {
+      command = parseCommand(await transcribe(audio, getSettings().language));
+    } catch {
+      return;
+    }
+    if (!command || liveTripIdRef.current !== tripId || phaseRef.current !== 'watching') return;
+    const speech = (speechRef.current ??= new SpeechQueue());
+    if (command.kind === 'mark') {
+      if (!location) {
+        speech.say(strings.voice.noLocation, 'info');
+        return;
+      }
+      addEvent(voiceMarkEvent(uuid(), { ...location, accuracyM, heading, speedKmh }));
+      speech.say(strings.voice.marked, 'info');
+      setLiveAnnounce(strings.voice.marked);
+      return;
+    }
+  }, [addEvent]);
+
+  useEffect(() => {
+    if (!driveActive || demoMode || !getSettings().voiceMarking) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    listen((audio) => void onUtterance(audio)).then(
+      (stopListening) => {
+        if (cancelled) stopListening();
+        else stop = stopListening;
+      },
+      () => setLiveAnnounce(strings.voice.micFailed),
+    );
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [driveActive, demoMode, onUtterance]);
 
   const onFix = useCallback((lat: number, lon: number, speedKmh: number | null, rawHeading: number | null) => {
     const here = { lat, lon };

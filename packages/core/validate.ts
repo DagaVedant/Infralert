@@ -98,7 +98,7 @@ function validateEvent(value: unknown, index: number, now: number): ValidationRe
   const unknownError = rejectUnknown(value, eventKeys, label);
   if (unknownError) return { error: unknownError };
   const stringEnums: Record<string, readonly string[]> = {
-    kind: ["paired", "camera", "imu"],
+    kind: ["paired", "camera", "imu", "manual"],
     category: ["pothole", "crack"],
     shape: ["pothole", "bump", "spike"],
     modelClass: ["pothole", "crack"]

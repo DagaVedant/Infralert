@@ -160,7 +160,8 @@ export function summarizeHazard(
   const detections = recent.filter((event) =>
     event.modelClass === category && (event.modelConf ?? 0) >= PARAMS.modelConfidenceGate);
   const cameraTrips = [
-    ...recent.filter((event) => event.cameraActive),
+    // a voice mark is a person speaking up, not a trip where the camera stayed silent
+    ...recent.filter((event) => event.cameraActive && event.kind !== "manual"),
     ...evidence.passes.filter((pass) => pass.cameraActive && pass.passedAtMs >= windowStart)
   ];
   const hasClassDetection = category === "pothole"

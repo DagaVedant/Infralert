@@ -21,6 +21,8 @@ export type AppSettings = {
   sharePhotos: boolean;
   /** Skip requesting the camera during a drive; motion and location still operate independently. */
   pocketMode: boolean;
+  /** Listen during a drive for "pothole" and spoken questions, on this phone only (issues #61, #71). */
+  voiceMarking: boolean;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -32,6 +34,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   replayCapMb: 200,
   sharePhotos: false,
   pocketMode: false,
+  voiceMarking: false,
 };
 
 export const SETTING_LIMITS = {
@@ -51,6 +54,7 @@ function sanitize(raw: Partial<AppSettings>): AppSettings {
   if (typeof raw.spokenAlerts === 'boolean') s.spokenAlerts = raw.spokenAlerts;
   if (typeof raw.sharePhotos === 'boolean') s.sharePhotos = raw.sharePhotos;
   if (typeof raw.pocketMode === 'boolean') s.pocketMode = raw.pocketMode;
+  if (typeof raw.voiceMarking === 'boolean') s.voiceMarking = raw.voiceMarking;
   if (raw.distanceUnit === 'metric' || raw.distanceUnit === 'imperial') s.distanceUnit = raw.distanceUnit;
   if (raw.language === 'en' || raw.language === 'es') s.language = raw.language;
   if (typeof raw.mountHeightCm === 'number' && Number.isFinite(raw.mountHeightCm)) {

@@ -252,6 +252,17 @@ export function SettingsScreen() {
             }
           />
           <Row
+            title={strings.settings.voiceMarking}
+            subtitle={strings.settings.voiceMarkingDescription}
+            trailing={
+              <Toggle
+                label={strings.settings.voiceMarking}
+                checked={settings.voiceMarking}
+                onChange={(voiceMarking) => updateSettings({ voiceMarking })}
+              />
+            }
+          />
+          <Row
             title={strings.settings.pocketMode}
             subtitle={strings.settings.pocketModeDescription}
             trailing={

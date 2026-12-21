@@ -23,7 +23,7 @@ const WINDOW_MIN = 64;
 const WINDOW_MAX = 256;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-type Kind = 'paired' | 'camera' | 'imu';
+type Kind = 'paired' | 'camera' | 'imu' | 'manual';
 
 export type IngestEventBody = {
   clientId: string;
@@ -117,7 +117,7 @@ export function toIngestEvent(event: TripEvent, vehicle: VehicleType = 'sedan'):
     hasPhoto: false,
   };
   if (event.lane) body.lane = event.lane;
-  if (kind !== 'camera') {
+  if (kind === 'paired' || kind === 'imu') {
     if (event.peak_g === undefined || event.trough_g === undefined) return null;
     body.peakG = round(clamp(event.peak_g, -16, 16));
     body.troughG = round(clamp(event.trough_g, -16, 16));
@@ -128,7 +128,7 @@ export function toIngestEvent(event: TripEvent, vehicle: VehicleType = 'sedan'):
     body.severityScore = round(clamp(event.severity_score / VEHICLE_PROFILES[vehicle].forceFactor, 0, 100));
     body.imuWindow = fitWindow(event.imu_window ?? event.imu_samples);
   }
-  if (kind !== 'imu') {
+  if (kind === 'paired' || kind === 'camera') {
     body.modelClass = modelClass(event.model_class);
     body.modelConf = event.model_conf == null ? null : clamp(event.model_conf, 0, 1);
   }

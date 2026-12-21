@@ -36,17 +36,44 @@ export function tripEventFromImu(event: ImuEvent, id: string, vehicle: VehicleTy
   };
 }
 
+/** A pothole the driver called out. It has no sensor readings and is never paired. */
+export function voiceMarkEvent(
+  id: string,
+  at: { lat: number; lon: number; accuracyM: number | null; heading: number | null; speedKmh: number | null },
+): TripEvent {
+  return {
+    id,
+    category: 'pothole',
+    kind: 'manual',
+    shape: 'pothole',
+    severity: 'medium',
+    severity_score: 50,
+    recorded_at: new Date().toISOString(),
+    lat: at.lat,
+    lon: at.lon,
+    location_known: true,
+    accuracy_m: at.accuracyM,
+    heading: at.heading,
+    speed_kmh: at.speedKmh,
+    imu_samples: [],
+    model_class: null,
+    model_conf: null,
+    keep: true,
+  };
+}
+
 /**
  * Pairs a new jolt with a camera event from the last few seconds, or a new
  * camera detection with a recent jolt. Returns the merged event list.
  */
 export function pairEvents(events: TripEvent[], incoming: TripEvent): TripEvent[] {
+  if (incoming.kind === 'manual') return [...events, incoming];
   const incomingIsImu = incoming.peak_g !== undefined;
   const at = new Date(incoming.recorded_at).getTime();
   const index = events.findIndex((e) => {
     const otherIsImu = e.peak_g !== undefined;
     const otherIsCamera = e.model_class !== null;
-    if (e.kind === 'paired') return false;
+    if (e.kind === 'paired' || e.kind === 'manual') return false;
     if (incomingIsImu ? !otherIsCamera || otherIsImu : !otherIsImu || otherIsCamera) return false;
     if (incomingIsImu && incoming.shape !== 'pothole') return false;
     if (!incomingIsImu && e.shape !== 'pothole') return false;
