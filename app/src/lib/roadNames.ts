@@ -4,6 +4,7 @@ import { reverseRoadName } from './photon';
 /** Road names for hazard spots, looked up one at a time and kept on this device. */
 const KEY = 'infralert.roadnames';
 const GAP_MS = 1100;
+/** Looked up in one visit, to stay polite to a free service. The next visit names 30 more. */
 export const MAX_LOOKUPS = 30;
 
 function readCache(): Record<string, string | null> {
@@ -23,14 +24,19 @@ function writeCache(cache: Record<string, string | null>): void {
   }
 }
 
-/** Keys are "lat,lon" with 5 decimals. Missing keys are still being looked up. */
+/** Keys are "lat,lon" with 5 decimals. Missing keys are still being looked up, and null is unknown. */
 export function useRoadNames(keys: string[]): Record<string, string | null> {
   const [names, setNames] = useState<Record<string, string | null>>(readCache);
-  const wanted = keys.slice(0, MAX_LOOKUPS).join('|');
+  const wanted = keys.join('|');
 
   useEffect(() => {
-    const todo = wanted ? wanted.split('|').filter((key) => !(key in readCache())) : [];
-    if (todo.length === 0) return;
+    const cached = readCache();
+    const missing = wanted ? wanted.split('|').filter((key) => !(key in cached)) : [];
+    if (missing.length === 0) return;
+    const todo = missing.slice(0, MAX_LOOKUPS);
+    // the rest are unknown for now, not cached and not left waiting for a lookup that never comes
+    const later = Object.fromEntries(missing.slice(MAX_LOOKUPS).map((key) => [key, null]));
+    setNames((current) => ({ ...later, ...current }));
     const controller = new AbortController();
     let cancelled = false;
     void (async () => {
@@ -48,7 +54,7 @@ export function useRoadNames(keys: string[]): Record<string, string | null> {
         }
         const cache = { ...readCache(), [key]: name };
         writeCache(cache);
-        if (!cancelled) setNames(cache);
+        if (!cancelled) setNames((current) => ({ ...current, ...cache }));
         await new Promise((resolve) => window.setTimeout(resolve, GAP_MS));
       }
     })();
