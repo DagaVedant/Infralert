@@ -152,7 +152,6 @@ export const es: Strings = {
     readyBody: 'Empieza solo con el vehículo detenido.',
     start: 'Iniciar viaje',
     camera: 'Cámara',
-    cameraOffPocket: 'Desactivada — modo bolsillo',
     pocketModeNotice:
       'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor. Las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',
     motionSensors: 'Sensores de movimiento',

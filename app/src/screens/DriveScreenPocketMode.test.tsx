@@ -35,7 +35,7 @@ describe('DriveScreen pocket mode', () => {
     );
 
     expect(screen.getByText(/does not request the camera/)).toBeTruthy();
-    expect(screen.getByText(/alerts are road-level and the lane is unknown/)).toBeTruthy();
+    expect(screen.getByText(/Alerts are road-level and the lane is unknown/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Start drive' }));
 

@@ -33,7 +33,7 @@ export const en = {
     layerHazards: 'Hazard signs',
     layerRoads: 'Road smoothness',
 
-    roadLegend: 'Road smoothness uses coarse ~1 km cells. Green is smoother, red is rougher. Gray means at least 2 phones but under 500 m driven; cells with fewer phones are hidden for privacy.',
+    roadLegend: 'Road smoothness uses coarse ~1 km cells. Green is smoother, red is rougher. Gray means at least 2 phones but under 500 m driven. Cells with fewer phones are hidden for privacy.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
@@ -149,9 +149,8 @@ export const en = {
     readyBody: 'Start only while the vehicle is stopped.',
     start: 'Start drive',
     camera: 'Camera',
-    cameraOffPocket: 'Off — Pocket mode',
     pocketModeNotice:
-      'Pocket mode does not request the camera. Motion-based hits require motion sensor access; alerts are road-level and the lane is unknown. This drive does not record camera photos or clips.',
+      'Pocket mode does not request the camera. Motion-based hits require motion sensor access. Alerts are road-level and the lane is unknown. This drive does not record camera photos or clips.',
     motionSensors: 'Motion sensors',
     location: 'Location',
     mountCheck: 'Mount check',
