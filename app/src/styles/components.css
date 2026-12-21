@@ -1047,6 +1047,11 @@ button.row:hover {
   z-index: 2;
 }
 
+.hazard-zone {
+  display: grid;
+  gap: var(--s2);
+}
+
 .hazard-zone > * {
   animation: rise var(--d-mid) var(--ease);
 }

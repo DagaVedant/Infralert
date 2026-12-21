@@ -64,4 +64,11 @@ describe('hazard alerts while driving', () => {
     expect(spoken).toEqual(['Pothole in the right lane, 60 meters']);
     expect(screen.getByText(strings.incident.lanes.right)).toBeTruthy();
   });
+
+  it('alerts for every hazard that comes into range at once', async () => {
+    backend.fetchHazards.mockResolvedValue([hazard('1', 40.0008), hazard('2', 40.0004, { category: 'crack' })]);
+    await driveNorth();
+    expect(spoken).toEqual(['Crack ahead, 40 meters', 'Pothole ahead, 90 meters']);
+    expect(document.querySelectorAll('.alert-pill')).toHaveLength(2);
+  });
 });

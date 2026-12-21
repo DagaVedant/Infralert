@@ -152,7 +152,7 @@ export function DriveScreen() {
   const [motionAvailable, setMotionAvailable] = useState(false);
   const [incidentCount, setIncidentCount] = useState(0);
   const [imuTooSlow, setImuTooSlow] = useState(false);
-  const [hazardAlert, setHazardAlert] = useState<{ hazard: Hazard; distanceM: number; seq: number } | null>(null);
+  const [hazardAlerts, setHazardAlerts] = useState<{ hazard: Hazard; distanceM: number; seq: number }[]>([]);
 
   const markSensorMissing = useCallback((sensor: 'motion' | 'location') => {
     setMissingSensors((prev) => (prev.includes(sensor) ? prev : [...prev, sensor]));
@@ -195,7 +195,7 @@ export function DriveScreen() {
   const speechRef = useRef<SpeechQueue | null>(null);
   const hazardsRef = useRef<Hazard[]>([]);
   const raining = useRainWarning(() => currentLocationRef.current, !demoMode);
-  const alertTimerRef = useRef<number | null>(null);
+  const alertTimersRef = useRef<number[]>([]);
   const alertSeqRef = useRef(0);
   const liveTripIdRef = useRef('');
   const liveEventsRef = useRef<TripEvent[]>([]);
@@ -296,11 +296,11 @@ export function DriveScreen() {
     return keptEventId(before, liveEventsRef.current, event);
   }, [persistCurrentTrip]);
 
+  /** Hazards close together can come into range on the same fix, and each gets its own alert. */
   const showHazardAlert = useCallback((hazard: Hazard, distanceM: number) => {
     alertSeqRef.current += 1;
-    setHazardAlert({ hazard, distanceM, seq: alertSeqRef.current });
-    const text = strings.drive.ahead(strings.category[hazard.category], formatDistance(distanceM));
-    setLiveAnnounce(text);
+    const seq = alertSeqRef.current;
+    setHazardAlerts((shown) => [...shown, { hazard, distanceM, seq }]);
     if (getSettings().spokenAlerts) {
       speechRef.current ??= new SpeechQueue();
       speechRef.current.say(
@@ -308,8 +308,10 @@ export function DriveScreen() {
         'hazard',
       );
     }
-    if (alertTimerRef.current !== null) window.clearTimeout(alertTimerRef.current);
-    alertTimerRef.current = window.setTimeout(() => setHazardAlert(null), HAZARD_ALERT_MS);
+    alertTimersRef.current.push(window.setTimeout(
+      () => setHazardAlerts((shown) => shown.filter((alert) => alert.seq !== seq)),
+      HAZARD_ALERT_MS,
+    ));
   }, []);
 
   const onFix = useCallback((lat: number, lon: number, speedKmh: number | null, rawHeading: number | null) => {
@@ -328,7 +330,10 @@ export function DriveScreen() {
     if (phaseRef.current !== 'watching') return;
     passesRef.current.update(here, Date.now(), headingRef.current, speedKmh, hazardsRef.current);
     const alerts = alerterRef.current.check(here, headingRef.current, speedKmh, hazardsRef.current, getVehicleType());
-    if (alerts[0]) showHazardAlert(alerts[0].hazard, alerts[0].distanceM);
+    if (alerts.length === 0) return;
+    for (const alert of alerts) showHazardAlert(alert.hazard, alert.distanceM);
+    setLiveAnnounce(alerts.map(({ hazard, distanceM }) =>
+      strings.drive.ahead(strings.category[hazard.category], formatDistance(distanceM))).join('. '));
   }, [showHazardAlert]);
 
   // confirmed hazards for spoken alerts, from the server or the last saved list
@@ -354,9 +359,9 @@ export function DriveScreen() {
       persistCurrentTrip();
     }
     speechRef.current?.clear();
-    if (alertTimerRef.current !== null) window.clearTimeout(alertTimerRef.current);
-    alertTimerRef.current = null;
-    setHazardAlert(null);
+    for (const timer of alertTimersRef.current) window.clearTimeout(timer);
+    alertTimersRef.current = [];
+    setHazardAlerts([]);
     clipBufferRef.current?.stop();
     clipBufferRef.current = null;
     cameraSessionRef.current?.stop();
@@ -903,8 +908,9 @@ export function DriveScreen() {
         </div>
           {phase === 'watching' || phase === 'paused' ? (
             <div className={`hazard-zone${passenger ? '' : ' hazard-zone--locked'}`}>
-              {!demoMode && hazardAlert ? (
+              {!demoMode && hazardAlerts.length > 0 ? hazardAlerts.map((hazardAlert) => (
                 <AlertPill
+                  key={hazardAlert.seq}
                   autoExpandSignal={hazardAlert.seq}
                   title={strings.drive.ahead(
                     strings.category[hazardAlert.hazard.category],
@@ -917,7 +923,7 @@ export function DriveScreen() {
                   expandLabel={strings.drive.showAlertDetails}
                   collapseLabel={strings.drive.hideAlertDetails}
                 />
-              ) : alertShown ? (
+              )) : alertShown ? (
                 <AlertPill
                   title={strings.drive.detectionTitle(
                     strings.category[cameraDetection?.category ?? 'pothole'],
