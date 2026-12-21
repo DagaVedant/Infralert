@@ -4,6 +4,7 @@ import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } 
 import { getPhoto, uploadPhotos } from './hazardPhotos';
 import { ingestPasses, type IngestPassBody } from './passes';
 import { isConnectionError } from './reportQueue';
+import { isRefused } from './requestError';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
 import { VEHICLE_PROFILES } from './vehicleProfile';
@@ -238,17 +239,21 @@ export async function flushTripOutbox(): Promise<void> {
   const queue = readOutbox();
   if (queue.length === 0) return;
   flushing = true;
-  const remaining: IngestBody[] = [];
-  for (const body of queue) {
-    try {
-      await sendTrip(body);
-    } catch {
-      remaining.push(body);
+  try {
+    for (const body of queue) {
+      try {
+        await sendTrip(body);
+      } catch (error) {
+        // a refused trip stays saved on the phone, where its review shows why it cannot be sent
+        if (!isRefused(error)) continue;
+      }
+      // read again, because a trip can be added, replaced or deleted while this one is sending
+      const sent = JSON.stringify(body);
+      writeOutbox(readOutbox().filter((item) => JSON.stringify(item) !== sent));
     }
+  } finally {
+    flushing = false;
   }
-  remaining.push(...readOutbox().slice(queue.length));
-  flushing = false;
-  writeOutbox(remaining);
 }
 
 let listening = false;

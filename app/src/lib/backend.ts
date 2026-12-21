@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
 import type { SegmentRequest } from '../../../packages/core/api.ts';
+import { RequestError } from './requestError';
 import type { RoadCell } from './roadSegments';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -62,14 +63,15 @@ async function request<T>(
     try {
       body = await response.json();
     } catch {
-      throw new Error(response.ok ? 'Backend returned invalid JSON' : `Request failed (${response.status})`);
+      if (response.ok) throw new Error('Backend returned invalid JSON');
+      throw new RequestError(`Request failed (${response.status})`, response.status);
     }
     if (!response.ok) {
       const message =
         typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
           ? body.error
           : `Request failed (${response.status})`;
-      throw new Error(message);
+      throw new RequestError(message, response.status);
     }
     return body as T;
   } catch (error) {

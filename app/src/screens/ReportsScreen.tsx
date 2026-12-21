@@ -152,8 +152,9 @@ export function ReportsScreen() {
       kind: 'manual',
       title: strings.report.categoryLabels[q.category],
       subtitle: `${strings.reports.kindManual} - ${formatRelativeDate(q.queuedAt)}`,
-      state: 'queued',
+      state: q.error ? 'failed' : 'queued',
       updated_at: q.queuedAt,
+      error: q.error,
     }));
     return [...waiting, ...sentLocally, ...manuals, ...drives].sort(
       (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),

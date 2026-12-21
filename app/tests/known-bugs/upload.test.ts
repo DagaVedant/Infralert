@@ -11,7 +11,8 @@ vi.mock('../../src/lib/backend', () => ({ backendConfigured: true, ...backend })
 
 const { keptEventId, pairEvents, tripEventFromImu } = await import('../../src/lib/driveEvents');
 const { buildIngestBody, flushTripOutbox, pendingTripUploads, uploadTrip } = await import('../../src/lib/tripUpload');
-const { clearReportStorage, enqueueReport, flushReportQueue, pendingReports } = await import('../../src/lib/reportQueue');
+const { RequestError } = await import('../../src/lib/requestError');
+const { clearReportStorage, enqueueReport, flushReportQueue, pendingReports, retryReport } = await import('../../src/lib/reportQueue');
 
 const now = new Date().toISOString();
 const ID = '5b8f6a7e-2c3d-4e5f-9a1b-2c3d4e5f6a7b';
@@ -85,7 +86,7 @@ describe('offline trips', () => {
   });
 
   // the queue is cut by its old length, so a trip uploaded again (one entry replaced) is lost
-  bug('B12: keeps the newer copy of a trip that is uploaded again while the old copy is sending', async () => {
+  it('B12: keeps the newer copy of a trip that is uploaded again while the old copy is sending', async () => {
     localStorage.setItem('infralert.trip.outbox', JSON.stringify([bodyFor('one')]));
     backend.submitTrip.mockImplementationOnce(async () => {
       const newer = bodyFor('one');
@@ -99,7 +100,7 @@ describe('offline trips', () => {
 });
 
 describe('offline reports', () => {
-  bug('B12: does not bring reports back when the data is deleted during a send', async () => {
+  it('B12: does not bring reports back when the data is deleted during a send', async () => {
     enqueueReport(report('private note'));
     backend.submitReport.mockImplementationOnce(async () => {
       clearReportStorage();
@@ -109,11 +110,27 @@ describe('offline reports', () => {
     expect(pendingReports()).toEqual([]);
   });
 
-  bug('B12: stops resending a report the server has refused', async () => {
+  it('B12: stops resending a report the server has refused', async () => {
     enqueueReport(report('refused'));
-    backend.submitReport.mockRejectedValue(new Error('notes is invalid'));
+    backend.submitReport.mockRejectedValue(new RequestError('notes is invalid', 400));
     for (let i = 0; i < 5; i += 1) await flushReportQueue();
-    expect(backend.submitReport.mock.calls.length).toBeLessThan(5);
+    expect(backend.submitReport).toHaveBeenCalledOnce();
+    expect(pendingReports()[0]!.error).toBe('notes is invalid');
+    backend.submitReport.mockResolvedValue({ reportId: 'r', hazardId: 1 });
+    await retryReport(pendingReports()[0]!.clientId!);
+    expect(pendingReports()).toEqual([]);
+  });
+});
+
+describe('server trouble', () => {
+  it('keeps a report through a busy or broken server', async () => {
+    enqueueReport(report('kept'));
+    for (const status of [429, 500, 401]) {
+      backend.submitReport.mockRejectedValueOnce(new RequestError('later', status));
+      await flushReportQueue();
+      expect(pendingReports()).toMatchObject([{ notes: 'kept' }]);
+      expect(pendingReports()[0]!.error).toBeUndefined();
+    }
   });
 });
 
