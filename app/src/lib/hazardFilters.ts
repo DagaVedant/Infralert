@@ -26,6 +26,8 @@ export const TYPE_CHIPS: readonly FilterChip[] = [
   ['category', 'pothole', strings.category.pothole],
   ['category', 'crack', strings.category.crack],
   ['category', 'debris', strings.category.debris],
+  ['category', 'signal', strings.category.signal],
+  ['category', 'animal', strings.category.animal],
   ['category', 'other', strings.category.other],
 ];
 

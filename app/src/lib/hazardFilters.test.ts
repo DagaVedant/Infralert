@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { hazardBadgeSvg } from '../components/hazardIcons';
 import { hazards } from '../data/mock';
-import { activeFilterCount, filterHazards, getHazardFilters, NO_FILTERS, saveHazardFilters } from './hazardFilters';
+import { strings } from '../strings';
+import { activeFilterCount, filterHazards, getHazardFilters, NO_FILTERS, saveHazardFilters, TYPE_CHIPS } from './hazardFilters';
 import { byDistance, minutesAgo, withDistances } from './useHazards';
 
 describe('hazard filters', () => {
@@ -11,6 +12,10 @@ describe('hazard filters', () => {
     expect(result.length).toBeGreaterThan(0);
     expect(result.every((h) => h.category === 'pothole' && h.severity === 'high')).toBe(true);
     expect(filterHazards(hazards, NO_FILTERS)).toHaveLength(hazards.length);
+  });
+
+  it('has a chip for every hazard type', () => {
+    expect(TYPE_CHIPS.map(([, value]) => value).sort()).toEqual(['all', ...Object.keys(strings.category)].sort());
   });
 
   it('drops hazards not seen within the recency window', () => {
