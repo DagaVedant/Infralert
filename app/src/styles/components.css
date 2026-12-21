@@ -944,7 +944,7 @@ button.row:hover {
   gap: var(--s2);
 }
 
-.score-block__head h3 {
+.score-block__head h2 {
   font: var(--t-sub);
   font-weight: 800;
 }

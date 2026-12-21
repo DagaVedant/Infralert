@@ -227,7 +227,7 @@ export function HazardDetailScreen() {
 
         <div className="score-block">
           <div className="score-block__head">
-            <h3>{strings.hazard.scoreTitle}</h3>
+            <h2>{strings.hazard.scoreTitle}</h2>
             <span className="score-block__total">
               {strings.hazard.scoreTotal(formatNumber(hazard.score), '0.70')}
             </span>
@@ -278,7 +278,7 @@ export function HazardDetailScreen() {
 
         <div className="score-block">
           <div className="score-block__head">
-            <h3>{strings.hazard.timelineTitle}</h3>
+            <h2>{strings.hazard.timelineTitle}</h2>
             {live ? null : <span className="score-block__total">{strings.hazard.timelineSimulated}</span>}
           </div>
         </div>

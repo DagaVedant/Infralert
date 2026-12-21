@@ -1,6 +1,7 @@
 import { AppBar } from '../../components/AppBar';
 import { Banner } from '../../components/Banner';
 import { Group } from '../../components/Group';
+import { PageTitle } from '../../components/PageTitle';
 import { privacyPolicyStrings } from './PrivacyPolicyScreen.strings';
 import './PrivacyPolicyScreen.css';
 
@@ -9,7 +10,7 @@ export function PrivacyPolicyScreen() {
     <div className="screen">
       <AppBar showBack />
       <div className="screen-scroll">
-        <h1 className="privacy-title">{privacyPolicyStrings.title}</h1>
+        <PageTitle className="privacy-title">{privacyPolicyStrings.title}</PageTitle>
         <Banner>{privacyPolicyStrings.age}</Banner>
         {privacyPolicyStrings.sections.map((section) => (
           <Group key={section.heading} heading={section.heading}>

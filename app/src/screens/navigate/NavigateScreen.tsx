@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Group } from '../../components/Group';
 import { HazardGlyph } from '../../components/HazardGlyph';
 import { Icon } from '../../components/Icon';
+import { PageTitle } from '../../components/PageTitle';
 import { Row } from '../../components/Row';
 import { hazards as demoHazards } from '../../data/mock';
 import { sampleDestination, sampleOrigin, sampleRoutes } from '../../data/sampleRoutes';
@@ -503,6 +504,7 @@ export function NavigateScreen() {
     const following = next ? routeHazardsRef.current : [];
     return (
       <div className="screen nav-screen nav-screen--guiding">
+        <PageTitle className="sr-only">{t.title}</PageTitle>
         <div className="nav-turn" role="status">
           <Icon name={maneuverIcon(next?.maneuver.type ?? 0)} size={40} />
           <div className="nav-turn__text">

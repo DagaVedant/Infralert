@@ -114,7 +114,7 @@ export function NeighborhoodReportScreen() {
             </div>
 
             <article className="report-sheet">
-              <h1 className="report-sheet__title">{n.sheetTitle}</h1>
+              <h2 className="report-sheet__title">{n.sheetTitle}</h2>
               <p className="report-sheet__meta">
                 {n.area(focus.lat.toFixed(4), focus.lon.toFixed(4), formatRadius(radiusKm))}
               </p>

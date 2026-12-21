@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { strings } from '../strings';
 import { Icon } from './Icon';
+import { PageTitle } from './PageTitle';
 
 type AppBarProps = {
   title?: string;
@@ -34,7 +35,11 @@ export function AppBar({
       ) : (
         <span style={{ width: 44 }} aria-hidden="true" />
       )}
-      <div className={`app-bar__title${centerTitle ? ' center' : ''}`}>{title}</div>
+      {title ? (
+        <PageTitle className={`app-bar__title${centerTitle ? ' center' : ''}`}>{title}</PageTitle>
+      ) : (
+        <div className="app-bar__title" />
+      )}
       <div className="app-bar__trailing">
         {trailing ?? <span style={{ width: 44 }} aria-hidden="true" />}
       </div>

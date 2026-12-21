@@ -170,6 +170,20 @@ describe('desktop phone frame', () => {
   });
 });
 
+describe('headings', () => {
+  for (const url of ['/map', '/list', '/hazard/h1', '/drive', '/navigate', '/priority', '/priority/report', '/report', '/reports',
+    '/trip/t1/review', '/settings', '/settings/privacy', '/settings/how-it-works', '/settings/assistant', '/settings/licenses',
+    '/settings/terms', '/settings/moderator', '/demo', '/onboarding', '/nowhere']) {
+    it(`U32: ${url} has one main heading and skips no level`, async () => {
+      await open(url);
+      await act(() => wait(50));
+      const levels = [...document.querySelectorAll('h1, h2, h3, h4')].map((h) => Number(h.tagName[1]));
+      expect(levels.filter((level) => level === 1)).toHaveLength(1);
+      expect(levels.filter((level, i) => level > (levels[i - 1] ?? level) + 1)).toEqual([]);
+    });
+  }
+});
+
 describe('page titles', () => {
   bug('U33: each screen has its own page title', async () => {
     await open('/settings');

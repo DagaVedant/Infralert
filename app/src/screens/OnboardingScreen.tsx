@@ -7,6 +7,7 @@ import { usePermissionStates } from '../lib/permissions';
 import { Skeleton } from '../components/Skeleton';
 import { Trace } from '../components/Trace';
 import { VehiclePicker } from '../components/VehiclePicker';
+import { PageTitle } from '../components/PageTitle';
 import { photos } from '../data/photos';
 import { isEmpty, isError, isLoading, useDemoState } from '../lib/demoState';
 import { markOnboardingFinished } from '../lib/onboarding';
@@ -156,7 +157,7 @@ function PermissionCard({ onNext }: { onNext: () => void }) {
     <>
       <section className="perm-card" aria-labelledby="perm-card-title">
         <img className="perm-card__icon" src="/icon-192.png" alt="" width="56" height="56" />
-        <h1 id="perm-card-title" className="perm-card__title">{card.title}</h1>
+        <PageTitle id="perm-card-title" className="perm-card__title">{card.title}</PageTitle>
         <p className="perm-card__note">{card.note}</p>
         <dl className="perm-card__list">
           {strings.onboarding.permissions.map((item) => (
@@ -253,7 +254,7 @@ export function OnboardingScreen() {
             <PermissionCard onNext={() => setStep((s) => s + 1)} />
           ) : (
             <div className="onboarding-copy">
-              <h1 className="onboarding-title">{current.title}</h1>
+              <PageTitle className="onboarding-title">{current.title}</PageTitle>
               <p className="onboarding-body">{current.body}</p>
             </div>
           )}

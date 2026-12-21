@@ -1,4 +1,5 @@
 import { AppBar } from '../components/AppBar';
+import { PageTitle } from '../components/PageTitle';
 import { modelEvaluation as m } from '../data/modelEvaluation';
 import { strings } from '../strings';
 
@@ -8,7 +9,7 @@ export function HowItWorksScreen() {
     <div className="screen">
       <AppBar showBack />
       <div className="screen-scroll">
-        <h1>{t.title}</h1>
+        <PageTitle>{t.title}</PageTitle>
         {t.sections.map((section) => (
           <section key={section.heading} style={{ display: 'grid', gap: 'var(--s2)' }}>
             <h2>{section.heading}</h2>

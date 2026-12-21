@@ -12,6 +12,7 @@ import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
+import { PageTitle } from '../components/PageTitle';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { backendConfigured, fetchRoadCells } from '../lib/backend';
@@ -268,6 +269,7 @@ export function MapScreen() {
   if (error) {
     return (
       <div className="screen screen-pad">
+        <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
         <EmptyState
           icon="error"
           title={strings.map.errorTitle}
@@ -282,6 +284,7 @@ export function MapScreen() {
   if (empty) {
     return (
       <div className="screen screen-pad">
+        <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
         <EmptyState
           icon="map"
           title={strings.map.emptyTitle}
@@ -295,6 +298,7 @@ export function MapScreen() {
 
   return (
     <div className="screen map-screen">
+      <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
       <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
       <div className="map-overlay">

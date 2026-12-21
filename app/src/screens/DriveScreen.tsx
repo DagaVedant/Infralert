@@ -14,6 +14,7 @@ import { blurVideoFrame } from '../lib/photoBlur';
 import { lightingFromLuma, mountProblem, type Lighting, type MountProblem } from '../lib/vision/frameStats';
 import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
+import { PageTitle } from '../components/PageTitle';
 import { liveTrace, trips } from '../data/mock';
 import type { HazardPass, Trip, TripEvent } from '../data/types';
 import type { DemoState } from '../lib/demoState';
@@ -826,6 +827,7 @@ export function DriveScreen() {
     return (
       <div className="screen drive-screen">
         <div className="drive-body">
+          <PageTitle className="sr-only">{strings.tabs.drive}</PageTitle>
           <Skeleton rows={5} />
         </div>
       </div>
@@ -836,6 +838,7 @@ export function DriveScreen() {
     return (
       <div className="screen drive-screen">
         <div className="drive-body">
+          <PageTitle className="sr-only">{strings.tabs.drive}</PageTitle>
           <button
             type="button"
             className="icon-btn drive-close"
@@ -858,6 +861,7 @@ export function DriveScreen() {
     return (
       <div className="screen drive-screen">
         <div className="drive-body">
+          <PageTitle className="sr-only">{strings.tabs.drive}</PageTitle>
           <button
             type="button"
             className="icon-btn drive-close"
@@ -879,6 +883,7 @@ export function DriveScreen() {
   return (
     <div className={`screen drive-screen drive-screen--${phase}`}>
       <div className="drive-body">
+        <PageTitle className="sr-only">{strings.tabs.drive}</PageTitle>
         {/* first, so it stays in the same corner in every phase */}
         {demoMode || passenger || (phase !== 'watching' && phase !== 'paused') ? (
           <button

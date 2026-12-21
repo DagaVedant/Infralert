@@ -69,7 +69,7 @@ export function NotFoundScreen() {
     <div className="screen not-found-screen">
       <AppBar showBack title={strings.notFound.title} />
       <div className="screen-scroll">
-        <SignPanel title={strings.notFound.roadClosed} subtitle={strings.notFound.body} />
+        <SignPanel secondary title={strings.notFound.roadClosed} subtitle={strings.notFound.body} />
         <div className="not-found-actions">
           <Button variant="primary" onClick={() => navigate('/map')}>
             {strings.notFound.action}
