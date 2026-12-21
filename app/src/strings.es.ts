@@ -581,7 +581,7 @@ export const es: Strings = {
 
   assistant: {
     title: 'Pregunta a la app',
-    intro: 'Las respuestas salen solo de los peligros guardados en este teléfono y de la ayuda de la app. No se genera nada.',
+    intro: 'Esta versión solo busca texto guardado en este teléfono y la ayuda de la app. No usa un modelo de lenguaje ni envía preguntas por internet.',
     label: 'Pregunta',
     placeholder: 'Por ejemplo bache o cómo funciona',
     ask: 'Buscar',

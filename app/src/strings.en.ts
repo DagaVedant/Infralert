@@ -580,7 +580,7 @@ export const en = {
 
   assistant: {
     title: 'Ask the app',
-    intro: 'Answers come only from hazards saved on this phone and from the app help. Nothing is generated.',
+    intro: 'This version searches text saved on this phone and the app help. It does not use a language model or send questions online.',
     label: 'Question',
     placeholder: 'For example pothole or how does it work',
     ask: 'Search',
