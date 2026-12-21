@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PARAMS } from "../../packages/core/params.js";
 import type { RpcCall } from "../../packages/core/rescore.js";
 import { validateIngestRequest } from "../../packages/core/validate.js";
+import { allRows } from "../functions/_shared/pages.js";
 import { createTestDb, pgliteRpc } from "./pglite.js";
 
 const bug = process.env.SHOW_BUGS ? it : it.fails;
@@ -85,6 +86,16 @@ describe("housekeeping", () => {
     await (http.rpc as RpcCall)("housekeeping", {});
     const row = await db.query<{ status: string }>("select status from public.hazards where id = $1", [id]);
     expect(row.rows[0].status).toBe("possibly_fixed");
+  });
+});
+
+describe("blocking a device", () => {
+  it("B15: reads every event of a busy device, not only the first page", async () => {
+    const events = Array.from({ length: 2300 }, (_, i) => i);
+    // like the API: never more than 1000 rows, whatever is asked for
+    const page = vi.fn(async (from: number, to: number) => events.slice(from, Math.min(to + 1, from + 1000)));
+    expect(await allRows(page)).toEqual(events);
+    expect(page).toHaveBeenCalledTimes(3);
   });
 });
 

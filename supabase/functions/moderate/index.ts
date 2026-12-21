@@ -9,6 +9,7 @@ import {
   serve,
   readJson
 } from "../_shared/http.ts";
+import { allRows } from "../_shared/pages.ts";
 import { hazardIdList, rescore, supabaseRpc } from "../_shared/rescore.ts";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -91,10 +92,14 @@ serve(async (request: Request): Promise<Response> => {
         .select("id").maybeSingle();
       if (error) throw new Error("device update failed");
       if (!updatedDevice) return errorResponse("device not found", 404);
-      const { data: rows, error: eventsError } = await context.db.from("events")
-        .select("hazard_id").eq("device_id", targetId).not("hazard_id", "is", null);
-      if (eventsError) throw new Error("affected hazard lookup failed");
-      const ids = [...new Set(hazardIdList((rows ?? []).map((row) => row.hazard_id)))];
+      const rows = await allRows(async (from, to) => {
+        const { data, error: eventsError } = await context.db.from("events")
+          .select("hazard_id").eq("device_id", targetId).not("hazard_id", "is", null)
+          .order("id").range(from, to);
+        if (eventsError) throw new Error("affected hazard lookup failed");
+        return data ?? [];
+      });
+      const ids = [...new Set(hazardIdList(rows.map((row) => row.hazard_id)))];
       // Spec 20.2: a blocked device's events are kept but stop counting. Move the
       // centres first (SQL), then rescore (packages/core). Blocking may demote a
       // confirmed hazard; unblocking may confirm one again.
