@@ -1107,12 +1107,13 @@ button.row:hover {
 
 .drive-notices {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: var(--s2);
 }
 
 .drive-notices:not(:empty) {
-  margin-top: var(--s2);
+  margin: var(--s2) 0 var(--s4);
 }
 
 .hazard-zone {
