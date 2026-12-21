@@ -148,6 +148,7 @@ export async function retryReport(clientId: string): Promise<void> {
   if (!item) return;
   const { error: _error, ...again } = item;
   updateQueued(item, again);
+  window.dispatchEvent(new Event(QUEUE_CHANGED));
   await flushReportQueue();
 }
 

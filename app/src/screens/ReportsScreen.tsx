@@ -14,7 +14,7 @@ import type { ReportState } from '../data/types';
 import { backendConfigured, fetchMyReports, simulatedData } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatRelativeDate } from '../lib/format';
-import { pendingReports, QUEUE_CHANGED, sentReports } from '../lib/reportQueue';
+import { pendingReports, QUEUE_CHANGED, retryReport, sentReports } from '../lib/reportQueue';
 import { strings } from '../strings';
 import { IncidentReportsLink } from './incidents/IncidentReportsLink';
 import './ReportsScreen.css';
@@ -29,6 +29,8 @@ type ListItem = {
   state: ReportState;
   updated_at: string;
   error?: string;
+  /** Set for a report on this phone that the server refused, so it can be sent again. */
+  retryId?: string;
 };
 
 function stateLabel(state: ReportState): string {
@@ -71,8 +73,6 @@ export function ReportsScreen() {
     (remoteError && queued.length === 0 && sentHere.length === 0);
   const offline = isOffline(demo);
   const [filter, setFilter] = useState<Filter>('all');
-  const [retrying, setRetrying] = useState<string | null>(null);
-
   const [sent, setSent] = useState(0);
 
   useEffect(() => {
@@ -155,6 +155,7 @@ export function ReportsScreen() {
       state: q.error ? 'failed' : 'queued',
       updated_at: q.queuedAt,
       error: q.error,
+      retryId: q.error ? q.clientId : undefined,
     }));
     return [...waiting, ...sentLocally, ...manuals, ...drives].sort(
       (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime(),
@@ -259,16 +260,12 @@ export function ReportsScreen() {
                   item.error ? `${item.error} - ${item.subtitle}` : item.subtitle
                 }
                 trailing={
-                  item.state === 'failed' ? (
+                  item.retryId ? (
                     <span className="reports-retry">
                       <Button
                         variant="secondary"
                         size="sm"
-                        loading={retrying === item.id}
-                        onClick={() => {
-                          setRetrying(item.id);
-                          window.setTimeout(() => setRetrying(null), 900);
-                        }}
+                        onClick={() => void retryReport(item.retryId!)}
                       >
                         {strings.reports.retry}
                       </Button>
