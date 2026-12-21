@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateLane, type NormalizedBox } from './lane';
+import { estimateEventLane, estimateLane, type NormalizedBox } from './lane';
 
 const W = 60;
 const H = 40;
@@ -20,6 +20,34 @@ function road(lines: Array<[number, 'white' | 'yellow']> = []) {
     }
   }
   return data;
+}
+
+function letterbox(
+  source: Uint8ClampedArray,
+  sourceWidth: number,
+  sourceHeight: number,
+  frameWidth: number,
+  frameHeight: number,
+) {
+  const scale = Math.min(frameWidth / sourceWidth, frameHeight / sourceHeight);
+  const contentWidth = Math.round(sourceWidth * scale);
+  const contentHeight = Math.round(sourceHeight * scale);
+  const left = Math.floor((frameWidth - contentWidth) / 2);
+  const top = Math.floor((frameHeight - contentHeight) / 2);
+  const pixels = new Uint8ClampedArray(frameWidth * frameHeight * 4);
+  for (let i = 0; i < frameWidth * frameHeight; i += 1) {
+    pixels.set([114, 114, 114, 255], i * 4);
+  }
+  for (let y = 0; y < contentHeight; y += 1) {
+    for (let x = 0; x < contentWidth; x += 1) {
+      const sourceX = Math.min(sourceWidth - 1, Math.floor(x / scale));
+      const sourceY = Math.min(sourceHeight - 1, Math.floor(y / scale));
+      const sourceOffset = (sourceY * sourceWidth + sourceX) * 4;
+      const frameOffset = ((top + y) * frameWidth + left + x) * 4;
+      pixels.set(source.subarray(sourceOffset, sourceOffset + 4), frameOffset);
+    }
+  }
+  return pixels;
 }
 
 /** A box 8px wide and 10px tall whose bottom center sits at (centerX, bottomY) pixels. */
@@ -69,5 +97,17 @@ describe('lane estimation', () => {
 
   it('returns unknown when the box is above the usable road area', () => {
     expect(estimateLane(road(BOTH_LINES), W, H, boxAt(28, 12))).toBe('unknown');
+  });
+
+  it('maps a source-frame detection through model letterboxing', () => {
+    const frame = letterbox(road(BOTH_LINES), W, H, 60, 60);
+    expect(estimateEventLane(frame, 60, 60, W, H, boxAt(28, 36))).toBe('middle');
+    expect(estimateEventLane(frame, 60, 60, W, H, boxAt(8, 36))).toBe('left');
+    expect(estimateEventLane(frame, 60, 60, W, H, boxAt(52, 36))).toBe('right');
+  });
+
+  it('keeps event lane unknown when letterboxed pixels have no lane lines', () => {
+    const frame = letterbox(road(), W, H, 60, 60);
+    expect(estimateEventLane(frame, 60, 60, W, H, boxAt(28, 36))).toBe('unknown');
   });
 });

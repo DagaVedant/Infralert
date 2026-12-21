@@ -386,6 +386,7 @@ export function DriveScreen() {
         speed_kmh: speedRef.current,
         category: current.category,
         shape: current.category === 'pothole' ? 'pothole' : 'spike',
+        lane: current.lane ?? 'unknown',
         severity: 'medium',
         severity_score: current.confidence * 100,
         recorded_at: new Date().toISOString(),
