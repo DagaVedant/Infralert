@@ -27,6 +27,7 @@ import { confirmAge, forgetAccountSync } from '../lib/accountSync';
 import { clearPhotos } from '../lib/hazardPhotos';
 import { formatNumber } from '../lib/format';
 import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { clearLocalKeys } from '../lib/clearLocalKeys';
 import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
@@ -43,15 +44,20 @@ import { strings } from '../strings';
 import './SettingsScreen.css';
 
 async function clearLocalDriveData(): Promise<void> {
-  clearLocalTrips();
-  clearIncidents();
-  clearTripOutbox();
-  clearHazardCache();
-  clearVotes();
-  await clearRuns().catch(() => undefined);
-  await clearAllTripClips();
-  await clearPhotos();
-  forgetAccountSync();
+  try {
+    clearLocalTrips();
+    clearIncidents();
+    clearTripOutbox();
+    clearHazardCache();
+    clearVotes();
+    await clearRuns().catch(() => undefined);
+    await clearAllTripClips();
+    await clearPhotos();
+    forgetAccountSync();
+  } finally {
+    // saved routes, looked-up places and road names, the vehicle and unsent reports
+    clearLocalKeys();
+  }
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -623,6 +629,7 @@ export function SettingsScreen() {
                   setDeleteError(null);
                   if (!backendConfigured) {
                     clearLocalDriveData().then(() => {
+                      setVehicle(getVehicleType());
                       setDeleteError(strings.common.backendUnavailableBody);
                     }).catch((error: unknown) => {
                       setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
@@ -632,6 +639,7 @@ export function SettingsScreen() {
                   deleteMyData().then(async () => {
                     clearReportStorage();
                     await clearLocalDriveData();
+                    setVehicle(getVehicleType());
                     setConfirmDelete(false);
                     setToast(strings.settings.deleteSuccess);
                   }).catch((error: unknown) => {

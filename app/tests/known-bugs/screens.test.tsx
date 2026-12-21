@@ -73,7 +73,7 @@ describe('Settings dialogs', () => {
     expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
-  bug('B18: Delete my data also clears saved routes and looked-up road names', async () => {
+  it('B18: Delete my data also clears saved routes and looked-up road names', async () => {
     const left = ['infralert.nav.savedRoutes', 'infralert.nav.route', 'infralert.roadnames', 'infralert.places'];
     const { strings } = await openDeleteDialog();
     for (const key of left) localStorage.setItem(key, '{"private":true}');
