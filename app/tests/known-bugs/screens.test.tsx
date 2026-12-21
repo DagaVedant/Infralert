@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+// Bugs a person can see or hit on a screen. The demo build is used, so no server is needed.
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { finishOnboarding, open, pageText, wait } from '../issues/support';
+import { bug } from './bug';
+
+beforeEach(finishOnboarding);
+afterEach(() => vi.restoreAllMocks());
+
+/** True when pressing the button changed anything on the page, or shared, or opened something. */
+async function pressingDoesSomething(button: HTMLElement): Promise<boolean> {
+  const calls = vi.fn(async () => undefined);
+  Object.defineProperty(navigator, 'share', { configurable: true, value: calls });
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: calls } });
+  const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+  const before = document.body.innerHTML;
+  fireEvent.click(button);
+  await act(() => wait(50));
+  return document.body.innerHTML !== before || calls.mock.calls.length > 0 || opened.mock.calls.length > 0;
+}
+
+describe('buttons that do nothing', () => {
+  it('Map: Filter works, so the check below can tell a live button from a dead one', async () => {
+    await open('/map');
+    expect(await pressingDoesSomething(await screen.findByRole('button', { name: /filter/i }))).toBe(true);
+  });
+
+  bug('U1: Map: Layers', async () => {
+    await open('/map');
+    expect(await pressingDoesSomething(await screen.findByRole('button', { name: /layers/i }))).toBe(true);
+  });
+
+  bug('U3: Trip review: Share', async () => {
+    const { strings } = await open('/trip/demo/review');
+    expect(await pressingDoesSomething(await screen.findByRole('button', { name: strings.tripReview.share }))).toBe(true);
+  });
+
+  bug('U2: Map: the search bar can be typed in', async () => {
+    await open('/map');
+    await screen.findByRole('button', { name: /layers/i });
+    expect(screen.queryByRole('searchbox') ?? screen.queryByRole('textbox') ?? screen.queryByRole('combobox')).toBeTruthy();
+  });
+});
+
+describe('Drive', () => {
+  // the screen swallows every Space press for its hold-to-stop shortcut, whatever has focus
+  bug('U6: Space presses the focused Start drive button', async () => {
+    await open('/drive');
+    const start = await screen.findByRole('button', { name: 'Start drive' });
+    start.focus();
+    // fireEvent returns false when the page cancelled the key, which stops the browser from clicking
+    expect(fireEvent.keyDown(start, { key: ' ', code: 'Space' })).toBe(true);
+  });
+});
+
+describe('Settings dialogs', () => {
+  async function openDeleteDialog() {
+    const { strings } = await open('/settings');
+    fireEvent.click(screen.getByText(strings.settings.deleteMyData));
+    return { dialog: await screen.findByRole('dialog'), strings };
+  }
+
+  bug('U20: Escape closes the delete dialog', async () => {
+    const { dialog } = await openDeleteDialog();
+    fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 300 });
+  });
+
+  bug('U20: focus moves into the delete dialog', async () => {
+    const { dialog } = await openDeleteDialog();
+    await act(() => wait(50));
+    expect(dialog.contains(document.activeElement)).toBe(true);
+  });
+
+  bug('B18: Delete my data also clears saved routes and looked-up road names', async () => {
+    const left = ['infralert.nav.savedRoutes', 'infralert.nav.route', 'infralert.roadnames', 'infralert.places'];
+    const { strings } = await openDeleteDialog();
+    for (const key of left) localStorage.setItem(key, '{"private":true}');
+    localStorage.setItem('infralert.trip.outbox', '[{}]');
+    fireEvent.click(screen.getByRole('button', { name: strings.settings.deleteConfirmAction }));
+    await act(() => wait(300));
+    // proves the deletion ran, so a pass or fail below is about these keys only
+    if (localStorage.getItem('infralert.trip.outbox') !== null) throw new Error('setup: nothing was deleted');
+    expect(left.filter((key) => localStorage.getItem(key) !== null)).toEqual([]);
+  });
+});
+
+describe('Spanish', () => {
+  // the exact English words that reach a Spanish reader
+  for (const [url, english] of [
+    ['/list', /last seen/],
+    ['/hazard/h1', /severity,|\bstatus\b/i],
+    ['/trip/demo/review', /\bBump\b|\bSpike\b/],
+    ['/reports', /Upload rejected|Network timed out/],
+  ] as const) {
+    bug(`U22: ${url} has no English left in it`, async () => {
+      localStorage.setItem('infralert.settings', JSON.stringify({ language: 'es' }));
+      const { strings } = await open(url);
+      if (strings.common.retry === 'Retry') throw new Error('setup: the app is not in Spanish');
+      await act(() => wait(100));
+      const labels = [...document.querySelectorAll('[aria-label]')].map((e) => e.getAttribute('aria-label')).join(' ');
+      expect(`${pageText()} ${labels}`).not.toMatch(english);
+    });
+  }
+});
+
+describe('desktop phone frame', () => {
+  bug('U19: keeps the rest of the address, so a link to the street list opens the street list', async () => {
+    window.history.replaceState(null, '', '/priority?view=streets');
+    const { PhoneFrame } = await import('../../src/components/PhoneFrame');
+    render(<PhoneFrame />);
+    const src = document.querySelector('iframe')!.getAttribute('src');
+    window.history.replaceState(null, '', '/');
+    expect(src).toContain('view=streets');
+  });
+});
+
+describe('page titles', () => {
+  bug('U33: each screen has its own page title', async () => {
+    await open('/settings');
+    const settings = document.title;
+    await open('/list');
+    expect(document.title).not.toBe(settings);
+  });
+});
