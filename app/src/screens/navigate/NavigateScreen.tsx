@@ -46,6 +46,7 @@ import { SpeechQueue } from '../../lib/navigation/speech';
 import { useRainWarning } from '../../lib/weather';
 import { keepScreenOn } from '../../lib/wakeLock';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
+import { formatDistance } from '../../lib/format';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
 import { getVehicleType } from '../../lib/vehicleProfile';
 import { getSettings } from '../../lib/settings';
@@ -640,7 +641,7 @@ export function NavigateScreen() {
                       key={hazard.id}
                       leading={<HazardGlyph category={hazard.category} status={hazard.status} severity={hazard.severity} />}
                       title={`${strings.category[hazard.category]}, ${severityLabel(hazard.severity)}`}
-                      subtitle={formatRouteDistance(alongM)}
+                      subtitle={alongM < 10 ? formatDistance(alongM) : formatRouteDistance(alongM)}
                     />
                   ))}
                 </Group>

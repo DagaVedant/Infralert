@@ -16,6 +16,7 @@ export const es: Strings = {
   },
 
   common: {
+    under: (distance: string) => `menos de ${distance}`,
     back: 'Volver',
     retry: 'Intentar de nuevo',
     done: 'Listo',
@@ -177,6 +178,7 @@ export const es: Strings = {
     speed: 'velocidad',
     traceTitle: 'aceleración vertical, en vivo',
     ahead: (category: string, distance: string) => `${category} adelante, ${distance}`,
+    aheadUnmeasured: (category: string) => `${category} adelante`,
     /** The lane is said only when the hazard has an agreed one (spec 30.1). */
     aheadSpoken: (category: string, distance: string, lane?: 'left' | 'middle' | 'right' | null) =>
       lane

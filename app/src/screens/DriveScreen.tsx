@@ -442,7 +442,7 @@ export function DriveScreen() {
           .then((photo) => (photo ? savePhoto({ eventId, ...photo }) : undefined))
           .catch(() => undefined);
       }
-      setLiveAnnounce(strings.drive.ahead(strings.category[current.category], formatDistance(0)));
+      setLiveAnnounce(strings.drive.aheadUnmeasured(strings.category[current.category]));
     }
     hadDetectionRef.current = Boolean(current);
   }, [demoMode, addEvent]);
