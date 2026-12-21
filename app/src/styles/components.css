@@ -531,6 +531,16 @@ button.row:hover {
   transform: translateX(20px);
 }
 
+/* Text box on a page */
+.text-input {
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+}
+
 /* Filter chips */
 .chip-row {
   display: flex;

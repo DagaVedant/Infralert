@@ -20,7 +20,7 @@ export function AssistantScreen() {
   return (
     <div className="screen">
       <AppBar title={t.title} showBack />
-      <div className="screen-scroll" style={{ padding: 'var(--s4)', display: 'grid', gap: 'var(--s3)' }}>
+      <div className="screen-scroll">
         <p>{t.intro}</p>
         {!hasCache ? <p className="nav-note">{t.noCache}</p> : null}
 
@@ -29,6 +29,7 @@ export function AssistantScreen() {
             <span>{t.label}</span>
             <input
               type="search"
+              className="text-input"
               value={query}
               placeholder={t.placeholder}
               onChange={(e) => setQuery(e.target.value)}

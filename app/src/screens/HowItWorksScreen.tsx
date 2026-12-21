@@ -7,7 +7,7 @@ export function HowItWorksScreen() {
   return (
     <div className="screen">
       <AppBar showBack />
-      <div className="screen-scroll" style={{ padding: 'var(--s4)', display: 'grid', gap: 'var(--s3)' }}>
+      <div className="screen-scroll">
         <h1>{t.title}</h1>
         {t.sections.map((section) => (
           <section key={section.heading} style={{ display: 'grid', gap: 'var(--s2)' }}>
