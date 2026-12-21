@@ -5,6 +5,7 @@ import {
   MIN_DEVICES,
   MIN_SEGMENT_M,
   roadScore,
+  roadCellFeatures,
   tripSegmentCells,
 } from './roadSegments';
 
@@ -54,6 +55,19 @@ describe('roadScore', () => {
   it('is gray when the driven distance is below the minimum', () => {
     expect(roadScore({ devices: 3, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 })).toBeNull();
     expect(roadScore({ devices: 3, distanceM: MIN_SEGMENT_M, hazards: 0, hardHits: 0 })).toBe(100);
+  });
+});
+
+describe('roadCellFeatures', () => {
+  it('shows low-distance cells in gray without inventing cells that have no aggregate', () => {
+    const features = roadCellFeatures([
+      { latIdx: 4000, lonIdx: -7501, devices: 2, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 },
+    ]).features;
+
+    expect(features).toHaveLength(1);
+    expect(features[0]?.properties).toEqual({ fill: '#8a8f98', score: null });
+    expect(features[0]?.geometry.coordinates[0]).toHaveLength(5);
+    expect(roadCellFeatures([]).features).toEqual([]);
   });
 });
 

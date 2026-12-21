@@ -5,3 +5,4 @@ Build-tooling advisories only (not shipped to the browser runtime):
 
 If npm audit reports additional package names later, add them here with the same build-only rationale or upgrade them.
 - workbox-build: the package that pulls in glob, same build-only path.
+- @capacitor/cli, native-run, plist, simple-plist, xcode: Android and iOS packaging tools pulled in by the @capacitor/cli dev dependency. npm audit --omit=dev reports 0 vulnerabilities, so none of them ship in the app bundle. The only offered fix is a breaking downgrade of @capacitor/cli.

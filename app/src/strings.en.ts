@@ -32,7 +32,8 @@ export const en = {
     layers: 'Map layers',
     layerHazards: 'Hazard signs',
     layerRoads: 'Road smoothness',
-    roadLegend: 'Green is smoother, red rougher, gray has no data.',
+
+    roadLegend: 'Road smoothness uses coarse ~1 km cells. Green is smoother, red is rougher. Gray means at least 2 phones but under 500 m driven; cells with fewer phones are hidden for privacy.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
@@ -148,6 +149,9 @@ export const en = {
     readyBody: 'Start only while the vehicle is stopped.',
     start: 'Start drive',
     camera: 'Camera',
+    cameraOffPocket: 'Off — Pocket mode',
+    pocketModeNotice:
+      'Pocket mode does not request the camera. Motion-based hits require motion sensor access; alerts are road-level and the lane is unknown. This drive does not record camera photos or clips.',
     motionSensors: 'Motion sensors',
     location: 'Location',
     mountCheck: 'Mount check',
@@ -186,6 +190,9 @@ export const en = {
     passengerHold: 'I am a passenger, hold 3 s',
     passengerUnlocked: 'Screen unlocked until the drive ends',
     stopTrip: 'Stop trip',
+    imuSlowPocketBody: 'Hit detection is unavailable. Motion readings are too slow and the camera is off in Pocket mode.',
+    aheadConfirmedBy: (trips: number) =>
+      `, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
     holdToStop: 'Hold to stop',
     holdProgress: 'Keep holding to stop the trip',
     reviewTrip: 'Review trip',
@@ -199,7 +206,7 @@ export const en = {
     errorBody: 'Check camera permission, or try again if the model or recording failed.',
     sensorNoticeTitle: 'Optional sensors unavailable',
     sensorNoticeBody: (names: string) =>
-      `${names} unavailable. Drive mode still works without them.`,
+      `${names} unavailable. The drive can continue, but features that need them may be unavailable.`,
     sensorMotion: 'Motion sensors',
     sensorLocation: 'Location',
     sensorMotionAndLocation: 'Motion sensors and location',
@@ -310,6 +317,9 @@ export const en = {
     groupDeveloper: 'Developer',
     groupAbout: 'About',
     camera: 'Camera',
+    pocketMode: 'Pocket mode (camera off)',
+    pocketModeDescription:
+      'Skips camera access during a drive. Motion and location may be unavailable; battery use varies by phone.',
     motion: 'Motion',
     location: 'Location',
     wakeLock: 'Wake lock',
@@ -582,7 +592,7 @@ export const en = {
 
   assistant: {
     title: 'Ask the app',
-    intro: 'Answers come only from hazards saved on this phone and from the app help. Nothing is generated.',
+    intro: 'This version searches text saved on this phone and the app help. It does not use a language model or send questions online.',
     label: 'Question',
     placeholder: 'For example pothole or how does it work',
     ask: 'Search',
@@ -861,9 +871,10 @@ export const en = {
     disclaimer:
       'This is a personal record kept on this phone. It is not proof, it is not a filed claim, and it does not mean anyone will pay for damage. Claim rules differ by place.',
     lookupNotice:
-      'Opening this report sends its location to Photon (komoot) for the road name and to Open-Meteo for the weather. Nothing else is sent, and the answers are kept on this phone.',
+      'Road and weather details are optional. Tap Look up to send this report’s coordinates to Photon (Komoot) and Open-Meteo. The report and lookup results stay on this phone.',
+    lookupButton: 'Look up road and weather',
     lookingUp: 'Looking up road name and weather',
-    lookupFailed: 'Road name and weather could not be looked up. They will be tried again next time.',
+    lookupFailed: 'Road name and weather could not be looked up. You can try again.',
     unknown: 'unknown',
     fieldDate: 'Date and time',
     fieldLocation: 'Location',
@@ -889,6 +900,7 @@ export const en = {
       `Known hazard, first seen ${firstSeen}, ${trips} trip${trips === 1 ? '' : 's'}`,
     historyNone: 'No confirmed hazard on record here',
     print: 'Print or save as PDF',
+    printHint: 'Use your browser or phone print menu to save or share this page as a PDF.',
     delete: 'Delete report',
     deleteConfirm: 'Delete this incident report from this phone? This cannot be undone.',
     deleteYes: 'Delete',

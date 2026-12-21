@@ -4,6 +4,14 @@
   display: block;
 }
 
+.incident-print-sheet {
+  display: none;
+}
+
+.incident-lookup {
+  margin-bottom: var(--s3);
+}
+
 .incident-note {
   font: var(--t-foot);
   color: var(--muted);
@@ -22,20 +30,69 @@
   gap: var(--s2);
 }
 
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
 @media print {
-  .tab-bar,
-  .app-bar .icon-btn,
-  .no-print {
-    display: none !important;
-  }
-
+  html,
+  body,
+  #root,
   .app-main,
+  .screen,
   .screen-scroll {
-    overflow: visible !important;
     height: auto !important;
+    overflow: visible !important;
   }
 
-  .incident-photo {
-    max-width: 320px;
+  body * {
+    visibility: hidden;
+  }
+
+  .incident-print-sheet,
+  .incident-print-sheet * {
+    visibility: visible;
+  }
+
+  .incident-print-sheet {
+    display: block;
+    position: absolute;
+    inset: 0;
+    color: #000;
+    background: #fff;
+    font: 11pt/1.35 Arial, sans-serif;
+  }
+
+  .incident-print-sheet h1 {
+    margin: 0 0 8mm;
+    font-size: 19pt;
+  }
+
+  .incident-print-sheet dl {
+    margin: 0;
+  }
+
+  .incident-print-sheet dl > div {
+    display: grid;
+    grid-template-columns: 35mm 1fr;
+    gap: 5mm;
+    padding: 3mm 0;
+    border-bottom: 0.2mm solid #bbb;
+    break-inside: avoid;
+  }
+
+  .incident-print-sheet dt {
+    font-weight: 700;
+  }
+
+  .incident-print-sheet dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .incident-print-sheet p {
+    margin-top: 8mm;
+    font-size: 9pt;
   }
 }

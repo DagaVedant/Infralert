@@ -125,6 +125,57 @@ async function confirmedPothole(a: string, b: string) {
 
 let A: string, B: string, C: string, D: string;
 
+describe("deployment security prerequisites (#5)", () => {
+  it("keeps user data behind RLS and denies clients direct write access", async () => {
+    const rlsTables = [
+      "devices", "trips", "hazards", "events", "passes", "feature_zones", "votes",
+      "hazard_merges", "reports", "rate_limit_events", "hazard_status_log",
+      "road_segment_reports", "user_settings"
+    ];
+    const directWriteTables = rlsTables.filter((name) => name !== "user_settings");
+    const protectedTables = await db.query<{ table_name: string }>(
+      `select c.relname as table_name
+       from pg_class c join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relname = any($1::text[]) and c.relrowsecurity
+       order by c.relname`,
+      [rlsTables]
+    );
+    expect(protectedTables.rows.map((row) => row.table_name)).toEqual([...rlsTables].sort());
+
+    const directWrites = await db.query<{ table_name: string; role_name: string; privilege: string }>(
+      `select table_name, role_name, privilege
+       from unnest($1::text[]) as tables(table_name)
+       cross join unnest(array['anon', 'authenticated']::text[]) as roles(role_name)
+       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']::text[]) as privileges(privilege)
+       where has_table_privilege(role_name, 'public.' || table_name, privilege)
+          or exists (
+            select 1 from pg_policies
+            where schemaname = 'public' and tablename = table_name and cmd <> 'SELECT'
+          )
+       order by table_name, role_name, privilege`,
+      [directWriteTables]
+    );
+    expect(directWrites.rows).toEqual([]);
+
+    const settingsAccess = await db.query<{
+      anon_select: boolean;
+      authenticated_delete: boolean;
+      owner_policies: number;
+    }>(
+      `select has_table_privilege('anon', 'public.user_settings', 'SELECT') as anon_select,
+              has_table_privilege('authenticated', 'public.user_settings', 'DELETE') as authenticated_delete,
+              (select count(*)::int from pg_policies
+               where schemaname = 'public' and tablename = 'user_settings'
+                 and coalesce(qual, '') || coalesce(with_check, '') like '%auth.uid%') as owner_policies`
+    );
+    expect(settingsAccess.rows[0]).toEqual({
+      anon_select: false,
+      authenticated_delete: false,
+      owner_policies: 3
+    });
+  });
+});
+
 /** Five more phones, each driving past once with no hit. */
 async function cleanPassesFromFiveDevices(hazardId: number) {
   for (let i = 0; i < 5; i++) {

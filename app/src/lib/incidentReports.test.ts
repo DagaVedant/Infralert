@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Hazard } from '../data/types';
-import { nearestHazardHistory } from './incidentLookup';
+import { lookUpIncidentDetails, nearestHazardHistory } from './incidentLookup';
 import {
   clearIncidents,
   deleteIncident,
@@ -67,6 +67,14 @@ describe('incident reports on the phone', () => {
 });
 
 describe('incident lookups', () => {
+  it('does not send coordinates to lookup services without explicit consent', async () => {
+    saveIncident(report());
+    const fetch = vi.spyOn(globalThis, 'fetch');
+
+    await expect(lookUpIncidentDetails('r1', null)).resolves.toMatchObject({ id: 'r1' });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('finds a confirmed hazard at the same spot', () => {
     const hazard = {
       id: '7', lat: 40.0002, lon: -75.0001, status: 'confirmed', first_seen: '2026-11-01T00:00:00Z', trips: 4,

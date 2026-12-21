@@ -4,6 +4,7 @@ import type { CameraDetection } from './modelPostprocess';
 export type NormalizedBox = CameraDetection['box'];
 
 export type LaneSide = 'left' | 'ours' | 'right' | 'unknown';
+export type EventLane = 'left' | 'middle' | 'right' | 'unknown';
 
 /** The road is only usable below this share of the frame height. */
 const ROAD_TOP_SHARE = 0.5;
@@ -123,4 +124,40 @@ export function estimateLane(
   if (boxX > rightX + margin) return 'right';
   if (boxX >= leftX + margin && boxX <= rightX - margin) return 'ours';
   return 'unknown';
+}
+
+/**
+ * Estimate an event lane from the letterboxed pixels used by the model.
+ * Detection boxes are in source-frame coordinates, so map them into the
+ * letterboxed frame before comparing them with the visible road markings.
+ */
+export function estimateEventLane(
+  rgba: ArrayLike<number>,
+  frameWidth: number,
+  frameHeight: number,
+  sourceWidth: number,
+  sourceHeight: number,
+  box: NormalizedBox,
+): EventLane {
+  if (
+    frameWidth <= 0 ||
+    frameHeight <= 0 ||
+    sourceWidth <= 0 ||
+    sourceHeight <= 0
+  ) {
+    return 'unknown';
+  }
+  const scale = Math.min(frameWidth / sourceWidth, frameHeight / sourceHeight);
+  const contentWidth = Math.round(sourceWidth * scale);
+  const contentHeight = Math.round(sourceHeight * scale);
+  const left = Math.floor((frameWidth - contentWidth) / 2);
+  const top = Math.floor((frameHeight - contentHeight) / 2);
+  const mappedBox: NormalizedBox = {
+    x: (left + box.x * contentWidth) / frameWidth,
+    y: (top + box.y * contentHeight) / frameHeight,
+    width: (box.width * contentWidth) / frameWidth,
+    height: (box.height * contentHeight) / frameHeight,
+  };
+  const side = estimateLane(rgba, frameWidth, frameHeight, mappedBox);
+  return side === 'ours' ? 'middle' : side;
 }

@@ -8,7 +8,8 @@ select ok(not exists (
     select 1
     from (values
       ('devices'), ('trips'), ('hazards'), ('events'), ('passes'),
-      ('feature_zones'), ('votes'), ('hazard_merges'), ('reports'), ('rate_limit_events')
+      ('feature_zones'), ('votes'), ('hazard_merges'), ('reports'), ('rate_limit_events'),
+      ('hazard_status_log'), ('road_segment_reports')
     ) expected(table_name)
     where not exists (
       select 1 from pg_class c
@@ -41,13 +42,15 @@ select ok(not exists (
     select 1 from pg_policies
     where schemaname = 'public'
       and tablename in ('devices', 'trips', 'hazards', 'events', 'passes',
-        'feature_zones', 'votes', 'hazard_merges', 'reports', 'rate_limit_events')
+        'feature_zones', 'votes', 'hazard_merges', 'reports', 'rate_limit_events',
+        'hazard_status_log', 'road_segment_reports')
       and cmd <> 'SELECT'
   ) and not exists (
     select 1
     from (values
       ('devices'), ('trips'), ('hazards'), ('events'), ('passes'),
-      ('feature_zones'), ('votes'), ('hazard_merges'), ('reports'), ('rate_limit_events')
+      ('feature_zones'), ('votes'), ('hazard_merges'), ('reports'), ('rate_limit_events'),
+      ('hazard_status_log'), ('road_segment_reports')
     ) tables(table_name)
     cross join (values ('anon'), ('authenticated')) roles(role_name)
     cross join (values ('INSERT'), ('UPDATE'), ('DELETE')) privileges(privilege)

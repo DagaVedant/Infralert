@@ -4,6 +4,7 @@ export type CameraDetection = {
   category: CameraHazardCategory;
   confidence: number;
   box: { x: number; y: number; width: number; height: number };
+  lane?: 'left' | 'middle' | 'right' | 'unknown';
 };
 
 export const MODEL_SIZE = 416;

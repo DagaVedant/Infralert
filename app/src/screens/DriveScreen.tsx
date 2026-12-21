@@ -89,6 +89,7 @@ function makeTripSnapshot(
   startedAt: number,
   events: TripEvent[],
   motionActive: boolean,
+  cameraActive: boolean,
   distanceM: number,
   mountShifts = 0,
   segmentM: Record<string, number> = {},
@@ -101,7 +102,7 @@ function makeTripSnapshot(
     vehicle: vehicleType === 'bike' ? 'bike' : 'car',
     vehicle_type: vehicleType,
     imu_active: motionActive,
-    camera_active: true,
+    camera_active: cameraActive,
     mount_shifts: mountShifts,
     paused_s: 0,
     duration_s: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
@@ -125,6 +126,7 @@ export function DriveScreen() {
   const navigate = useNavigate();
   const forced = phaseFromDemo(demo);
   const demoMode = forced !== null;
+  const pocketMode = getSettings().pocketMode;
 
   const [phase, setPhase] = useState<Phase>(forced ?? 'ready');
   const [calibratePct, setCalibratePct] = useState(0);
@@ -139,6 +141,7 @@ export function DriveScreen() {
   const [liveAnnounce, setLiveAnnounce] = useState('');
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraStarted, setCameraStarted] = useState(false);
+  const [driveActive, setDriveActive] = useState(false);
   const [cameraError, setCameraError] = useState(false);
   const [missingSensors, setMissingSensors] = useState<Array<'motion' | 'location'>>([]);
   const [wakeLockNotice, setWakeLockNotice] = useState(false);
@@ -175,6 +178,8 @@ export function DriveScreen() {
   const raf = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraSessionRef = useRef<DriveCameraSession | null>(null);
+  const cameraActiveRef = useRef(false);
+  const cameraUsedRef = useRef(false);
   const driveAliveRef = useRef(false);
   const wakeLockRef = useRef<(() => void) | null>(null);
   const motionListenerRef = useRef<((event: DeviceMotionEvent) => void) | null>(null);
@@ -223,7 +228,7 @@ export function DriveScreen() {
 
   useEffect(() => {
     // the public demo keeps the footage visible, real drives dim to save battery and attention
-    if (!cameraStarted || phase !== 'watching' || simulatedData) {
+    if (!driveActive || phase !== 'watching' || simulatedData) {
       setDimmed(false);
       return;
     }
@@ -238,7 +243,7 @@ export function DriveScreen() {
       window.clearTimeout(timer);
       window.removeEventListener('pointerdown', wake);
     };
-  }, [cameraStarted, phase]);
+  }, [driveActive, phase]);
 
   const persistCurrentTrip = useCallback(() => {
     if (!liveTripIdRef.current || !startedAtRef.current) return;
@@ -249,6 +254,7 @@ export function DriveScreen() {
           startedAtRef.current,
           liveEventsRef.current,
           motionAvailable && !imuOffRef.current,
+          cameraUsedRef.current,
           distanceRef.current,
           detectorRef.current?.gravity.mountShifts ?? 0,
           segmentMRef.current,
@@ -276,7 +282,7 @@ export function DriveScreen() {
         peakG,
         troughG,
         shape,
-        photo: grabFrame(videoRef.current),
+        photo: cameraActiveRef.current ? grabFrame(videoRef.current) : null,
       });
       setIncidentCount((n) => n + 1);
     } catch {
@@ -370,6 +376,7 @@ export function DriveScreen() {
     clipBufferRef.current = null;
     cameraSessionRef.current?.stop();
     cameraSessionRef.current = null;
+    cameraActiveRef.current = false;
     if (motionListenerRef.current) {
       window.removeEventListener('devicemotion', motionListenerRef.current);
       motionListenerRef.current = null;
@@ -385,6 +392,7 @@ export function DriveScreen() {
     wakeLockRef.current?.();
     wakeLockRef.current = null;
     setCameraStarted(false);
+    setDriveActive(false);
     setCameraStarting(false);
   }, [persistCurrentTrip]);
 
@@ -409,6 +417,7 @@ export function DriveScreen() {
         speed_kmh: speedRef.current,
         category: current.category,
         shape: current.category === 'pothole' ? 'pothole' : 'spike',
+        lane: current.lane ?? 'unknown',
         severity: 'medium',
         severity_score: current.confidence * 100,
         recorded_at: new Date().toISOString(),
@@ -558,64 +567,91 @@ export function DriveScreen() {
       return;
     }
 
+    const pocketModeAtStart = getSettings().pocketMode;
     const video = videoRef.current;
-    if (!video || !navigator.mediaDevices?.getUserMedia) {
+    if (!pocketModeAtStart && (!video || !navigator.mediaDevices?.getUserMedia)) {
       setCameraError(true);
       return;
     }
 
     driveAliveRef.current = true;
+    cameraActiveRef.current = false;
+    cameraUsedRef.current = false;
     setCameraStarting(true);
     const motionPermission = requestMotionAccess();
     try {
-      const session = await startDriveCamera(
-        video,
-        onCameraDetections,
-        () => {
-          if (driveAliveRef.current) setCameraError(true);
-        },
-        (early) => {
-          if (!driveAliveRef.current) {
-            early.stop();
-            return;
-          }
-          cameraSessionRef.current = early;
-        },
-        (stats) => {
-          if (!driveAliveRef.current) return;
-          const problem = mountProblem(stats);
-          mountCountRef.current = problem ? mountCountRef.current + 1 : 0;
-          setMountIssue(mountCountRef.current >= 2 ? problem : null);
-          const next = lightingFromLuma(stats.luma);
-          if (next !== lightingRef.current) {
-            lightingRef.current = next;
-            setLighting(next);
-            if (next !== 'good') {
-              setLiveAnnounce(driveQualityStrings.lowLightSpoken);
-              try {
-                if (getSettings().spokenAlerts) window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
-              } catch {
-                // speech is optional
+      let session: DriveCameraSession | null = null;
+      if (!pocketModeAtStart) {
+        const cameraVideo = videoRef.current;
+        if (!cameraVideo) throw new Error('Camera preview is unavailable');
+        session = await startDriveCamera(
+          cameraVideo,
+          onCameraDetections,
+          () => {
+            if (driveAliveRef.current) {
+              cameraActiveRef.current = false;
+              setCameraStarted(false);
+              setCameraError(true);
+              clipBufferRef.current?.stop();
+              clipBufferRef.current = null;
+              cameraSessionRef.current?.stop();
+              cameraSessionRef.current = null;
+            }
+          },
+          (early) => {
+            if (!driveAliveRef.current) {
+              early.stop();
+              return;
+            }
+            cameraSessionRef.current = early;
+            cameraActiveRef.current = true;
+          },
+          (stats) => {
+            if (!driveAliveRef.current) return;
+            const problem = mountProblem(stats);
+            mountCountRef.current = problem ? mountCountRef.current + 1 : 0;
+            setMountIssue(mountCountRef.current >= 2 ? problem : null);
+            const next = lightingFromLuma(stats.luma);
+            if (next !== lightingRef.current) {
+              lightingRef.current = next;
+              setLighting(next);
+              if (next !== 'good') {
+                setLiveAnnounce(driveQualityStrings.lowLightSpoken);
+                try {
+                  if (getSettings().spokenAlerts) window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
+                } catch {
+                  // speech is optional
+                }
               }
             }
-          }
-        },
-        () =>
-          frameIntervalMs({
-            speedKmh: speedRef.current,
-            batteryLevel: batteryRef.current?.level ?? null,
-            charging: batteryRef.current?.charging ?? null,
-          }),
-      );
+          },
+          () =>
+            frameIntervalMs({
+              speedKmh: speedRef.current,
+              batteryLevel: batteryRef.current?.level ?? null,
+              charging: batteryRef.current?.charging ?? null,
+            }),
+        );
+      }
       if (!driveAliveRef.current) {
-        session.stop();
+        session?.stop();
         cameraSessionRef.current = null;
+        cameraActiveRef.current = false;
         return;
       }
-      cameraSessionRef.current = session;
       clipBufferRef.current?.stop();
-      clipBufferRef.current = startEventClipBuffer(session.stream);
-      setCameraStarted(true);
+      if (session) {
+        cameraSessionRef.current = session;
+        cameraActiveRef.current = true;
+        cameraUsedRef.current = true;
+        clipBufferRef.current = startEventClipBuffer(session.stream);
+      } else {
+        cameraSessionRef.current = null;
+        cameraActiveRef.current = false;
+        clipBufferRef.current = null;
+      }
+      setCameraStarted(session !== null);
+      setDriveActive(true);
       startedAtRef.current = Date.now();
       liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
       distanceRef.current = 0;
@@ -970,6 +1006,12 @@ export function DriveScreen() {
             <div>{strings.drive.offlineBody}</div>
           </Banner>
         ) : null}
+        {!demoMode && pocketMode && phase !== 'summary' ? (
+          <Banner variant="info">
+            <strong>{strings.settings.pocketMode}</strong>
+            <div>{strings.drive.pocketModeNotice}</div>
+          </Banner>
+        ) : null}
         {cameraError ? (
           <Banner variant="error">
             <strong>{strings.drive.errorTitle}</strong>
@@ -1003,7 +1045,7 @@ export function DriveScreen() {
         {imuTooSlow ? (
           <Banner variant="info">
             <strong>{strings.drive.imuSlowTitle}</strong>
-            <div>{strings.drive.imuSlowBody}</div>
+            <div>{pocketMode ? strings.drive.imuSlowPocketBody : strings.drive.imuSlowBody}</div>
           </Banner>
         ) : null}
         {wakeLockNotice ? (

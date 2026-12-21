@@ -35,7 +35,7 @@ export type IncidentReport = {
   shape: EventShape | null;
   /** small JPEG data URL taken from the drive camera */
   photo: string | null;
-  /** filled in only when the user opens the report */
+  /** filled in only after the user approves an external lookup */
   roadName?: string | null;
   weather?: IncidentWeather | null;
   hazardHistory?: IncidentHazardHistory | null;

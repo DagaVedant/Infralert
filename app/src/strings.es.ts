@@ -34,7 +34,8 @@ export const es: Strings = {
     layers: 'Capas del mapa',
     layerHazards: 'Señales de peligro',
     layerRoads: 'Suavidad de la vía',
-    roadLegend: 'Verde más suave, rojo más áspero, gris sin datos.',
+
+    roadLegend: 'La suavidad de la vía usa cuadrículas aproximadas de 1 km. El verde es más suave y el rojo más áspero. El gris indica al menos 2 teléfonos pero menos de 500 m recorridos. Las cuadrículas con menos teléfonos se ocultan por privacidad.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
     communityHazards: 'Peligros de la comunidad',
@@ -151,6 +152,9 @@ export const es: Strings = {
     readyBody: 'Empieza solo con el vehículo detenido.',
     start: 'Iniciar viaje',
     camera: 'Cámara',
+    cameraOffPocket: 'Desactivada — modo bolsillo',
+    pocketModeNotice:
+      'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor. Las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',
     motionSensors: 'Sensores de movimiento',
     location: 'Ubicación',
     mountCheck: 'Revisión del soporte',
@@ -191,6 +195,9 @@ export const es: Strings = {
     passengerHold: 'Soy pasajero, mantén 3 s',
     passengerUnlocked: 'Pantalla desbloqueada hasta que termine el viaje',
     stopTrip: 'Detener viaje',
+    imuSlowPocketBody: 'La detección de impactos no está disponible. Las lecturas de movimiento son demasiado lentas y la cámara está apagada en el modo bolsillo.',
+    aheadConfirmedBy: (trips: number) =>
+      `, confirmado por ${trips} viaje${trips === 1 ? '' : 's'}`,
     holdToStop: 'Mantén para detener',
     holdProgress: 'Sigue manteniendo para detener el viaje',
     reviewTrip: 'Revisar viaje',
@@ -203,7 +210,8 @@ export const es: Strings = {
     errorTitle: 'La cámara no pudo iniciarse',
     errorBody: 'Revisa el permiso de la cámara o inténtalo de nuevo si falló el modelo o la grabación.',
     sensorNoticeTitle: 'Sensores opcionales no disponibles',
-    sensorNoticeBody: (names: string) => `${names} no disponible. El modo conducción sigue funcionando sin ellos.`,
+    sensorNoticeBody: (names: string) =>
+      `${names} no disponibles. El viaje puede continuar, pero algunas funciones podrían no estar disponibles.`,
     sensorMotion: 'Sensores de movimiento',
     sensorLocation: 'Ubicación',
     sensorMotionAndLocation: 'Sensores de movimiento y ubicación',
@@ -314,6 +322,9 @@ export const es: Strings = {
     groupDeveloper: 'Desarrollo',
     groupAbout: 'Acerca de',
     camera: 'Cámara',
+    pocketMode: 'Modo bolsillo (cámara apagada)',
+    pocketModeDescription:
+      'Omite el acceso a la cámara durante el viaje. El movimiento y la ubicación podrían no estar disponibles. El consumo de batería varía según el teléfono.',
     motion: 'Movimiento',
     location: 'Ubicación',
     wakeLock: 'Bloqueo de pantalla',
@@ -587,7 +598,7 @@ export const es: Strings = {
 
   assistant: {
     title: 'Pregunta a la app',
-    intro: 'Las respuestas salen solo de los peligros guardados en este teléfono y de la ayuda de la app. No se genera nada.',
+    intro: 'Esta versión solo busca texto guardado en este teléfono y la ayuda de la app. No usa un modelo de lenguaje ni envía preguntas por internet.',
     label: 'Pregunta',
     placeholder: 'Por ejemplo bache o cómo funciona',
     ask: 'Buscar',
@@ -870,9 +881,10 @@ export const es: Strings = {
     disclaimer:
       'Es un registro personal guardado en este teléfono. No es una prueba, no es una reclamación presentada y no significa que alguien vaya a pagar daños. Las reglas de reclamación cambian según el lugar.',
     lookupNotice:
-      'Al abrir este reporte, su ubicación se envía a Photon (komoot) para el nombre de la vía y a Open-Meteo para el clima. No se envía nada más, y las respuestas se guardan en este teléfono.',
+      'Los datos de la vía y el clima son opcionales. Pulsa Buscar para enviar las coordenadas del reporte a Photon (Komoot) y Open-Meteo. El reporte y los resultados se guardan en este teléfono.',
+    lookupButton: 'Buscar vía y clima',
     lookingUp: 'Buscando el nombre de la vía y el clima',
-    lookupFailed: 'No se pudo buscar el nombre de la vía ni el clima. Se intentará de nuevo la próxima vez.',
+    lookupFailed: 'No se pudo buscar el nombre de la vía ni el clima. Puedes volver a intentarlo.',
     unknown: 'desconocido',
     fieldDate: 'Fecha y hora',
     fieldLocation: 'Ubicación',
@@ -902,6 +914,7 @@ export const es: Strings = {
       `Peligro conocido, visto por primera vez el ${firstSeen}, ${trips} viaje${trips === 1 ? '' : 's'}`,
     historyNone: 'No hay un peligro confirmado registrado aquí',
     print: 'Imprimir o guardar como PDF',
+    printHint: 'Usa el menú de impresión del navegador o teléfono para guardar o compartir esta página como PDF.',
     delete: 'Eliminar reporte',
     deleteConfirm: '¿Eliminar este reporte de incidente de este teléfono? No se puede deshacer.',
     deleteYes: 'Eliminar',

@@ -79,6 +79,19 @@ describe('trip upload', () => {
     expect(JSON.stringify(body)).not.toContain('video');
   });
 
+  it('uploads a pocket-mode motion hit without a camera or photo', () => {
+    const id = '7c9d0e1f-3a4b-4c5d-8e6f-7a8b9c0d1e2f';
+    const body = buildIngestBody(
+      { ...trip([imuEvent(id)]), camera_active: false },
+      new Set([id]),
+    );
+
+    expect(body.trip.cameraActive).toBe(false);
+    expect(body.events[0]).toMatchObject({ kind: 'imu', hasPhoto: false });
+    expect(body.events[0]).not.toHaveProperty('photo');
+    expect(validateIngestRequest(body).error).toBeUndefined();
+  });
+
   it('skips events without a place or a server id', () => {
     expect(toIngestEvent(imuEvent('event-1'))).toBeNull();
     expect(toIngestEvent(imuEvent('7c9d0e1f-3a4b-4c5d-8e6f-7a8b9c0d1e2f', { location_known: false }))).toBeNull();

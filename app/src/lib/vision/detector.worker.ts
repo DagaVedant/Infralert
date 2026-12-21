@@ -2,6 +2,7 @@ import * as ort from 'onnxruntime-web/webgpu';
 import modelUrl from '../../../../model/artifacts/infralert_y11s_fp16.onnx?url';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import wasmMjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
+import { estimateEventLane } from './lane';
 import { decodeYoloOutput, MODEL_SIZE } from './modelPostprocess';
 
 type WorkerRequest =
@@ -38,7 +39,7 @@ async function initialize(): Promise<void> {
   await initializing;
 }
 
-function makeInput(bitmap: ImageBitmap): Float32Array {
+function makeInput(bitmap: ImageBitmap): { input: Float32Array; pixels: Uint8ClampedArray } {
   const scale = Math.min(MODEL_SIZE / bitmap.width, MODEL_SIZE / bitmap.height);
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);
@@ -59,23 +60,35 @@ function makeInput(bitmap: ImageBitmap): Float32Array {
     input[planeSize + pixel] = pixels[pixel * 4 + 1] / 255;
     input[planeSize * 2 + pixel] = pixels[pixel * 4 + 2] / 255;
   }
-  return input;
+  return { input, pixels };
 }
 
 async function infer(sequence: number, bitmap: ImageBitmap): Promise<void> {
   try {
     await initialize();
     if (!session) throw new Error('Camera model did not initialize');
-    const input = new ort.Tensor('float32', makeInput(bitmap), [1, 3, MODEL_SIZE, MODEL_SIZE]);
+    const frame = makeInput(bitmap);
+    const input = new ort.Tensor('float32', frame.input, [1, 3, MODEL_SIZE, MODEL_SIZE]);
     const result = await session.run({ [session.inputNames[0]]: input });
     const output = result[session.outputNames[0]];
     if (!(output?.data instanceof Float32Array)) {
       throw new Error('Camera model returned an unsupported output');
     }
+    const detections = decodeYoloOutput(output.data, bitmap.width, bitmap.height).map((detection) => ({
+      ...detection,
+      lane: estimateEventLane(
+        frame.pixels,
+        MODEL_SIZE,
+        MODEL_SIZE,
+        bitmap.width,
+        bitmap.height,
+        detection.box,
+      ),
+    }));
     workerContext.postMessage({
       type: 'detections',
       sequence,
-      detections: decodeYoloOutput(output.data, bitmap.width, bitmap.height),
+      detections,
     });
   } catch (error) {
     workerContext.postMessage({
