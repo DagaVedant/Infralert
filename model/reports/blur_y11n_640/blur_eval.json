@@ -1,0 +1,119 @@
+{
+  "weights": "runs/blur_y11n_640/weights/best.pt",
+  "conf": 0.4,
+  "test_images": 1195,
+  "modes": {
+    "whole_416": {
+      "face": {
+        "precision": 0.917910447761194,
+        "recall": {
+          "small": 0.09876543209876543,
+          "medium": 0.7005649717514124,
+          "large": 0.9043151969981238
+        },
+        "count": {
+          "small": 81,
+          "medium": 354,
+          "large": 533
+        }
+      },
+      "plate": {
+        "precision": 0.9588688946015425,
+        "recall": {
+          "small": 0.40512820512820513,
+          "medium": 0.97131931166348,
+          "large": 0.9636363636363636
+        },
+        "count": {
+          "small": 195,
+          "medium": 523,
+          "large": 165
+        }
+      }
+    },
+    "whole_640": {
+      "face": {
+        "precision": 0.9223300970873787,
+        "recall": {
+          "small": 0.13580246913580246,
+          "medium": 0.7372881355932204,
+          "large": 0.9155722326454033
+        },
+        "count": {
+          "small": 81,
+          "medium": 354,
+          "large": 533
+        }
+      },
+      "plate": {
+        "precision": 0.9425556858147714,
+        "recall": {
+          "small": 0.6512820512820513,
+          "medium": 0.988527724665392,
+          "large": 0.9696969696969697
+        },
+        "count": {
+          "small": 195,
+          "medium": 523,
+          "large": 165
+        }
+      }
+    },
+    "whole_960": {
+      "face": {
+        "precision": 0.8778538812785388,
+        "recall": {
+          "small": 0.2716049382716049,
+          "medium": 0.7598870056497176,
+          "large": 0.8968105065666041
+        },
+        "count": {
+          "small": 81,
+          "medium": 354,
+          "large": 533
+        }
+      },
+      "plate": {
+        "precision": 0.9097909790979097,
+        "recall": {
+          "small": 0.764102564102564,
+          "medium": 0.9866156787762906,
+          "large": 0.9818181818181818
+        },
+        "count": {
+          "small": 195,
+          "medium": 523,
+          "large": 165
+        }
+      }
+    },
+    "tiled2x2_640": {
+      "face": {
+        "precision": 0.49233599019006746,
+        "recall": {
+          "small": 0.32098765432098764,
+          "medium": 0.8248587570621468,
+          "large": 0.9099437148217636
+        },
+        "count": {
+          "small": 81,
+          "medium": 354,
+          "large": 533
+        }
+      },
+      "plate": {
+        "precision": 0.7246503496503497,
+        "recall": {
+          "small": 0.7743589743589744,
+          "medium": 0.988527724665392,
+          "large": 0.9757575757575757
+        },
+        "count": {
+          "small": 195,
+          "medium": 523,
+          "large": 165
+        }
+      }
+    }
+  }
+}
