@@ -66,6 +66,8 @@ async function pickPotholeAtMyLocation() {
 }
 
 async function finishReport() {
+  // the location step waits for the nearby hazards
+  await waitFor(() => expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(false));
   click('Next');
   click('Next');
   click('Submit report');
@@ -93,6 +95,16 @@ describe('manual report flow', () => {
     await waitFor(() => expect(backend.submitReport).toHaveBeenCalled());
     expect(backend.submitReport.mock.calls[0]![0]).toMatchObject({ category: 'pothole', sameAsHazardId: Number(pothole.id) });
     expect(sentReports()[0]).toMatchObject({ reportId: 'R-100', category: 'pothole' });
+  });
+
+  it('waits for the nearby check before leaving the location step', async () => {
+    let answer: (items: typeof hazards) => void = () => undefined;
+    backend.fetchHazards.mockReturnValue(new Promise((done) => { answer = done; }));
+    await pickPotholeAtMyLocation();
+    const next = () => screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement;
+    expect(next().disabled).toBe(true);
+    answer([]);
+    await waitFor(() => expect(next().disabled).toBe(false));
   });
 
   it('queues the report offline and lists it in My reports', async () => {

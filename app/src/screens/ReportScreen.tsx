@@ -207,9 +207,11 @@ export function ReportScreen() {
     );
   }
 
+  // wait for the nearby hazards, or a duplicate could be shown only after this step is over
+  const checkingNearby = backendConfigured && live && remoteHazards === null && !remoteHazardError;
   const canNext =
     (step === 1 && category !== null) ||
-    (step === 2 && locationConfirmed && (!duplicate || dupChoice !== null)) ||
+    (step === 2 && locationConfirmed && !checkingNearby && (!duplicate || dupChoice !== null)) ||
     step === 3 ||
     step === 4;
 
@@ -398,7 +400,7 @@ export function ReportScreen() {
                 <div>{strings.report.duplicateCheckFailedBody}</div>
               </Banner>
             ) : null}
-            {locationConfirmed && backendConfigured && live && remoteHazards === null && !remoteHazardError ? (
+            {locationConfirmed && checkingNearby ? (
               <p role="status">{strings.report.duplicateCheckLoading}</p>
             ) : null}
           </>
