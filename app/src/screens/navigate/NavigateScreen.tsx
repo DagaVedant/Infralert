@@ -14,7 +14,7 @@ import { backendConfigured, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import { bearingDeg, haversineM, type LatLon } from '../../lib/geo';
 import {
-  ARRIVED_M,
+  hasArrived,
   nextManeuver,
   OffRouteDetector,
   routeProgress,
@@ -368,7 +368,7 @@ export function NavigateScreen() {
       lastAlong.current = current.alongM;
       setProgress(current);
 
-      if (current.remainingM <= ARRIVED_M) {
+      if (hasArrived(current, accuracyM)) {
         say(t.arrivedSpoken, 'turn');
         stopTracking();
         clearRoute();

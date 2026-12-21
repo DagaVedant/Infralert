@@ -140,7 +140,7 @@ describe('Navigate', () => {
     await waitFor(() => expect(spoken).toContain(strings.navigate.arrivedSpoken));
   });
 
-  bug('B9: does not say you have arrived when you are 5 km past the end', async () => {
+  it('B9: does not say you have arrived when you are 5 km past the end', async () => {
     await startGuidance();
     fix(40.055);
     await act(() => new Promise((done) => setTimeout(done, 100)));
