@@ -1,5 +1,8 @@
 import type { CameraDetection } from './modelPostprocess';
 
+// Checked on 116 US road photos with potholes from RDD2022 (Arya et al., 2022,
+// CC BY-SA 4.0, still Street View frames rather than video). Not checked on a moving car.
+
 /** Normalized detection box (x, y, width, height, top left origin, 0..1). */
 export type NormalizedBox = CameraDetection['box'];
 
@@ -12,6 +15,8 @@ const ROAD_TOP_SHARE = 0.5;
 const BRIGHT_DELTA = 0.12;
 /** Smallest share of usable rows a fitted line must cover to be trusted. */
 const MIN_COVERAGE = 0.15;
+/** Share of the bright runs that must lie on the fitted line. */
+const INLIER_SHARE = 0.4;
 
 function luma(r: number, g: number, b: number): number {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
@@ -38,6 +43,25 @@ function fitVerticalLine(rows: number[], xs: number[]): ((row: number) => number
   const slope = den > 1e-6 ? num / den : 0; // perfectly straight line
   const intercept = meanX - slope * meanRow;
   return (row) => intercept + slope * row;
+}
+
+/**
+ * A painted line only if enough rows actually lie on one straight line. Shadows, glare
+ * and parked cars give bright runs scattered all over, which a plain fit would accept.
+ */
+function fitStraightLine(rows: number[], xs: number[], width: number, minRows: number): ((row: number) => number) | null {
+  const tolerance = width * 0.03;
+  let best: number[] = [];
+  // every pair of rows a fixed distance apart proposes a line, the most supported one wins
+  for (let i = 0; i + minRows - 1 < rows.length; i += 2) {
+    for (let j = i + minRows - 1; j < rows.length; j += 3) {
+      const slope = (xs[j] - xs[i]) / (rows[j] - rows[i]);
+      const near = rows.flatMap((row, k) => (Math.abs(xs[i] + slope * (row - rows[i]) - xs[k]) <= tolerance ? [k] : []));
+      if (near.length > best.length) best = near;
+    }
+  }
+  if (best.length < minRows || best.length < rows.length * INLIER_SHARE) return null;
+  return fitVerticalLine(best.map((k) => rows[k]), best.map((k) => xs[k]));
 }
 
 /**
@@ -110,8 +134,8 @@ export function estimateLane(
 
   const minRows = Math.max(3, Math.ceil(usableRows * MIN_COVERAGE));
   if (leftRows.length < minRows || rightRows.length < minRows) return 'unknown';
-  const leftAt = fitVerticalLine(leftRows, leftXs);
-  const rightAt = fitVerticalLine(rightRows, rightXs);
+  const leftAt = fitStraightLine(leftRows, leftXs, width, minRows);
+  const rightAt = fitStraightLine(rightRows, rightXs, width, minRows);
   if (!leftAt || !rightAt) return 'unknown';
 
   const leftX = leftAt(compareY);
