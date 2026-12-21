@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDistance } from './format';
+import { formatAccuracy, formatDistance, formatRadius, formatSpeed } from './format';
 
 describe('formatDistance', () => {
   it('rounds metres to the nearest 10', () => {
@@ -14,5 +14,13 @@ describe('formatDistance', () => {
   it('formats imperial feet rounded to 10', () => {
     expect(formatDistance(30.48, 'imperial')).toBe('100 ft');
     expect(formatDistance(3, 'imperial')).toBe('10 ft');
+  });
+});
+
+describe('imperial units', () => {
+  it('turns radii, speeds and GPS errors into miles and feet', () => {
+    expect([formatRadius(5, 'imperial'), formatRadius(5, 'metric')]).toEqual(['3.1 mi', '5 km']);
+    expect([formatSpeed(80, 'imperial'), formatSpeed(80, 'metric')]).toEqual(['50 mph', '80 km/h']);
+    expect([formatAccuracy(5, 'imperial'), formatAccuracy(5, 'metric')]).toEqual(['16 ft', '5 m']);
   });
 });

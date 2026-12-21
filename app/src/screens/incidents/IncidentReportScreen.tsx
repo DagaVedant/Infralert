@@ -7,7 +7,7 @@ import { Dialog } from '../../components/Dialog';
 import { EmptyState } from '../../components/EmptyState';
 import { Group } from '../../components/Group';
 import { Row } from '../../components/Row';
-import { formatRelativeDate } from '../../lib/format';
+import { formatAccuracy, formatRelativeDate, formatSpeed } from '../../lib/format';
 import { lookUpIncidentDetails } from '../../lib/incidentLookup';
 import { deleteIncident, getIncident, incidentValue, type IncidentReport } from '../../lib/incidentReports';
 import { strings } from '../../strings';
@@ -102,10 +102,10 @@ export function IncidentReportScreen() {
                 : `${report.lat.toFixed(5)}, ${report.lon.toFixed(5)}`
             }
           />
-          <Row title={s.fieldAccuracy} subtitle={incidentValue(report.accuracyM, s.accuracyValue)} />
+          <Row title={s.fieldAccuracy} subtitle={incidentValue(report.accuracyM, (m) => s.accuracyValue(formatAccuracy(m)))} />
           <Row title={s.fieldRoad} subtitle={roadText} />
           <Row title={s.fieldLane} subtitle={incidentValue(report.lane, (lane) => s.lanes[lane])} />
-          <Row title={s.fieldSpeed} subtitle={incidentValue(report.speedKmh, s.speedValue)} />
+          <Row title={s.fieldSpeed} subtitle={incidentValue(report.speedKmh, (kmh) => formatSpeed(kmh))} />
           <Row title={s.fieldVehicle} subtitle={strings.vehicle.types[report.vehicleType]} />
           <Row title={s.fieldPeak} subtitle={s.forceValue(report.peakG)} />
           <Row title={s.fieldTrough} subtitle={s.forceValue(report.troughG)} />

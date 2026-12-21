@@ -239,8 +239,8 @@ export const es: Strings = {
     reviewNotesEmpty: 'Sin notas',
     destinationLine: 'Solo mapa de la comunidad. No se envía a ninguna ciudad ni agencia.',
     duplicateTitle: 'Hay un peligro similar cerca',
-    duplicateBody: (title: string) =>
-      `${title} está a menos de 25 m y es de la misma categoría. Elige cómo enviar este reporte.`,
+    duplicateBody: (title: string, distance: string) =>
+      `${title} está a menos de ${distance} y es de la misma categoría. Elige cómo enviar este reporte.`,
     duplicateDistance: (distance: string) => `A ${distance} de tu marcador. ¿Es el mismo?`,
     reviewSame: (title: string) => `Añadido a ${title} como un reporte más.`,
     reviewNewOrWorse: 'Enviado como un peligro nuevo o peor en este punto.',
@@ -713,7 +713,7 @@ export const es: Strings = {
     filterArea: 'Zona',
     allSeverities: 'Todas',
     allAreas: 'Todas las zonas',
-    within: (km: number) => `A menos de ${km} km de mí`,
+    within: (distance: string) => `A menos de ${distance} de mí`,
     locating: 'Buscando tu ubicación',
     locationFailed: 'Tu ubicación no está disponible, así que se muestran todas las zonas.',
     count: (shown: number, total: number) => `${shown} de ${total} peligros confirmados`,
@@ -728,8 +728,8 @@ export const es: Strings = {
       `${trips} viaje${trips === 1 ? '' : 's'}, visto por primera vez el ${firstSeen}`,
     roadLooking: 'Buscando la vía',
     roadUnknown: 'Vía desconocida',
-    reasonSchool: (metres: number) => `Cerca de una escuela, a ${metres} m`,
-    reasonBikeLane: (metres: number) => `Cerca de un carril bici, a ${metres} m`,
+    reasonSchool: (distance: string) => `Cerca de una escuela, a ${distance}`,
+    reasonBikeLane: (distance: string) => `Cerca de un carril bici, a ${distance}`,
     mapLink: 'Abrir mapa',
     mapLinkLabel: (rank: number) => `Abrir peligro ${rank} en OpenStreetMap`,
     downloadCsv: 'Descargar CSV',
@@ -761,8 +761,8 @@ export const es: Strings = {
     routeShow: 'Planear ruta de la cuadrilla',
     routeHide: 'Ocultar ruta de la cuadrilla',
     routeTitle: 'Ruta sugerida para la cuadrilla',
-    routeNote: (stops: number, km: number, fromHere: boolean) =>
-      `${stops} paradas, unos ${km.toFixed(1)} km en línea recta, empezando ${fromHere ? 'en tu ubicación' : 'en el peligro más urgente'}. La distancia por carretera será mayor.`,
+    routeNote: (stops: number, distance: string, fromHere: boolean) =>
+      `${stops} paradas, unos ${distance} en línea recta, empezando ${fromHere ? 'en tu ubicación' : 'en el peligro más urgente'}. La distancia por carretera será mayor.`,
     routeStop: (stop: number, rank: number, category: string) => `Parada ${stop}, prioridad ${rank}, ${category}`,
   },
 
@@ -771,13 +771,12 @@ export const es: Strings = {
     intro:
       'Arrastra el marcador para elegir una zona y luego imprime un resumen de una página para llevarlo a una sesión del concejo.',
     radius: 'Radio',
-    within: (km: number) => `${km} km`,
     print: 'Imprimir informe',
     printHint: 'En el diálogo de impresión, elige Guardar como PDF para conservar una copia.',
     noHazards: 'Todavía no hay peligros confirmados que informar.',
     noHazardsBody: 'Los peligros confirmados aparecen aquí cuando la comunidad los confirma.',
     sheetTitle: 'Peligros viales en este vecindario',
-    area: (lat: string, lon: string, km: number) => `Centro del área ${lat}, ${lon}, a menos de ${km} km`,
+    area: (lat: string, lon: string, distance: string) => `Centro del área ${lat}, ${lon}, a menos de ${distance}`,
     generated: (date: string) => `Generado el ${date}`,
     simulated: 'Datos simulados',
     simulatedNotice: 'Esta página muestra datos de demo simulados. No son reportes reales.',
@@ -890,8 +889,7 @@ export const es: Strings = {
       bump: 'Subida y luego bajón (resalto)',
       spike: 'Pico corto (piedra o escombro)',
     },
-    accuracyValue: (m: number) => `unos ${Math.round(m)} m`,
-    speedValue: (kmh: number) => `${Math.round(kmh)} km/h`,
+    accuracyValue: (distance: string) => `unos ${distance}`,
     forceValue: (g: number) => `${g.toFixed(2)} g sobre 1 g`,
     weatherValue: (summary: string, temp: string, rain: string) => `${summary}, ${temp}, lluvia ${rain}`,
     historyValue: (firstSeen: string, trips: number) =>

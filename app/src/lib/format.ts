@@ -11,6 +11,23 @@ export function formatDistance(metres: number, unit: 'metric' | 'imperial' = get
   return `${rounded} m`;
 }
 
+const KM_PER_MILE = 1.609344;
+type Unit = 'metric' | 'imperial';
+
+/** A chosen radius such as 5 km, in the distance unit setting. */
+export function formatRadius(km: number, unit: Unit = getSettings().distanceUnit): string {
+  return unit === 'imperial' ? `${(km / KM_PER_MILE).toFixed(1)} mi` : `${km} km`;
+}
+
+export function formatSpeed(kmh: number, unit: Unit = getSettings().distanceUnit): string {
+  return unit === 'imperial' ? `${Math.round(kmh / KM_PER_MILE)} mph` : `${Math.round(kmh)} km/h`;
+}
+
+/** A GPS error, to the metre or foot. */
+export function formatAccuracy(metres: number, unit: Unit = getSettings().distanceUnit): string {
+  return unit === 'imperial' ? `${Math.round(metres * 3.28084)} ft` : `${Math.round(metres)} m`;
+}
+
 /** A day without a time. The browser reads it as midnight in Greenwich, which is the day before in America. */
 const DAY_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 

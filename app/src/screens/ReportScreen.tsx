@@ -13,7 +13,7 @@ import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
 import { backendConfigured, submitReport } from '../lib/backend';
-import { formatDistance } from '../lib/format';
+import { formatAccuracy, formatDistance } from '../lib/format';
 import { haversineM } from '../lib/geo';
 import { fetchHazardsCached } from '../lib/hazardCache';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
@@ -366,7 +366,7 @@ export function ReportScreen() {
               <div className="report-actions">
                 <Banner variant="info">
                   <strong>{strings.report.duplicateTitle}</strong>
-                  <div>{strings.report.duplicateBody(duplicate.title)}</div>
+                  <div>{strings.report.duplicateBody(duplicate.title, formatAccuracy(DUPLICATE_RADIUS_M))}</div>
                   <div>{strings.report.duplicateDistance(formatDistance(duplicate.distance_m))}</div>
                 </Banner>
                 <Segmented
