@@ -147,7 +147,7 @@ describe('Navigate', () => {
     expect(spoken).not.toContain(strings.navigate.arrivedSpoken);
   });
 
-  bug('B10: stays silent when Spoken alerts is off', async () => {
+  it('B10: stays silent when Spoken alerts is off', async () => {
     saveSettings({ spokenAlerts: false });
     await startGuidance();
     fix(40.004);
@@ -155,7 +155,7 @@ describe('Navigate', () => {
     expect(spoken).toEqual([]);
   });
 
-  bug('B10: speaks feet or miles when Imperial is chosen', async () => {
+  it('B10: speaks feet or miles when Imperial is chosen', async () => {
     saveSettings({ distanceUnit: 'imperial' });
     await startGuidance();
     fix(40.004);

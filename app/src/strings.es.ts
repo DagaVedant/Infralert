@@ -158,10 +158,10 @@ export const es: Strings = {
     traceTitle: 'aceleración vertical, en vivo',
     ahead: (category: string, distance: string) => `${category} adelante, ${distance}`,
     /** The lane is said only when the hazard has an agreed one (spec 30.1). */
-    aheadSpoken: (category: string, meters: number, lane?: 'left' | 'middle' | 'right' | null) =>
+    aheadSpoken: (category: string, distance: string, lane?: 'left' | 'middle' | 'right' | null) =>
       lane
-        ? `${category} en el carril ${{ left: 'izquierdo', middle: 'central', right: 'derecho' }[lane]}, ${meters} metros`
-        : `${category} adelante, ${meters} metros`,
+        ? `${category} en el carril ${{ left: 'izquierdo', middle: 'central', right: 'derecho' }[lane]}, ${distance}`
+        : `${category} adelante, ${distance}`,
     jolt: (shape: 'pothole' | 'bump' | 'spike') =>
       shape === 'pothole' ? 'Bache registrado' : shape === 'bump' ? 'Resalto registrado' : 'Golpe fuerte registrado',
     imuSlowTitle: 'Sensor de movimiento demasiado lento',
@@ -814,14 +814,18 @@ export const es: Strings = {
     done: 'Listo',
     holdToEnd: 'Mantén para terminar las indicaciones',
     screenOn: 'Mantén la pantalla encendida y el teléfono montado. Las indicaciones de giro se dicen en voz alta.',
+    screenOnSilent: 'Mantén la pantalla encendida y el teléfono montado. Las alertas habladas están desactivadas en Ajustes.',
     noTraffic: 'Sin tráfico en vivo, límites de velocidad ni guía de carriles.',
     privacyNote:
       'El texto de tu búsqueda va a Photon (komoot), y tu punto de salida y tu destino van al servidor de rutas Valhalla. Nunca se guardan en nuestro servidor.',
     simulated: 'Simulado',
     simulate: 'Simular este viaje',
     simulatedNote: 'Viaje simulado para la demo. La posición avanza por la ruta a 40 km/h.',
-    inDistance: (meters: number, instruction: string) =>
-      `En ${meters} metros, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
+    spokenMeters: (n: number) => `${n} metros`,
+    spokenFeet: (n: number) => `${n} pies`,
+    spokenMiles: (n: string) => (n === '1.0' ? '1 milla' : `${n.replace('.', ',')} millas`),
+    inDistance: (distance: string, instruction: string) =>
+      `En ${distance}, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
     resume: (name: string) => `Reanudar indicaciones a ${name}`,
     destinationLabel: (name: string) => `A ${name}`,
   },

@@ -28,7 +28,7 @@ import {
   formatRouteDistance,
   formatRouteTime,
   maneuverIcon,
-  spokenMeters,
+  spokenDistance,
 } from '../../lib/navigation/format';
 import { clearRoute, loadRoute, saveRoute } from '../../lib/navigation/routeCache';
 import { rankRoutes, type RankedRoutes, type RouteReason } from '../../lib/navigation/routeChoice';
@@ -47,6 +47,7 @@ import { useRainWarning } from '../../lib/weather';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
 import { getVehicleType } from '../../lib/vehicleProfile';
+import { getSettings } from '../../lib/settings';
 import { severityLabel, strings } from '../../strings';
 import { RouteMap } from './RouteMap';
 import './NavigateScreen.css';
@@ -70,7 +71,7 @@ function reasonText(reason: RouteReason): string {
 
 function turnSpeech(next: NextManeuver, stage: number): string {
   const verbal = next.maneuver.verbal || next.maneuver.instruction;
-  return stage <= 40 ? verbal : t.inDistance(spokenMeters(next.distanceM), verbal);
+  return stage <= 40 ? verbal : t.inDistance(spokenDistance(next.distanceM), verbal);
 }
 
 /** The point on the route at a distance from its start, and the travel direction there. */
@@ -162,9 +163,10 @@ export function NavigateScreen() {
   const holdStart = useRef<number | null>(null);
 
   const say = useCallback((text: string, kind: 'turn' | 'hazard' | 'info') => {
+    setAnnounce(text);
+    if (!getSettings().spokenAlerts) return;
     speech.current ??= new SpeechQueue();
     speech.current.say(text, kind);
-    setAnnounce(text);
   }, []);
 
   // hazards for route choice and alerts: live data, or the demo set in a preview
@@ -398,7 +400,7 @@ export function NavigateScreen() {
       );
       for (const alert of alerts) {
         const { category, lane } = alert.hazard;
-        say(strings.drive.aheadSpoken(strings.category[category], spokenMeters(alert.distanceM), lane), 'hazard');
+        say(strings.drive.aheadSpoken(strings.category[category], spokenDistance(alert.distanceM), lane), 'hazard');
       }
     },
     [reroute, say, stopTracking, vehicle],
@@ -639,7 +641,7 @@ export function NavigateScreen() {
                 </Group>
               ) : null}
 
-              <p className="nav-note">{t.screenOn} {t.noTraffic}</p>
+              <p className="nav-note">{getSettings().spokenAlerts ? t.screenOn : t.screenOnSilent} {t.noTraffic}</p>
               <div className="nav-actions">
                 <Button
                   variant="primary"

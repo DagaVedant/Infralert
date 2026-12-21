@@ -38,7 +38,7 @@ describe('turn prompts', () => {
 });
 
 describe('units', () => {
-  bug('B10: route distances use miles or feet when Imperial is chosen', () => {
+  it('B10: route distances use miles or feet when Imperial is chosen', () => {
     saveSettings({ distanceUnit: 'imperial' });
     expect(formatRouteDistance(5000)).toMatch(/mi|ft/);
   });

@@ -54,6 +54,14 @@ describe('valhalla response', () => {
     expect(routes[0]!.maneuvers[0]!.lengthM).toBeCloseTo(1100);
   });
 
+  it('reads lengths in miles', () => {
+    const [read] = parseRoutes({
+      trip: { units: 'miles', legs: [{ shape: encodePolyline(points), maneuvers: [{ length: 0.5 }] }], summary: { time: 1, length: 2 } },
+    });
+    expect(read!.distanceM).toBeCloseTo(3218.7, 0);
+    expect(read!.maneuvers[0]!.lengthM).toBeCloseTo(804.7, 0);
+  });
+
   it('routes by vehicle', () => {
     expect(costingFor('motorcycle')).toBe('motorcycle');
     expect(costingFor('truck')).toBe('truck');

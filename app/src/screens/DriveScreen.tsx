@@ -33,7 +33,7 @@ import { PassTracker } from '../lib/passes';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
 import { useRainWarning } from '../lib/weather';
 import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
-import { spokenMeters } from '../lib/navigation/format';
+import { spokenDistance } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
 import { backendConfigured, simulatedData } from '../lib/backend';
 import { uuid } from '../lib/uuid';
@@ -304,7 +304,7 @@ export function DriveScreen() {
     if (getSettings().spokenAlerts) {
       speechRef.current ??= new SpeechQueue();
       speechRef.current.say(
-        strings.drive.aheadSpoken(strings.category[hazard.category], spokenMeters(distanceM), hazard.lane),
+        strings.drive.aheadSpoken(strings.category[hazard.category], spokenDistance(distanceM), hazard.lane),
         'hazard',
       );
     }
@@ -585,7 +585,7 @@ export function DriveScreen() {
             if (next !== 'good') {
               setLiveAnnounce(driveQualityStrings.lowLightSpoken);
               try {
-                window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
+                if (getSettings().spokenAlerts) window.speechSynthesis?.speak(makeSpeechUtterance(driveQualityStrings.lowLightSpoken));
               } catch {
                 // speech is optional
               }

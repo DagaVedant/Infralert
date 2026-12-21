@@ -156,8 +156,8 @@ export const en = {
     traceTitle: 'vertical acceleration, live',
     ahead: (category: string, distance: string) => `${category} ahead, ${distance}`,
     /** The lane is said only when the hazard has an agreed one (spec 30.1). */
-    aheadSpoken: (category: string, meters: number, lane?: 'left' | 'middle' | 'right' | null) =>
-      lane ? `${category} in the ${lane} lane, ${meters} meters` : `${category} ahead, ${meters} meters`,
+    aheadSpoken: (category: string, distance: string, lane?: 'left' | 'middle' | 'right' | null) =>
+      lane ? `${category} in the ${lane} lane, ${distance}` : `${category} ahead, ${distance}`,
     jolt: (shape: 'pothole' | 'bump' | 'spike'): string =>
                   shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
     imuSlowTitle: 'Motion sensor too slow',
@@ -806,14 +806,18 @@ export const en = {
     done: 'Done',
     holdToEnd: 'Hold to end guidance',
     screenOn: 'Keep the screen on and the phone mounted. Turn instructions are spoken.',
+    screenOnSilent: 'Keep the screen on and the phone mounted. Spoken alerts are off in Settings.',
     noTraffic: 'No live traffic, speed limits or lane guidance.',
     privacyNote:
       'Your search text goes to Photon (komoot) and your start and destination go to the Valhalla routing server. They are never stored on our server.',
     simulated: 'Simulated',
     simulate: 'Simulate this drive',
     simulatedNote: 'Simulated drive for the demo. The position moves along the route at 40 km/h.',
-    inDistance: (meters: number, instruction: string) =>
-      `In ${meters} meters, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
+    spokenMeters: (n: number) => `${n} meters`,
+    spokenFeet: (n: number) => `${n} feet`,
+    spokenMiles: (n: string) => (n === '1.0' ? '1 mile' : `${n} miles`),
+    inDistance: (distance: string, instruction: string) =>
+      `In ${distance}, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
     resume: (name: string) => `Resume directions to ${name}`,
     destinationLabel: (name: string) => `To ${name}`,
   },
