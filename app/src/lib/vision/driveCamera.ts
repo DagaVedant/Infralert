@@ -101,7 +101,7 @@ export async function startDriveCamera(
             else bitmap.close();
           })
           .catch((error: unknown) => {
-            onError(error instanceof Error ? error.message : 'Camera frame could not be read');
+            detector.frameFailed(error instanceof Error ? error.message : 'Camera frame could not be read');
           });
       }
       animationFrame = requestAnimationFrame(processFrame);

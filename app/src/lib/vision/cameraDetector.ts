@@ -3,11 +3,16 @@ import type { CameraDetection } from './modelPostprocess';
 type WorkerResponse =
   | { type: 'ready' }
   | { type: 'detections'; sequence: number; detections: CameraDetection[] }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'frameError'; message: string };
+
+/** Detection stops only after this many frames in a row fail. */
+export const MAX_FRAME_FAILURES = 5;
 
 export type CameraDetector = {
   ready: Promise<void>;
   sendFrame(bitmap: ImageBitmap): boolean;
+  frameFailed(message: string): void;
   dispose(): void;
 };
 
@@ -19,6 +24,11 @@ export function createCameraDetector(
   let frameInFlight = false;
   let disposed = false;
   let sequence = 0;
+  let failures = 0;
+  const frameFailed = (message: string) => {
+    failures += 1;
+    if (failures === MAX_FRAME_FAILURES) onError(message);
+  };
   let resolveReady: (() => void) | undefined;
   let rejectReady: ((error: Error) => void) | undefined;
   const ready = new Promise<void>((resolve, reject) => {
@@ -32,7 +42,11 @@ export function createCameraDetector(
       resolveReady?.();
     } else if (response.type === 'detections') {
       frameInFlight = false;
+      failures = 0;
       onDetections(response.detections, response.sequence);
+    } else if (response.type === 'frameError') {
+      frameInFlight = false;
+      frameFailed(response.message);
     } else {
       frameInFlight = false;
       const error = new Error(response.message);
@@ -52,6 +66,7 @@ export function createCameraDetector(
 
   return {
     ready,
+    frameFailed,
     sendFrame(bitmap) {
       if (disposed || frameInFlight) {
         bitmap.close();

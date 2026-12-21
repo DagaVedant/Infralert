@@ -143,6 +143,7 @@ export function DriveScreen() {
   const [cameraStarted, setCameraStarted] = useState(false);
   const [driveActive, setDriveActive] = useState(false);
   const [cameraError, setCameraError] = useState(false);
+  const [detectionStopped, setDetectionStopped] = useState(false);
   const [missingSensors, setMissingSensors] = useState<Array<'motion' | 'location'>>([]);
   const [wakeLockNotice, setWakeLockNotice] = useState(false);
   const [lighting, setLighting] = useState<Lighting>('good');
@@ -559,6 +560,7 @@ export function DriveScreen() {
   const startDrive = async () => {
     setPassenger(false);
     setCameraError(false);
+    setDetectionStopped(false);
     setMissingSensors([]);
     setWakeLockNotice(false);
     if (demoMode) {
@@ -591,7 +593,9 @@ export function DriveScreen() {
             if (driveAliveRef.current) {
               cameraActiveRef.current = false;
               setCameraStarted(false);
-              setCameraError(true);
+              // a session exists only once the camera started, so this is a failure mid-drive
+              if (session) setDetectionStopped(true);
+              else setCameraError(true);
               clipBufferRef.current?.stop();
               clipBufferRef.current = null;
               cameraSessionRef.current?.stop();
@@ -1010,6 +1014,12 @@ export function DriveScreen() {
           <Banner variant="info">
             <strong>{strings.settings.pocketMode}</strong>
             <div>{strings.drive.pocketModeNotice}</div>
+          </Banner>
+        ) : null}
+        {detectionStopped ? (
+          <Banner variant="error">
+            <strong>{strings.drive.detectionStoppedTitle}</strong>
+            <div>{strings.drive.detectionStoppedBody}</div>
           </Banner>
         ) : null}
         {cameraError ? (

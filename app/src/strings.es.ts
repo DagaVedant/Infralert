@@ -206,6 +206,8 @@ export const es: Strings = {
     timePaused: 'Tiempo en pausa',
     emptyTitle: 'Todavía no hay viajes',
     emptyBody: 'Inicia un viaje cuando el teléfono esté montado y el vehículo detenido.',
+    detectionStoppedTitle: 'La detección con cámara se detuvo',
+    detectionStoppedBody: 'La cámara ya no detecta peligros. Termina el viaje y empieza otro para reintentar.',
     errorTitle: 'La cámara no pudo iniciarse',
     errorBody: 'Revisa el permiso de la cámara o inténtalo de nuevo si falló el modelo o la grabación.',
     sensorNoticeTitle: 'Sensores opcionales no disponibles',

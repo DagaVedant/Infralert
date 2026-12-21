@@ -201,6 +201,8 @@ export const en = {
     timePaused: 'Time paused',
     emptyTitle: 'No trip yet',
     emptyBody: 'Start a drive when the phone is mounted and the vehicle is stopped.',
+    detectionStoppedTitle: 'Camera detection stopped',
+    detectionStoppedBody: 'Hazards are no longer spotted by the camera. End the drive and start again to retry.',
     errorTitle: 'Camera could not start',
     errorBody: 'Check camera permission, or try again if the model or recording failed.',
     sensorNoticeTitle: 'Optional sensors unavailable',

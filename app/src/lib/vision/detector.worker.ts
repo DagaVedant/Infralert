@@ -12,7 +12,8 @@ type WorkerRequest =
 type WorkerResponse =
   | { type: 'ready' }
   | { type: 'detections'; sequence: number; detections: ReturnType<typeof decodeYoloOutput> }
-  | { type: 'error'; message: string };
+  | { type: 'error'; message: string }
+  | { type: 'frameError'; message: string };
 
 type WorkerContext = {
   addEventListener(type: 'message', listener: (event: MessageEvent<WorkerRequest>) => void): void;
@@ -92,7 +93,7 @@ async function infer(sequence: number, bitmap: ImageBitmap): Promise<void> {
     });
   } catch (error) {
     workerContext.postMessage({
-      type: 'error',
+      type: session ? 'frameError' : 'error',
       message: error instanceof Error ? error.message : 'Camera inference failed',
     });
   } finally {
