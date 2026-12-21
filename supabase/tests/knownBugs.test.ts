@@ -74,8 +74,10 @@ describe("hazard list", () => {
     expect(rows.find((row) => Number(row.id) === id)?.lane).toBe("right");
   });
 
-  bug("B16: a date that does not exist is the caller's mistake (400), not a server error (500)", async () => {
+  it("B16: a date that does not exist is the caller's mistake (400), not a server error (500)", async () => {
     expect((await get("?since=2026-13-45")).status).toBe(400);
+    expect((await get("?since=2026-02-30")).status).toBe(400);
+    expect((await get("?since=2028-02-29")).status).toBe(200);
   });
 });
 

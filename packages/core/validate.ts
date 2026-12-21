@@ -47,6 +47,13 @@ function validDate(value: unknown): value is string | number {
   return typeof value === "string" && value.length > 0 && Number.isFinite(Date.parse(value));
 }
 
+/** A YYYY-MM-DD day that exists, so 2026-02-30 is refused before it reaches the database. */
+export function isCalendarDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+}
+
 function validUuid(value: unknown): value is string {
   return typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
