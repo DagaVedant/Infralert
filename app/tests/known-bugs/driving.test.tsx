@@ -164,6 +164,21 @@ describe('Navigate', () => {
   });
 });
 
+describe('Navigate reroute', () => {
+  it('B25: a reroute that arrives after guidance ended does not save the route again', async () => {
+    await startGuidance();
+    let answer: (response: Response) => void = () => undefined;
+    vi.mocked(fetch).mockReturnValue(new Promise((done) => { answer = done; }));
+    for (let i = 0; i < 3; i += 1) fix(40.002, -74.99);
+    await waitFor(() => expect(spoken).toContain(strings.navigate.recalculating));
+    cleanup();
+    localStorage.removeItem('infralert.nav.route');
+    answer(new Response(JSON.stringify(routeReply)));
+    await new Promise((done) => setTimeout(done, 100));
+    expect(localStorage.getItem('infralert.nav.route')).toBeNull();
+  });
+});
+
 describe('Map', () => {
   bug('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
     show('/map', <MapScreen />);

@@ -302,6 +302,7 @@ export function NavigateScreen() {
     wakeLock.current?.();
     wakeLock.current = null;
     tracking.current = false;
+    routeRef.current = null;
   }, []);
 
   useEffect(
@@ -335,9 +336,11 @@ export function NavigateScreen() {
       setRerouting(true);
       setRerouteError(false);
       say(t.recalculating, 'turn');
+      const left = routeRef.current;
       fetchRoutes(from, target, vehicle, { alternates: 0, heading: heading.current })
         .then(([route]) => {
-          if (route) applyRoute(route);
+          // guidance may have ended, or started on another route, while this was loading
+          if (route && routeRef.current === left) applyRoute(route);
         })
         .catch(() => setRerouteError(true))
         .finally(() => {
@@ -460,7 +463,6 @@ export function NavigateScreen() {
     stopTracking();
     speech.current?.clear();
     clearRoute();
-    routeRef.current = null;
     setActiveRoute(null);
     setProgress(null);
     setNext(null);
