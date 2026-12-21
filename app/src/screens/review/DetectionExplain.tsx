@@ -45,7 +45,7 @@ export function DetectionExplain({ modelClass, modelConf, box, sizeBand }: Props
               style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
             >
               <span className={`det-photo__tag ${tagBelow ? 'det-photo__tag--below' : ''}`}>
-                {`${verdict.category} ${confidence}`}
+                {`${strings.category[verdict.category]} ${confidence}`}
               </span>
             </div>
           </figure>
@@ -55,8 +55,8 @@ export function DetectionExplain({ modelClass, modelConf, box, sizeBand }: Props
         <p className="detection-explain__text">{s.explainConfidence(confidence)}</p>
         <p className="detection-explain__text">
           {verdict.counted
-            ? s.explainCounted(verdict.category, threshold)
-            : s.explainNotCounted(verdict.category, threshold)}
+            ? s.explainCounted(strings.category[verdict.category].toLowerCase(), threshold)
+            : s.explainNotCounted(strings.category[verdict.category].toLowerCase(), threshold)}
         </p>
         {modelClass === 'pothole' ? (
           <p className="detection-explain__text">

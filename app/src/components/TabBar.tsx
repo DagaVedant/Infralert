@@ -18,7 +18,7 @@ export function TabBar() {
   const { pathname } = useLocation();
 
   return (
-    <nav className="tab-bar" aria-label="Main">
+    <nav className="tab-bar" aria-label={strings.common.mainNav}>
       {TABS.map((tab) => {
         const active = isActivePath(pathname, tab.match);
         return (

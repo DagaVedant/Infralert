@@ -16,6 +16,7 @@ export const en = {
   common: {
     under: (distance: string) => `under ${distance}`,
     back: 'Go back',
+    mainNav: 'Main',
     retry: 'Try again',
     done: 'Done',
     showList: 'Show list',

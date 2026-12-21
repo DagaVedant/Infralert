@@ -16,6 +16,7 @@ export const es: Strings = {
   },
 
   common: {
+    mainNav: 'Principal',
     under: (distance: string) => `menos de ${distance}`,
     back: 'Volver',
     retry: 'Intentar de nuevo',
