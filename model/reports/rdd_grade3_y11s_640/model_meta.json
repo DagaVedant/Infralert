@@ -23,13 +23,16 @@
     "stride": 32
   },
   "conf_thresholds": {
-    "detect": 0.4,
-    "pothole": 0.3,
-    "crack": 0.4,
-    "weak": 0.25
+    "detect": 0.22,
+    "pothole": 0.22,
+    "alligator_crack": 0.27,
+    "line_crack": 0.24,
+    "crack": 0.27,
+    "weak": 0.2
   },
   "nms_iou": 0.5,
   "output_layout_note": "output layout is [1, 4+nc, N] (cx, cy, w, h, class scores) with no objectness; NMS is applied in JS",
   "output_layout_verified": true,
-  "nms_in_model": false
+  "nms_in_model": false,
+  "threshold_note": "Best F1 per class on the validation split. Random test recall pothole 0.46, alligator crack 0.64, line crack 0.54, precision 0.63, 0.75, 0.66"
 }
