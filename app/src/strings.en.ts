@@ -1260,6 +1260,7 @@ export const en = {
       'Fonts are Overpass (SIL Open Font License 1.1) and Material Symbols (Apache License 2.0). React and the Supabase client are MIT licensed, as is Vite.',
       "Demo road photos come from RDD2022 (Arya et al., 2022) under Creative Commons Attribution-ShareAlike 4.0. Bounding boxes shown with those photos are the dataset's own labels.",
       'Speech is read on this phone by Whisper tiny, and the optional written answers come from Qwen2.5 0.5B Instruct. Both are Apache License 2.0 and run with Transformers.js (Apache License 2.0).',
+      'Faces in hazard photos are found with YuNet from OpenCV Zoo (MIT) and with our own face and licence plate model, built with Ultralytics YOLO11 (AGPL-3.0) from Open Images V7 photos (CC BY 2.0, annotations CC BY 4.0, Google) and UC3M-LP (CC BY 4.0).',
     ],
     termsTitle: 'Terms of use',
     termsParagraphs: [

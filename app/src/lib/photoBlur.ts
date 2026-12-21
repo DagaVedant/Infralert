@@ -1,12 +1,14 @@
 import type { PhotoMeta } from '../../../packages/core/api.ts';
 import { PARAMS } from '../../../packages/core/params.ts';
+import type { Box } from './privacy/boxes';
+import { findPrivateBoxes } from './privacy/client';
 
 /**
  * Hazard photos (issue #6). A photo is made on the phone from the camera frame at
  * the moment of a detection. Everything outside the detection box is blurred
- * before the photo is stored. The box itself remains sharp, so this is not a
- * face or license-plate detector and either could still appear in the photo.
- * Only the blurred JPEG leaves the phone.
+ * before the photo is stored. Faces and licence plates that the two phone models
+ * find are blurred inside the box too (issue #64). The models miss some small
+ * ones. Only the blurred JPEG leaves the phone.
  */
 
 /** Normalized detection box, top left origin, 0..1 (TripEvent.detection_box). */
@@ -25,6 +27,8 @@ const SHARP_PADDING = 0.1;
 const MAX_SHARP_AREA_RATIO = 0.5;
 /** The blur draws the frame this many times smaller, then scales it back up. */
 const BLUR_FACTOR = 24;
+/** Added around each face or plate, as a share of its size. */
+const PRIVATE_PADDING = 0.2;
 const JPEG_QUALITIES = [0.75, 0.6, 0.45, 0.3];
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -74,6 +78,8 @@ export async function blurOutsideBox(
   sourceWidth: number,
   sourceHeight: number,
   box: PhotoBox,
+  /** faces and plates in source pixels */
+  hide: Box[] = [],
 ): Promise<{ blob: Blob; meta: PhotoMeta } | null> {
   const layout = photoLayout(sourceWidth, sourceHeight, box);
   if (!layout || typeof document === 'undefined') return null;
@@ -101,6 +107,15 @@ export async function blurOutsideBox(
     sharp.x * scaleX, sharp.y * scaleY, sharp.w * scaleX, sharp.h * scaleY,
     sharp.x, sharp.y, sharp.w, sharp.h,
   );
+  for (const found of hide) {
+    const x = (found.x - found.w * PRIVATE_PADDING) / scaleX;
+    const y = (found.y - found.h * PRIVATE_PADDING) / scaleY;
+    const w = (found.w * (1 + 2 * PRIVATE_PADDING)) / scaleX;
+    const h = (found.h * (1 + 2 * PRIVATE_PADDING)) / scaleY;
+    const toSmallX = small.width / width;
+    const toSmallY = small.height / height;
+    context.drawImage(small, x * toSmallX, y * toSmallY, w * toSmallX, h * toSmallY, x, y, w, h);
+  }
 
   for (const quality of JPEG_QUALITIES) {
     const blob = await encode(canvas, quality);
@@ -111,11 +126,24 @@ export async function blurOutsideBox(
   return null;
 }
 
-/** A blurred photo of the current video frame, or null when the camera has no frame yet. */
-export function blurVideoFrame(
+/**
+ * A blurred photo of the current video frame. Null when the camera has no frame
+ * yet, or when faces and plates could not be checked.
+ */
+export async function blurVideoFrame(
   video: HTMLVideoElement | null,
   box: PhotoBox,
 ): Promise<{ blob: Blob; meta: PhotoMeta } | null> {
-  if (!video || video.videoWidth === 0 || video.videoHeight === 0) return Promise.resolve(null);
-  return blurOutsideBox(video, video.videoWidth, video.videoHeight, box).catch(() => null);
+  if (!video || video.videoWidth === 0 || video.videoHeight === 0) return null;
+  if (!photoLayout(video.videoWidth, video.videoHeight, box)) return null;
+  try {
+    // one frozen frame, so the boxes found belong to the pixels that are saved
+    const frame = await createImageBitmap(video);
+    const hide = await findPrivateBoxes(await createImageBitmap(frame));
+    const photo = hide ? await blurOutsideBox(frame, frame.width, frame.height, box, hide) : null;
+    frame.close();
+    return photo;
+  } catch {
+    return null;
+  }
 }

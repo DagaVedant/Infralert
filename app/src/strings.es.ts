@@ -1283,6 +1283,7 @@ export const es: Strings = {
       'Las fuentes son Overpass (SIL Open Font License 1.1) y Material Symbols (Apache License 2.0). React y el cliente de Supabase tienen licencia MIT, igual que Vite.',
       'Las fotos de vías de demo vienen de RDD2022 (Arya et al., 2022) bajo Creative Commons Attribution-ShareAlike 4.0. Los recuadros que se muestran con esas fotos son las etiquetas propias del conjunto de datos.',
       'La voz la lee en este teléfono Whisper tiny, y las respuestas escritas opcionales vienen de Qwen2.5 0.5B Instruct. Ambos tienen Apache License 2.0 y funcionan con Transformers.js (Apache License 2.0).',
+      'Los rostros en las fotos de peligros se buscan con YuNet de OpenCV Zoo (MIT) y con nuestro propio modelo de rostros y matrículas, creado con Ultralytics YOLO11 (AGPL-3.0) a partir de fotos de Open Images V7 (CC BY 2.0, anotaciones CC BY 4.0, Google) y UC3M-LP (CC BY 4.0).',
     ],
     termsTitle: 'Condiciones de uso',
     termsParagraphs: [
