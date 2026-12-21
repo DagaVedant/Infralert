@@ -1,0 +1,501 @@
+{
+  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\v2\\model\\artifacts\\infralert_grade3_y11s_640_candidate_fp16.onnx",
+  "imgsz": 640,
+  "conf_op": 0.4,
+  "splits": {
+    "random_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo_grading\\rdd_grading.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.5864004985174446,
+        "mAP50-95": 0.28434064823673416,
+        "precision": 0.8147295295461232,
+        "recall": 0.3910510067134352
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.5225799714960198,
+          "mAP50-95": 0.24254117959001906,
+          "precision": 0.8404753367348311,
+          "recall": 0.3123375525146015
+        },
+        "alligator_crack": {
+          "mAP50": 0.6845005727260118,
+          "mAP50-95": 0.3519385751414995,
+          "precision": 0.8067775648629574,
+          "recall": 0.5071360608943863
+        },
+        "line_crack": {
+          "mAP50": 0.5521209513303024,
+          "mAP50-95": 0.2585421899786843,
+          "precision": 0.7969356870405812,
+          "recall": 0.35367940673131776
+        }
+      },
+      "sweep": [
+        {
+          "conf": 0.15,
+          "overall": {
+            "precision": 0.5792885501476799,
+            "recall": 0.5838489708406994
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.5977219080387648,
+              "recall": 0.48985959438377535
+            },
+            "alligator_crack": {
+              "precision": 0.6129419285743802,
+              "recall": 0.6784015223596574
+            },
+            "line_crack": {
+              "precision": 0.5272018138298945,
+              "recall": 0.5832857957786651
+            }
+          }
+        },
+        {
+          "conf": 0.2,
+          "overall": {
+            "precision": 0.6482352553663667,
+            "recall": 0.545383882134432
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.6540419980520193,
+              "recall": 0.4539781591263651
+            },
+            "alligator_crack": {
+              "precision": 0.6822656557242319,
+              "recall": 0.6450999048525214
+            },
+            "line_crack": {
+              "precision": 0.6083981123228487,
+              "recall": 0.5370735824244096
+            }
+          }
+        },
+        {
+          "conf": 0.25,
+          "overall": {
+            "precision": 0.701454645659842,
+            "recall": 0.5099791634434087
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.7005360905582113,
+              "recall": 0.41965678627145087
+            },
+            "alligator_crack": {
+              "precision": 0.7260608269953501,
+              "recall": 0.6165556612749762
+            },
+            "line_crack": {
+              "precision": 0.6777670194259642,
+              "recall": 0.4937250427837992
+            }
+          }
+        },
+        {
+          "conf": 0.3,
+          "overall": {
+            "precision": 0.7535623386336431,
+            "recall": 0.4700420124008282
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.7725922609100179,
+              "recall": 0.3868954758190328
+            },
+            "alligator_crack": {
+              "precision": 0.7652348594971545,
+              "recall": 0.5768614883743334
+            },
+            "line_crack": {
+              "precision": 0.7228598954937572,
+              "recall": 0.4463690730091186
+            }
+          }
+        },
+        {
+          "conf": 0.35,
+          "overall": {
+            "precision": 0.7862550586725902,
+            "recall": 0.42831401369713057
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.8127249273082606,
+              "recall": 0.34528470227898206
+            },
+            "alligator_crack": {
+              "precision": 0.7880572288213109,
+              "recall": 0.5394862036156042
+            },
+            "line_crack": {
+              "precision": 0.7579830198881989,
+              "recall": 0.40017113519680547
+            }
+          }
+        },
+        {
+          "conf": 0.4,
+          "overall": {
+            "precision": 0.8147295295461232,
+            "recall": 0.3910510067134352
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.8404753367348311,
+              "recall": 0.3123375525146015
+            },
+            "alligator_crack": {
+              "precision": 0.8067775648629574,
+              "recall": 0.5071360608943863
+            },
+            "line_crack": {
+              "precision": 0.7969356870405812,
+              "recall": 0.35367940673131776
+            }
+          }
+        },
+        {
+          "conf": 0.45,
+          "overall": {
+            "precision": 0.8364281868556896,
+            "recall": 0.3525258331609919
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.8483249668083791,
+              "recall": 0.2792160335062051
+            },
+            "alligator_crack": {
+              "precision": 0.832671273603054,
+              "recall": 0.47573739295908657
+            },
+            "line_crack": {
+              "precision": 0.8282883201556358,
+              "recall": 0.30262407301768396
+            }
+          }
+        },
+        {
+          "conf": 0.5,
+          "overall": {
+            "precision": 0.8688674872548056,
+            "recall": 0.3066470963507324
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.8811586815249819,
+              "recall": 0.23134612214175396
+            },
+            "alligator_crack": {
+              "precision": 0.8605987672855308,
+              "recall": 0.4367269267364415
+            },
+            "line_crack": {
+              "precision": 0.8648450129539043,
+              "recall": 0.2518682401740017
+            }
+          }
+        },
+        {
+          "conf": 0.55,
+          "overall": {
+            "precision": 0.8988747778301454,
+            "recall": 0.26239458058144843
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.9111576692972044,
+              "recall": 0.18408736349453977
+            },
+            "alligator_crack": {
+              "precision": 0.885777350253109,
+              "recall": 0.3984407814093827
+            },
+            "line_crack": {
+              "precision": 0.8996893139401229,
+              "recall": 0.2046555968404228
+            }
+          }
+        },
+        {
+          "conf": 0.6,
+          "overall": {
+            "precision": 0.9260933885838109,
+            "recall": 0.21943019280030773
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.9419738633330866,
+              "recall": 0.1519563244992262
+            },
+            "alligator_crack": {
+              "precision": 0.9069935217761096,
+              "recall": 0.35259209188800056
+            },
+            "line_crack": {
+              "precision": 0.9293127806422364,
+              "recall": 0.1537421620136965
+            }
+          }
+        }
+      ],
+      "confusion_matrix_plots": [
+        "random_test_confusion_matrix.png",
+        "random_test_confusion_matrix_normalized.png"
+      ]
+    },
+    "czech_test": {
+      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo_grading\\rdd_grading_czech.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.176306498674446,
+        "mAP50-95": 0.059833717528321714,
+        "precision": 0.4791700634093194,
+        "recall": 0.11360814745931415
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.0539401338166672,
+          "mAP50-95": 0.020942458133211248,
+          "precision": 0.285967026244804,
+          "recall": 0.022442125657015675
+        },
+        "alligator_crack": {
+          "mAP50": 0.19201473029543795,
+          "mAP50-95": 0.06025643200806914,
+          "precision": 0.3877520786905899,
+          "recall": 0.2484472049689441
+        },
+        "line_crack": {
+          "mAP50": 0.28296463191123283,
+          "mAP50-95": 0.09830226244368476,
+          "precision": 0.7637910852925642,
+          "recall": 0.06993511175198269
+        }
+      },
+      "sweep": [
+        {
+          "conf": 0.15,
+          "overall": {
+            "precision": 0.34258065925648146,
+            "recall": 0.2050811244145253
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.1791328523093229,
+              "recall": 0.04568527918781726
+            },
+            "alligator_crack": {
+              "precision": 0.24780832465932068,
+              "recall": 0.38509316770186336
+            },
+            "line_crack": {
+              "precision": 0.6008008008008008,
+              "recall": 0.18446492635389533
+            }
+          }
+        },
+        {
+          "conf": 0.2,
+          "overall": {
+            "precision": 0.3781840265917779,
+            "recall": 0.17615336090622047
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.20128770481711658,
+              "recall": 0.03553299492385787
+            },
+            "alligator_crack": {
+              "precision": 0.27094267363983987,
+              "recall": 0.3416149068322981
+            },
+            "line_crack": {
+              "precision": 0.6623217013183771,
+              "recall": 0.1513121809625054
+            }
+          }
+        },
+        {
+          "conf": 0.25,
+          "overall": {
+            "precision": 0.4074771922428902,
+            "recall": 0.15341642584233006
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.23577943096015389,
+              "recall": 0.030456852791878174
+            },
+            "alligator_crack": {
+              "precision": 0.2934352901346625,
+              "recall": 0.30434782608695654
+            },
+            "line_crack": {
+              "precision": 0.6932168556338543,
+              "recall": 0.12544459864815546
+            }
+          }
+        },
+        {
+          "conf": 0.3,
+          "overall": {
+            "precision": 0.4477527464558165,
+            "recall": 0.13786325044002068
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.29508868474385713,
+              "recall": 0.030456852791878174
+            },
+            "alligator_crack": {
+              "precision": 0.315262341304008,
+              "recall": 0.2802561878648835
+            },
+            "line_crack": {
+              "precision": 0.7329072133195844,
+              "recall": 0.10287671066330042
+            }
+          }
+        },
+        {
+          "conf": 0.35,
+          "overall": {
+            "precision": 0.4691237654650628,
+            "recall": 0.1251247391189856
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.3041181887198449,
+              "recall": 0.025380710659898477
+            },
+            "alligator_crack": {
+              "precision": 0.35256106940160575,
+              "recall": 0.2670807453416149
+            },
+            "line_crack": {
+              "precision": 0.7506920382737375,
+              "recall": 0.0829127613554434
+            }
+          }
+        },
+        {
+          "conf": 0.4,
+          "overall": {
+            "precision": 0.4791700634093194,
+            "recall": 0.11360814745931415
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.285967026244804,
+              "recall": 0.022442125657015675
+            },
+            "alligator_crack": {
+              "precision": 0.3877520786905899,
+              "recall": 0.2484472049689441
+            },
+            "line_crack": {
+              "precision": 0.7637910852925642,
+              "recall": 0.06993511175198269
+            }
+          }
+        },
+        {
+          "conf": 0.45,
+          "overall": {
+            "precision": 0.5090952361822635,
+            "recall": 0.09561979333485955
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.2976910976910977,
+              "recall": 0.02030456852791878
+            },
+            "alligator_crack": {
+              "precision": 0.39961394837503045,
+              "recall": 0.20672154634418785
+            },
+            "line_crack": {
+              "precision": 0.8299806624806624,
+              "recall": 0.059833265132472044
+            }
+          }
+        },
+        {
+          "conf": 0.5,
+          "overall": {
+            "precision": 0.5284509230753606,
+            "recall": 0.07035624597374478
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.2988999908999909,
+              "recall": 0.015228426395939087
+            },
+            "alligator_crack": {
+              "precision": 0.40204075105692094,
+              "recall": 0.14619049691513458
+            },
+            "line_crack": {
+              "precision": 0.8844120272691701,
+              "recall": 0.04964981461016067
+            }
+          }
+        },
+        {
+          "conf": 0.55,
+          "overall": {
+            "precision": 0.5812638341412496,
+            "recall": 0.05202015721962664
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.4633118833118834,
+              "recall": 0.015228426395939087
+            },
+            "alligator_crack": {
+              "precision": 0.3732807535796666,
+              "recall": 0.10559006211180125
+            },
+            "line_crack": {
+              "precision": 0.9071988655321989,
+              "recall": 0.035241983151139585
+            }
+          }
+        },
+        {
+          "conf": 0.6,
+          "overall": {
+            "precision": 0.679356108490213,
+            "recall": 0.04002396977550755
+          },
+          "per_class": {
+            "pothole": {
+              "precision": 0.6082456725731578,
+              "recall": 0.008372964646898205
+            },
+            "alligator_crack": {
+              "precision": 0.4645086114340145,
+              "recall": 0.09163045032610245
+            },
+            "line_crack": {
+              "precision": 0.9653140414634668,
+              "recall": 0.020068494353521985
+            }
+          }
+        }
+      ],
+      "confusion_matrix_plots": [
+        "czech_test_confusion_matrix.png",
+        "czech_test_confusion_matrix_normalized.png"
+      ]
+    }
+  }
+}

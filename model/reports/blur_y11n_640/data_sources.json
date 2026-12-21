@@ -1,0 +1,2 @@
+{"open_images_v7": {"use": "faces and licence plates, 8000 photos from the validation and test sets", "source": "https://storage.googleapis.com/openimages/", "annotations_licence": "CC BY 4.0", "images_licence": "CC BY 2.0 per image, see Open Images"},
+ "uc3m_lp": {"use": "licence plates, 1975 photos", "source": "https://zenodo.org/records/17152029", "licence": "CC BY 4.0"}}
