@@ -527,12 +527,30 @@ describe("moderators and abuse limits (#28)", () => {
 });
 
 describe("road totals (#180, #181)", () => {
+  const cell = { latIdx: 4050, lonIdx: -7445 };
+  const submit = (device: string, distanceM: number, hazards: number) => rpc("submit_road_segments", {
+    p_device_id: device, p_trip_id: "t1", p_cells: [{ ...cell, distanceM, hazards, hardHits: 0 }]
+  });
+  const totals = async () => (await db.query<Record<string, unknown>>(
+    "select * from public.road_segment_totals(4050, 4050, -7445, -7445)")).rows;
+
   it("accepts every rate limit action the functions use", async () => {
     for (const action of ["events", "passes", "reports", "votes", "segments"]) {
       expect(await rpc("consume_rate_limit", {
         p_device_id: A, p_action: action, p_limit: 1, p_window_seconds: 60, p_amount: 1
       }), action).toBe(true);
     }
+  }, 30_000);
+
+  it("hides a cell until 5 phones drove it and rounds what it shows", async () => {
+    await submit(A, 1234, 7);
+    for (const id of [B, C, D]) await submit(id, 100, 0);
+    await submit(await createDevice(db, randomUUID()), 1, 0);
+    await submit(await createDevice(db, randomUUID(), 0), 500, 0);
+    expect(await totals()).toEqual([]);
+    await submit(await createDevice(db, randomUUID()), 100, 0);
+    const [row] = await totals();
+    expect([row.devices, Number(row.distance_m), Number(row.hazards)]).toEqual([5, 1500, 5]);
   }, 30_000);
 });
 

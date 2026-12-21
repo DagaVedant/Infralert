@@ -41,7 +41,7 @@ export const privacyPolicyEn = {
       paragraphs: [
         'Reports, votes, the account, and the settings of a signed-in account are stored in Supabase. Report notes stay on your account. They are not shown on the public hazard page.',
         'The hazard type and place can appear on the community map and in a community download. Drive trips, motion samples, incident reports, and event clips stay on this phone. Only events you choose to upload leave it.',
-        'Road smoothness rows are stored in Supabase. The map shows a square only when at least two phones have sent rows for it in the last 90 days, and then only the totals for that square, which are the phone count, the metres driven, the hazard count, and the hard-hit count.',
+        'Road smoothness rows are stored in Supabase. The map shows a square only when at least five phones, each using the app for more than a day and driving at least 100 metres there, have sent rows for it in the last 90 days, and then only rounded totals for that square, which are the phone count, the metres driven, the hazard count, and the hard-hit count.',
         'Map tiles for the area you view are requested from OpenFreeMap. If you share a hazard, the page link goes to the app you choose.',
       ],
     },

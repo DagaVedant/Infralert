@@ -252,7 +252,7 @@ export async function submitRoadSegments(body: SegmentRequest): Promise<{ accept
   );
 }
 
-/** Cell totals for a map window, with at least two phones per cell. Returns no rows when the backend is off. */
+/** Cell totals for a map window, rounded, with at least five phones per cell. Returns no rows when the backend is off. */
 export async function fetchRoadCells(bounds: {
   minLatIdx: number;
   maxLatIdx: number;

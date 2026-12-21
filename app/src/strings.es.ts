@@ -35,7 +35,7 @@ export const es: Strings = {
     layerHazards: 'Señales de peligro',
     layerRoads: 'Suavidad de la vía',
 
-    roadLegend: 'La suavidad de la vía usa cuadrículas aproximadas de 1 km. El verde es más suave y el rojo más áspero. El gris indica al menos 2 teléfonos pero menos de 500 m recorridos. Las cuadrículas con menos teléfonos se ocultan por privacidad.',
+    roadLegend: 'La suavidad de la vía usa cuadrículas aproximadas de 1 km. El verde es más suave y el rojo más áspero. El gris indica al menos 5 teléfonos pero menos de 500 m recorridos. Las cuadrículas con menos teléfonos se ocultan por privacidad.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
     communityHazards: 'Peligros de la comunidad',

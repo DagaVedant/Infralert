@@ -43,7 +43,7 @@ export const privacyPolicyEs: PrivacyPolicyStrings = {
       paragraphs: [
         'Los reportes, los votos, la cuenta y los ajustes de una cuenta con sesión iniciada se guardan en Supabase. Las notas de los reportes quedan en tu cuenta. No se muestran en la página pública del peligro.',
         'El tipo de peligro y el lugar pueden aparecer en el mapa de la comunidad y en una descarga de la comunidad. Los viajes, las muestras de movimiento, los reportes de incidentes y los clips de eventos se quedan en este teléfono. Solo sale de él lo que eliges subir.',
-        'Las filas de suavidad de la vía se guardan en Supabase. El mapa muestra una celda solo cuando al menos dos teléfonos han enviado filas para ella en los últimos 90 días, y entonces muestra solo los totales de esa celda, el número de teléfonos, los metros recorridos, el número de peligros y el número de golpes fuertes.',
+        'Las filas de suavidad de la vía se guardan en Supabase. El mapa muestra una celda solo cuando al menos cinco teléfonos, cada uno con más de un día usando la app y con al menos 100 metros recorridos allí, han enviado filas para ella en los últimos 90 días, y entonces muestra solo totales redondeados de esa celda, el número de teléfonos, los metros recorridos, el número de peligros y el número de golpes fuertes.',
         'Las teselas del mapa de la zona que ves se piden a OpenFreeMap. Si compartes un peligro, el enlace de la página va a la app que elijas.',
       ],
     },

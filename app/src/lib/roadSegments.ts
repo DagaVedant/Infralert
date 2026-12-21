@@ -10,7 +10,7 @@ import { smoothnessScore } from './smoothness';
 export const CELL_DEG = 0.01;
 
 /** A cell needs readings from this many phones before it is scored. */
-export const MIN_DEVICES = 2;
+export const MIN_DEVICES = 5;
 
 /** A cell needs this much driven distance before it is scored. Below it the cell is gray. */
 export const MIN_SEGMENT_M = 500;
@@ -78,7 +78,7 @@ export function tripSegmentCells(
     if (event.severity === 'high') cell.hardHits += 1;
   }
   return [...cells.values()]
-    .filter((cell) => cell.distanceM > 0 || cell.hazards > 0)
+    .filter((cell) => cell.distanceM > 0)
     .sort((a, b) => b.distanceM - a.distanceM)
     .slice(0, MAX_CELLS_PER_UPLOAD);
 }

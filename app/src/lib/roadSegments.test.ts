@@ -45,7 +45,7 @@ function trip(overrides: Partial<Trip>): Trip {
 describe('roadScore', () => {
   it('scores a cell with enough phones and distance with the trip formula', () => {
     // 2 km with 4 hazards and 1 hard hit: 100 - (8 * 2 + 15 * 0.5) = 76.5
-    expect(roadScore({ devices: 2, distanceM: 2000, hazards: 4, hardHits: 1 })).toBeCloseTo(76.5, 5);
+    expect(roadScore({ devices: 5, distanceM: 2000, hazards: 4, hardHits: 1 })).toBeCloseTo(76.5, 5);
   });
 
   it('is gray when too few phones have driven the cell', () => {
@@ -53,15 +53,15 @@ describe('roadScore', () => {
   });
 
   it('is gray when the driven distance is below the minimum', () => {
-    expect(roadScore({ devices: 3, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 })).toBeNull();
-    expect(roadScore({ devices: 3, distanceM: MIN_SEGMENT_M, hazards: 0, hardHits: 0 })).toBe(100);
+    expect(roadScore({ devices: 5, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 })).toBeNull();
+    expect(roadScore({ devices: 5, distanceM: MIN_SEGMENT_M, hazards: 0, hardHits: 0 })).toBe(100);
   });
 });
 
 describe('roadCellFeatures', () => {
   it('shows low-distance cells in gray without inventing cells that have no aggregate', () => {
     const features = roadCellFeatures([
-      { latIdx: 4000, lonIdx: -7501, devices: 2, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 },
+      { latIdx: 4000, lonIdx: -7501, devices: 5, distanceM: MIN_SEGMENT_M - 1, hazards: 0, hardHits: 0 },
     ]).features;
 
     expect(features).toHaveLength(1);

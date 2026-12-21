@@ -303,7 +303,7 @@ export function validateSegmentRequest(input: unknown): ValidationResult<Segment
     if (cellError) return { error: cellError };
     const ranges: [string, number, number][] = [
       ["latIdx", -9000, 9000], ["lonIdx", -18000, 18000],
-      ["distanceM", 0, SEGMENT_DISTANCE_MAX_M], ["hazards", 0, SEGMENT_COUNT_MAX], ["hardHits", 0, SEGMENT_COUNT_MAX]
+      ["distanceM", 1, SEGMENT_DISTANCE_MAX_M], ["hazards", 0, SEGMENT_COUNT_MAX], ["hardHits", 0, SEGMENT_COUNT_MAX]
     ];
     for (const [field, min, max] of ranges) {
       const v = cell[field];
