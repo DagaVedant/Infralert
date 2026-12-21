@@ -607,6 +607,10 @@ export const es: Strings = {
     sensorsMotion: 'solo movimiento',
     sensorsCamera: 'solo cámara',
     upload: (n: number) => `Subir ${n} evento${n === 1 ? '' : 's'} conservado${n === 1 ? '' : 's'}`,
+    uploadPasses: (n: number) => `Enviar ${n} ${n === 1 ? 'revisión de peligro' : 'revisiones de peligros'}`,
+    passesNote: 'En este viaje pasaste sobre peligros conocidos. Enviarlo ayuda al mapa a notar las reparaciones. Tu ruta no se envía.',
+    passesUploaded: 'Revisiones de peligros enviadas',
+    passesQueued: 'Revisiones de peligros guardadas. Se subirán cuando vuelvas a estar en línea.',
     uploading: 'Subiendo',
     uploaded: (n: number) => `${n} evento${n === 1 ? '' : 's'} subido${n === 1 ? '' : 's'}`,
     queued: (n: number) =>

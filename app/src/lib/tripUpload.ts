@@ -2,6 +2,7 @@ import type { PhotoMeta } from '../../../packages/core/api.ts';
 import type { Trip, TripEvent, VehicleType } from '../data/types';
 import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } from './backend';
 import { getPhoto, uploadPhotos } from './hazardPhotos';
+import { ingestPasses, type IngestPassBody } from './passes';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
 
@@ -59,7 +60,7 @@ export type IngestBody = {
     pausedS: number;
   };
   events: IngestEventBody[];
-  passes: never[];
+  passes: IngestPassBody[];
 };
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -142,7 +143,7 @@ export function buildIngestBody(trip: Trip, keptIds: Set<string>): IngestBody {
       .filter((event) => keptIds.has(event.id))
       .map(toIngestEvent)
       .filter((event): event is IngestEventBody => event !== null),
-    passes: [],
+    passes: ingestPasses(trip, (event) => keptIds.has(event.id)),
   };
 }
 
@@ -206,7 +207,7 @@ export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'qu
 
 /** Sends now when possible; otherwise keeps the body and sends it when back online. */
 export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {
-  if (tripBody.events.length === 0) return { status: 'sent', accepted: 0 };
+  if (tripBody.events.length === 0 && tripBody.passes.length === 0) return { status: 'sent', accepted: 0 };
   const body = await withPhotos(tripBody);
   if (!backendConfigured || !navigator.onLine) {
     writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);

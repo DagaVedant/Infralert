@@ -224,12 +224,15 @@ export function validateIngestRequest(input: unknown, now = Date.now()): Validat
       return { error: `trip.${field} must be a non-negative integer` };
     }
   }
-  if (!Array.isArray(input.events) || input.events.length < PARAMS.eventBatchMin ||
-      input.events.length > PARAMS.eventBatchMax) {
-    return { error: `events must contain ${PARAMS.eventBatchMin} to ${PARAMS.eventBatchMax} items` };
+  if (!Array.isArray(input.events) || input.events.length > PARAMS.eventBatchMax) {
+    return { error: `events must contain 0 to ${PARAMS.eventBatchMax} items` };
   }
   if (!Array.isArray(input.passes) || input.passes.length > PARAMS.passBatchMax) {
     return { error: `passes must contain 0 to ${PARAMS.passBatchMax} items` };
+  }
+  // a drive with no hits still says which hazards it passed (spec 11.7)
+  if (input.events.length === 0 && input.passes.length === 0) {
+    return { error: "events or passes must contain at least 1 item" };
   }
   const events: IngestEvent[] = [];
   for (let i = 0; i < input.events.length; i++) {

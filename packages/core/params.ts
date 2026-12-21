@@ -1,5 +1,4 @@
 export const PARAMS = {
-  eventBatchMin: 1,
   eventBatchMax: 500,
   passBatchMax: 2000,
   eventFutureToleranceMs: 5 * 60 * 1000,

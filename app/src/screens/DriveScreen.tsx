@@ -15,7 +15,7 @@ import { lightingFromLuma, mountProblem, type Lighting, type MountProblem } from
 import { driveQualityStrings } from './driveQuality.strings';
 import { Trace } from '../components/Trace';
 import { liveTrace, trips } from '../data/mock';
-import type { Trip, TripEvent } from '../data/types';
+import type { HazardPass, Trip, TripEvent } from '../data/types';
 import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
@@ -29,6 +29,7 @@ import { ImuDetector } from '../../../packages/core/detector.ts';
 import { pairEvents, tripEventFromImu } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
+import { PassTracker } from '../lib/passes';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
 import { useRainWarning } from '../lib/weather';
 import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
@@ -89,6 +90,7 @@ function makeTripSnapshot(
   distanceM: number,
   mountShifts = 0,
   segmentM: Record<string, number> = {},
+  passes: HazardPass[] = [],
 ): Trip {
   return {
     id,
@@ -101,7 +103,8 @@ function makeTripSnapshot(
     paused_s: 0,
     duration_s: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)),
     events: [...events],
-    passes: 0,
+    passes: passes.length,
+    hazard_passes: passes,
     distance_m: Math.round(distanceM),
     segment_m: { ...segmentM },
   };
@@ -188,6 +191,7 @@ export function DriveScreen() {
   const headingRef = useRef<number | null>(null);
   const lastFixRef = useRef<{ lat: number; lon: number } | null>(null);
   const alerterRef = useRef(new HazardAlerter());
+  const passesRef = useRef(new PassTracker());
   const speechRef = useRef<SpeechQueue | null>(null);
   const hazardsRef = useRef<Hazard[]>([]);
   const raining = useRainWarning(() => currentLocationRef.current, !demoMode);
@@ -244,6 +248,7 @@ export function DriveScreen() {
           distanceRef.current,
           detectorRef.current?.gravity.mountShifts ?? 0,
           segmentMRef.current,
+          passesRef.current.passes(),
         ),
       );
     } catch {
@@ -319,6 +324,7 @@ export function DriveScreen() {
       headingRef.current = null;
     }
     if (phaseRef.current !== 'watching') return;
+    passesRef.current.update(here, Date.now(), headingRef.current, speedKmh, hazardsRef.current);
     const alerts = alerterRef.current.check(here, headingRef.current, speedKmh, hazardsRef.current, getVehicleType());
     if (alerts[0]) showHazardAlert(alerts[0].hazard, alerts[0].distanceM);
   }, [showHazardAlert]);
@@ -620,6 +626,7 @@ export function DriveScreen() {
       headingRef.current = null;
       lastFixRef.current = null;
       alerterRef.current.reset();
+      passesRef.current.reset();
       setMotionSamples([]);
       setCameraDetection(null);
       setMotionAvailable(false);

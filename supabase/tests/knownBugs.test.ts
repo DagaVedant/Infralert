@@ -95,7 +95,7 @@ describe("limits", () => {
   });
 
   // the phone needs this to say "I drove past and felt nothing", which is how a hazard gets fixed
-  bug("B1: accepts a trip with clean passes and no events", () => {
+  it("B1: accepts a trip with clean passes and no events", () => {
     const result = validateIngestRequest({
       trip: {
         id: "trip-1", startedAt: new Date().toISOString(), vehicle: "car", vehicleType: "sedan",
