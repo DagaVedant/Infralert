@@ -791,8 +791,12 @@ export function DriveScreen() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return;
+      if (e.code !== 'Space' || (phase !== 'watching' && phase !== 'paused')) return;
+      // a focused button keeps its own Space press, except the one that is held to stop
+      const button = e.target instanceof Element ? e.target.closest('button, a') : null;
+      if (button && (passenger || !button.classList.contains('hold-stop'))) return;
       e.preventDefault();
+      if (e.repeat) return;
       startHold();
     };
     const onKeyUp = (e: KeyboardEvent) => {
@@ -805,7 +809,7 @@ export function DriveScreen() {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
     };
-  }, [startHold, clearHold]);
+  }, [phase, passenger, startHold, clearHold]);
 
   const closeDrive = () => {
     if (!demoMode) persistCurrentTrip();

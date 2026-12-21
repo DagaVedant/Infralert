@@ -45,7 +45,7 @@ describe('buttons that do nothing', () => {
 
 describe('Drive', () => {
   // the screen swallows every Space press for its hold-to-stop shortcut, whatever has focus
-  bug('U6: Space presses the focused Start drive button', async () => {
+  it('U6: Space presses the focused Start drive button', async () => {
     await open('/drive');
     const start = await screen.findByRole('button', { name: 'Start drive' });
     start.focus();
