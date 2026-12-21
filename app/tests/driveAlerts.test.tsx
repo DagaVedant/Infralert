@@ -57,6 +57,16 @@ async function driveNorth() {
   });
 }
 
+it('saves a bike trip as a bike', async () => {
+  localStorage.setItem('infralert.vehicle.type', 'bike');
+  backend.fetchHazards.mockResolvedValue([]);
+  await driveNorth();
+  fireEvent.keyDown(window, { code: 'Space' });
+  await screen.findByRole('heading', { name: strings.drive.summaryTitle }, { timeout: 3000 });
+  const key = Object.keys(localStorage).find((k) => k.startsWith('infralert.drive.trip.'))!;
+  expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ vehicle: 'bike', vehicle_type: 'bike' });
+});
+
 describe('hazard alerts while driving', () => {
   it('names the lane when devices agree on one', async () => {
     backend.fetchHazards.mockResolvedValue([hazard('1', 40.0005, { lane: 'right' })]);

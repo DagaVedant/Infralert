@@ -92,11 +92,12 @@ function makeTripSnapshot(
   segmentM: Record<string, number> = {},
   passes: HazardPass[] = [],
 ): Trip {
+  const vehicleType = getVehicleType();
   return {
     id,
     started_at: new Date(startedAt).toISOString(),
-    vehicle: 'car',
-    vehicle_type: getVehicleType(),
+    vehicle: vehicleType === 'bike' ? 'bike' : 'car',
+    vehicle_type: vehicleType,
     imu_active: motionActive,
     camera_active: true,
     mount_shifts: mountShifts,
