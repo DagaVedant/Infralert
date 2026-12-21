@@ -50,7 +50,11 @@ const routeReply = {
 const spoken: string[] = [];
 let watcher: PositionCallback | null = null;
 let firstFixFails = false;
-const watchPosition = vi.fn((ok: PositionCallback) => { watcher = ok; return 1; });
+const watchPosition = vi.fn((ok: PositionCallback, fail?: PositionErrorCallback) => {
+  watcher = ok;
+  if (firstFixFails) fail?.({ code: 3, message: 'timeout' } as GeolocationPositionError);
+  return 1;
+});
 
 function fix(latitude: number, longitude = -75) {
   act(() => watcher?.({ coords: { latitude, longitude, speed: 11, heading: 0, accuracy: 5 } } as GeolocationPosition));
@@ -119,10 +123,13 @@ describe('Drive', () => {
   });
 
   // one slow first fix (over 10 s, common indoors or in a garage) and the whole drive has no location
-  bug('B4: keeps trying the GPS when the first fix times out', async () => {
+  it('B4: keeps trying the GPS when the first fix times out', async () => {
     firstFixFails = true;
     await startDrive();
     expect(watchPosition).toHaveBeenCalledOnce();
+    expect(screen.queryByText(strings.drive.sensorNoticeBody(strings.drive.sensorMotionAndLocation))).toBeTruthy();
+    fix(40);
+    expect(screen.queryByText(strings.drive.sensorNoticeBody(strings.drive.sensorMotion))).toBeTruthy();
   });
 });
 
@@ -133,14 +140,14 @@ describe('Navigate', () => {
     await waitFor(() => expect(spoken).toContain(strings.navigate.arrivedSpoken));
   });
 
-  bug('B9: does not say you have arrived when you are 5 km past the end', async () => {
+  it('B9: does not say you have arrived when you are 5 km past the end', async () => {
     await startGuidance();
     fix(40.055);
     await act(() => new Promise((done) => setTimeout(done, 100)));
     expect(spoken).not.toContain(strings.navigate.arrivedSpoken);
   });
 
-  bug('B10: stays silent when Spoken alerts is off', async () => {
+  it('B10: stays silent when Spoken alerts is off', async () => {
     saveSettings({ spokenAlerts: false });
     await startGuidance();
     fix(40.004);
@@ -148,7 +155,7 @@ describe('Navigate', () => {
     expect(spoken).toEqual([]);
   });
 
-  bug('B10: speaks feet or miles when Imperial is chosen', async () => {
+  it('B10: speaks feet or miles when Imperial is chosen', async () => {
     saveSettings({ distanceUnit: 'imperial' });
     await startGuidance();
     fix(40.004);
@@ -157,8 +164,33 @@ describe('Navigate', () => {
   });
 });
 
+describe('Navigate reroute', () => {
+  it('B25: a reroute that arrives after guidance ended does not save the route again', async () => {
+    await startGuidance();
+    let answer: (response: Response) => void = () => undefined;
+    vi.mocked(fetch).mockReturnValue(new Promise((done) => { answer = done; }));
+    for (let i = 0; i < 3; i += 1) fix(40.002, -74.99);
+    await waitFor(() => expect(spoken).toContain(strings.navigate.recalculating));
+    cleanup();
+    localStorage.removeItem('infralert.nav.route');
+    answer(new Response(JSON.stringify(routeReply)));
+    await new Promise((done) => setTimeout(done, 100));
+    expect(localStorage.getItem('infralert.nav.route')).toBeNull();
+  });
+});
+
 describe('Map', () => {
-  bug('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
+  it('U2: searching for a place that does not exist says so', async () => {
+    show('/map', <MapScreen />);
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ features: [] })));
+    const box = screen.getByRole('searchbox');
+    fireEvent.change(box, { target: { value: 'Nowhere Street' } });
+    fireEvent.submit(box);
+    expect(await screen.findByText(strings.navigate.noResults)).toBeTruthy();
+    expect(String(vi.mocked(fetch).mock.calls.at(-1)?.[0])).toContain('Nowhere%20Street');
+  });
+
+  it('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
     show('/map', <MapScreen />);
     act(() => mapEvents.get('style.load')?.());
     if (!screen.queryByRole('button', { name: strings.map.myLocation })) throw new Error('setup: no map buttons');

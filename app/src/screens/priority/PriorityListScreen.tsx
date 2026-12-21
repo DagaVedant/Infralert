@@ -13,7 +13,8 @@ import { hazards as demoHazards, sampleFixedDays } from '../../data/mock';
 import type { Hazard, Severity } from '../../data/types';
 import { backendConfigured, fetchCrewPhotos, fetchFixedDays, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
-import { formatRelativeDate } from '../../lib/format';
+import { formatDistance, formatRadius, formatRelativeDate } from '../../lib/format';
+import { formatRouteDistance } from '../../lib/navigation/format';
 import type { LatLon } from '../../lib/geo';
 import {
   crewStats,
@@ -229,7 +230,7 @@ export function PriorityListScreen() {
                     aria-pressed={area === value}
                     onClick={() => pickArea(value)}
                   >
-                    {value === 'all' ? p.allAreas : p.within(value)}
+                    {value === 'all' ? p.allAreas : p.within(formatRadius(value))}
                   </button>
                 ))}
               </div>
@@ -278,8 +279,8 @@ export function PriorityListScreen() {
                             <span key={reason.kind} className="priority-reason">
                               <br />
                               {reason.kind === 'school'
-                                ? p.reasonSchool(reason.distanceM)
-                                : p.reasonBikeLane(reason.distanceM)}
+                                ? p.reasonSchool(formatDistance(reason.distanceM))
+                                : p.reasonBikeLane(formatDistance(reason.distanceM))}
                             </span>
                           ))}
                           {photos[hazard.id] ? (
@@ -317,7 +318,7 @@ export function PriorityListScreen() {
             {route ? (
               <>
                 <p className="priority-count">{p.routeTitle}</p>
-                <p className="priority-note">{p.routeNote(route.order.length, route.lengthM / 1000, here !== null)}</p>
+                <p className="priority-note">{p.routeNote(route.order.length, formatRouteDistance(route.lengthM), here !== null)}</p>
                 <Group>
                   {route.order.map((index, stop) => {
                     const { hazard, rank } = rows[index]!;

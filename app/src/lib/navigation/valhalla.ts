@@ -46,6 +46,7 @@ type ValhallaManeuver = {
 type ValhallaTrip = {
   legs?: { shape?: string; maneuvers?: ValhallaManeuver[] }[];
   summary?: { time?: number; length?: number };
+  units?: string;
 };
 
 type ValhallaResponse = {
@@ -70,6 +71,8 @@ export function cumulativeDistances(points: LatLon[]): number[] {
 export function routeFromTrip(trip: ValhallaTrip, id: string): Route | null {
   const points: LatLon[] = [];
   const maneuvers: Maneuver[] = [];
+  // the lengths come in the unit the spoken instructions use
+  const unitM = trip.units === 'miles' ? 1609.344 : 1000;
   for (const leg of trip.legs ?? []) {
     if (!leg.shape) continue;
     const offset = points.length === 0 ? 0 : points.length - 1;
@@ -82,7 +85,7 @@ export function routeFromTrip(trip: ValhallaTrip, id: string): Route | null {
         verbal: m.verbal_pre_transition_instruction ?? m.instruction ?? '',
         streetNames: m.street_names ?? [],
         beginIndex: (m.begin_shape_index ?? 0) + offset,
-        lengthM: (m.length ?? 0) * 1000,
+        lengthM: (m.length ?? 0) * unitM,
         timeS: m.time ?? 0,
       });
     }
@@ -93,7 +96,7 @@ export function routeFromTrip(trip: ValhallaTrip, id: string): Route | null {
     id,
     points,
     cumulativeM,
-    distanceM: trip.summary?.length !== undefined ? trip.summary.length * 1000 : cumulativeM[cumulativeM.length - 1]!,
+    distanceM: trip.summary?.length !== undefined ? trip.summary.length * unitM : cumulativeM[cumulativeM.length - 1]!,
     durationS: trip.summary?.time ?? 0,
     maneuvers,
   };
@@ -117,12 +120,13 @@ export async function fetchRoutes(
 ): Promise<Route[]> {
   const start: Record<string, number> = { lat: from.lat, lon: from.lon };
   if (options.heading !== undefined && options.heading !== null) start.heading = Math.round(options.heading);
+  const units = getSettings().distanceUnit === 'imperial' ? 'miles' : 'kilometers';
   const request = {
     locations: [start, { lat: to.lat, lon: to.lon }],
     costing: costingFor(vehicle),
     alternates: options.alternates ?? 2,
-    units: 'kilometers',
-    directions_options: { units: 'kilometers', language: LANGUAGE_TAG[getSettings().language] },
+    units,
+    directions_options: { units, language: LANGUAGE_TAG[getSettings().language] },
   };
   const controller = new AbortController();
   const timer = globalThis.setTimeout(() => controller.abort(), TIMEOUT_MS);

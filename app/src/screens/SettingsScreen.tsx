@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { Dialog } from '../components/Dialog';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
@@ -27,6 +28,7 @@ import { confirmAge, forgetAccountSync } from '../lib/accountSync';
 import { clearPhotos } from '../lib/hazardPhotos';
 import { formatNumber } from '../lib/format';
 import { isEmpty, isError, isLive, isLoading, isOffline, useDemoState } from '../lib/demoState';
+import { clearLocalKeys } from '../lib/clearLocalKeys';
 import { clearLocalTrips } from '../lib/localDriveTrips';
 import { clearReportStorage } from '../lib/reportQueue';
 import { clearAllTripClips } from '../lib/tripClips';
@@ -43,15 +45,20 @@ import { strings } from '../strings';
 import './SettingsScreen.css';
 
 async function clearLocalDriveData(): Promise<void> {
-  clearLocalTrips();
-  clearIncidents();
-  clearTripOutbox();
-  clearHazardCache();
-  clearVotes();
-  await clearRuns().catch(() => undefined);
-  await clearAllTripClips();
-  await clearPhotos();
-  forgetAccountSync();
+  try {
+    clearLocalTrips();
+    clearIncidents();
+    clearTripOutbox();
+    clearHazardCache();
+    clearVotes();
+    await clearRuns().catch(() => undefined);
+    await clearAllTripClips();
+    await clearPhotos();
+    forgetAccountSync();
+  } finally {
+    // saved routes, looked-up places and road names, the vehicle and unsent reports
+    clearLocalKeys();
+  }
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -158,10 +165,6 @@ export function SettingsScreen() {
       <div className="screen settings-screen">
         <AppBar title={strings.settings.title} centerTitle />
         <div className="screen-scroll">
-          <Banner variant="error">
-            <strong>{strings.settings.errorTitle}</strong>
-            <div>{strings.settings.errorBody}</div>
-          </Banner>
           <EmptyState
             icon="error"
             title={strings.settings.errorTitle}
@@ -453,7 +456,6 @@ export function SettingsScreen() {
           <button
             type="button"
             className="row"
-            role="listitem"
             aria-expanded={photoCreditsOpen}
             onClick={() => setPhotoCreditsOpen((open) => !open)}
           >
@@ -466,7 +468,6 @@ export function SettingsScreen() {
           </button>
           {photoCreditsOpen ? (
             <div
-              role="listitem"
               style={{
                 padding: '0 var(--s4) var(--s3)',
                 font: 'var(--t-foot)',
@@ -497,11 +498,10 @@ export function SettingsScreen() {
       </div>
 
       {vehicleOpen ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-vehicle-title"
+          labelledBy="settings-vehicle-title"
+          onClose={() => setVehicleOpen(false)}
         >
           <div className="settings-sheet__panel">
             <h2 id="settings-vehicle-title" className="settings-sheet__title">
@@ -528,15 +528,14 @@ export function SettingsScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
 
       {signInOpen ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-signin-title"
+          labelledBy="settings-signin-title"
+          onClose={() => setSignInOpen(false)}
         >
           <form
             className="settings-sheet__panel"
@@ -598,15 +597,14 @@ export function SettingsScreen() {
               </Button>
             </div>
           </form>
-        </div>
+        </Dialog>
       ) : null}
 
       {confirmDelete ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-delete-title"
+          labelledBy="settings-delete-title"
+          onClose={() => setConfirmDelete(false)}
         >
           <div className="settings-sheet__panel">
             <h2 id="settings-delete-title" className="settings-sheet__title">
@@ -623,7 +621,10 @@ export function SettingsScreen() {
                   setDeleteError(null);
                   if (!backendConfigured) {
                     clearLocalDriveData().then(() => {
-                      setDeleteError(strings.common.backendUnavailableBody);
+                      setVehicle(getVehicleType());
+                      // everything there is lives on this phone, so nothing is left to delete
+                      setConfirmDelete(false);
+                      setToast(strings.settings.deleteSuccess);
                     }).catch((error: unknown) => {
                       setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
                     }).finally(() => setDeleting(false));
@@ -632,6 +633,7 @@ export function SettingsScreen() {
                   deleteMyData().then(async () => {
                     clearReportStorage();
                     await clearLocalDriveData();
+                    setVehicle(getVehicleType());
                     setConfirmDelete(false);
                     setToast(strings.settings.deleteSuccess);
                   }).catch((error: unknown) => {
@@ -646,7 +648,7 @@ export function SettingsScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

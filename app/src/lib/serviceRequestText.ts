@@ -1,3 +1,4 @@
+import { localDay } from './format';
 import type { Hazard } from '../data/types';
 
 const categoryNames: Record<Hazard['category'], string> = {
@@ -20,7 +21,7 @@ export function buildServiceRequestText(hazard: RequestHazard): string {
   }
   if (hazard.severity) lines.push(`Severity: ${hazard.severity}`);
   const first = new Date(hazard.first_seen);
-  if (!Number.isNaN(first.getTime())) lines.push(`First seen: ${first.toISOString().slice(0, 10)}`);
+  if (!Number.isNaN(first.getTime())) lines.push(`First seen: ${localDay(first)}`);
   lines.push('Reported with Infralert. Please inspect and repair.');
   return lines.join('\n');
 }

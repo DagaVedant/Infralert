@@ -1,4 +1,5 @@
 import { generateImuSamples } from '../lib/prng';
+import { strings } from '../strings';
 import { sampleHazards } from './sampleHazards';
 import type {
   Hazard,
@@ -29,10 +30,10 @@ export const hazards: Hazard[] = [
     confirmed_at: '2025-12-01T11:00:00Z',
     status_note: null,
     ai_verified: true,
-    title: 'Pothole on Ridge Rd',
+    title: strings.hazard.titleAt(strings.category.pothole, 'on', 'Ridge Rd'),
     distance_m: 120,
-    merge_history: 'Merged from 2 nearby reports',
-    photo_label: 'pothole 0.82',
+    merge_history: strings.hazard.mergedFrom(2),
+    photo_label: `${strings.category.pothole.toLowerCase()} 0.82`,
     detection_box: { x: 88, y: 38, w: 128, h: 80 },
   },
   {
@@ -52,9 +53,9 @@ export const hazards: Hazard[] = [
     first_seen: '2025-11-10T08:00:00Z',
     last_seen: '2025-12-02T14:30:00Z',
     confirmed_at: '2025-11-18T10:00:00Z',
-    status_note: '5 clean passes',
+    status_note: strings.hazard.cleanPasses(5),
     ai_verified: true,
-    title: 'Crack on Alma St',
+    title: strings.hazard.titleAt(strings.category.crack, 'on', 'Alma St'),
     distance_m: 340,
   },
   {
@@ -76,7 +77,7 @@ export const hazards: Hazard[] = [
     confirmed_at: null,
     status_note: null,
     ai_verified: true,
-    title: 'Pothole near Embarcadero',
+    title: strings.hazard.titleAt(strings.category.pothole, 'near', 'Embarcadero'),
     distance_m: 410,
     mine: true,
   },
@@ -97,9 +98,9 @@ export const hazards: Hazard[] = [
     first_seen: '2025-12-06T07:15:00Z',
     last_seen: '2025-12-08T07:50:00Z',
     confirmed_at: '2025-12-07T12:00:00Z',
-    status_note: 'community reported, not AI verified',
+    status_note: strings.hazard.notVerified,
     ai_verified: false,
-    title: 'Debris on El Camino',
+    title: strings.hazard.titleAt(strings.category.debris, 'on', 'El Camino'),
     distance_m: 280,
   },
   {
@@ -121,7 +122,7 @@ export const hazards: Hazard[] = [
     confirmed_at: '2025-11-25T09:00:00Z',
     status_note: null,
     ai_verified: true,
-    title: 'Pothole on University Ave',
+    title: strings.hazard.titleAt(strings.category.pothole, 'on', 'University Ave'),
     distance_m: 520,
   },
   {
@@ -141,9 +142,9 @@ export const hazards: Hazard[] = [
     first_seen: '2025-12-05T06:00:00Z',
     last_seen: '2025-12-08T08:20:00Z',
     confirmed_at: '2025-12-06T10:00:00Z',
-    status_note: 'community reported, not AI verified',
+    status_note: strings.hazard.notVerified,
     ai_verified: false,
-    title: 'Signal at Middlefield',
+    title: strings.hazard.titleAt(strings.category.signal, 'at', 'Middlefield'),
     distance_m: 610,
   },
   {
@@ -153,8 +154,8 @@ export const hazards: Hazard[] = [
     lon: PA.lon + 0.0005,
     heading: 220,
     status: 'confirmed',
-    score: 0.66,
-    score_parts: { model: 0.55, crowd: 0.58, shape: 0.8, recency: 0.9 },
+    score: 0.73,
+    score_parts: { model: 0.74, crowd: 0.58, shape: 0.8, recency: 0.9 },
     severity: 'low',
     severity_score: 32,
     trips: 3,
@@ -165,7 +166,7 @@ export const hazards: Hazard[] = [
     confirmed_at: '2025-12-02T08:00:00Z',
     status_note: null,
     ai_verified: true,
-    title: 'Pothole on Forest Ave',
+    title: strings.hazard.titleAt(strings.category.pothole, 'on', 'Forest Ave'),
     distance_m: 80,
   },
   {
@@ -185,9 +186,9 @@ export const hazards: Hazard[] = [
     first_seen: '2025-12-08T05:30:00Z',
     last_seen: '2025-12-08T06:10:00Z',
     confirmed_at: '2025-12-08T06:00:00Z',
-    status_note: 'community reported, not AI verified',
+    status_note: strings.hazard.notVerified,
     ai_verified: false,
-    title: 'Animal on Page Mill',
+    title: strings.hazard.titleAt(strings.category.animal, 'on', 'Page Mill'),
     distance_m: 740,
   },
   ...sampleHazards,
@@ -340,7 +341,7 @@ export const manualReports: ManualReport[] = [
     lon: PA.lon + 0.002,
     notes: 'Stuck red light',
     updated_at: '2025-12-06T09:00:00Z',
-    error: 'Network timed out',
+    error: strings.reports.errorTimedOut,
   },
 ];
 
@@ -421,27 +422,27 @@ export const settingsSnapshot: SettingsSnapshot = {
 export const dismissedHazards: DismissedHazard[] = [
   {
     id: 'dh1',
-    title: 'Pothole on Sand Hill',
+    title: strings.hazard.titleAt(strings.category.pothole, 'on', 'Sand Hill'),
     category: 'pothole',
     severity: 'low',
     dismissed_at: '2025-12-07T15:20:00Z',
-    reason: 'Not a pothole vote',
+    reason: strings.moderator.sampleReasons.vote,
   },
   {
     id: 'dh2',
-    title: 'Crack near California Ave',
+    title: strings.hazard.titleAt(strings.category.crack, 'near', 'California Ave'),
     category: 'crack',
     severity: 'medium',
     dismissed_at: '2025-12-06T11:05:00Z',
-    reason: 'Duplicate of h2',
+    reason: strings.moderator.sampleReasons.duplicate,
   },
   {
     id: 'dh3',
-    title: 'Debris on Page Mill',
+    title: strings.hazard.titleAt(strings.category.debris, 'on', 'Page Mill'),
     category: 'debris',
     severity: 'low',
     dismissed_at: '2025-12-05T09:40:00Z',
-    reason: 'Already cleared',
+    reason: strings.moderator.sampleReasons.cleared,
   },
 ];
 
@@ -553,12 +554,12 @@ const replayRuns: ReplayRun[] = [
     frames: [
       {
         t: 1.1,
-        label: 'pothole 0.82',
+        label: `${strings.category.pothole.toLowerCase()} 0.82`,
         box: { x: 188, y: 88, w: 58, h: 44 },
       },
       {
         t: 3.7,
-        label: 'crack 0.55',
+        label: `${strings.category.crack.toLowerCase()} 0.55`,
         box: { x: 120, y: 96, w: 70, h: 36 },
       },
     ],
@@ -574,7 +575,7 @@ const replayRuns: ReplayRun[] = [
     frames: [
       {
         t: 1.1,
-        label: 'pothole 0.82',
+        label: `${strings.category.pothole.toLowerCase()} 0.82`,
         box: { x: 188, y: 88, w: 58, h: 44 },
       },
     ],
@@ -672,7 +673,7 @@ export const driveOutboxItems: DriveOutboxItem[] = [
     severity: 'medium',
     state: 'failed',
     updated_at: '2025-12-07T08:40:00Z',
-    error: 'Upload rejected',
+    error: strings.reports.errorRejected,
   },
 ];
 

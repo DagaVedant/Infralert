@@ -1,12 +1,13 @@
 import { AppBar } from '../../components/AppBar';
+import { PageTitle } from '../../components/PageTitle';
 import { strings } from '../../strings';
 
 export function TermsOfUseScreen() {
   return (
     <div className="screen">
       <AppBar showBack />
-      <div className="screen-scroll" style={{ padding: 'var(--s4)', display: 'grid', gap: 'var(--s3)' }}>
-        <h1>{strings.legal.termsTitle}</h1>
+      <div className="screen-scroll">
+        <PageTitle>{strings.legal.termsTitle}</PageTitle>
         {strings.legal.termsParagraphs.map((p) => (
           <p key={p}>{p}</p>
         ))}

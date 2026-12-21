@@ -60,6 +60,8 @@ export interface Hazard {
   status_note: string | null;
   ai_verified: boolean;
   title: string;
+  /** The lane at least 2 devices agree on (spec 30.1). Null when they do not. */
+  lane?: 'left' | 'middle' | 'right' | null;
   distance_m?: number;
   mine?: boolean;
   merge_history?: string;
@@ -107,6 +109,12 @@ export interface TripEvent {
   lane?: 'left' | 'middle' | 'right' | 'unknown' | null;
 }
 
+/** One drive over a known hazard. Stays on the phone until the trip is sent, without a position. */
+export interface HazardPass {
+  hazard_id: number;
+  passed_at: string;
+}
+
 export interface Trip {
   id: string;
   started_at: string;
@@ -119,6 +127,8 @@ export interface Trip {
   duration_s: number;
   events: TripEvent[];
   passes: number;
+  /** Known hazards driven over (spec 11.7). Older saved trips omit this. */
+  hazard_passes?: HazardPass[];
   /** Metres travelled. Older saved trips omit this. */
   distance_m?: number;
   /** Hard impacts. Older saved trips omit this and the review screen counts high-severity events. */

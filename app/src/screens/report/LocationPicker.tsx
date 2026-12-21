@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import { strings } from '../../strings';
+import { loadStreets } from '../../lib/mapStyle';
 
 type LocationPickerProps = {
   lat: number;
@@ -22,13 +23,13 @@ export function LocationPicker({ lat, lon, onMove, preserveDrawing = false }: Lo
 
     const map = new maplibregl.Map({
       container: mapRef.current,
-      style: 'https://tiles.openfreemap.org/styles/liberty',
       center: [lon, lat],
       zoom: 15,
       attributionControl: { compact: true },
       canvasContextAttributes: { preserveDrawingBuffer: preserveDrawing },
     });
     mapInstance.current = map;
+    loadStreets(map);
 
     const el = document.createElement('div');
     el.className = 'report-pin';

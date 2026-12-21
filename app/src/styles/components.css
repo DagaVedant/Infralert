@@ -531,6 +531,18 @@ button.row:hover {
   transform: translateX(20px);
 }
 
+/* Text box on a page */
+.text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--t-body);
+}
+
 /* Filter chips */
 .chip-row {
   display: flex;
@@ -558,6 +570,13 @@ button.row:hover {
   font-weight: 800;
 }
 
+.list-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s2);
+}
+
 /* Map filters */
 .map-search__filter {
   position: relative;
@@ -580,12 +599,8 @@ button.row:hover {
 }
 
 .map-road-legend {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  z-index: 5;
-  max-width: calc(100% - 32px);
-  margin: 0;
+  align-self: flex-start;
+  margin: auto 0 0;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--surface);
@@ -594,11 +609,9 @@ button.row:hover {
 }
 
 .map-filters {
-  position: absolute;
-  top: 68px;
-  left: 16px;
-  right: 16px;
-  z-index: 6;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   gap: var(--s1);
@@ -615,9 +628,20 @@ button.row:hover {
   padding-right: var(--s3);
 }
 
+.map-layers__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-right: var(--s3);
+  font: var(--t-sub);
+}
+
 /* Map screen */
 .map-screen {
   position: relative;
+  flex: none;
+  height: calc(100dvh - var(--tabbar-h));
   background: var(--bg);
 }
 
@@ -627,11 +651,6 @@ button.row:hover {
 }
 
 .map-search {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  right: 16px;
-  z-index: 5;
   display: flex;
   align-items: center;
   background: var(--surface);
@@ -645,35 +664,51 @@ button.row:hover {
 .map-search__label {
   flex: 1;
   font: var(--t-sub);
-  color: var(--muted);
+  color: var(--ink);
   padding: 3px 10px 0;
+  min-width: 0;
   min-height: 44px;
-  display: flex;
-  align-items: center;
+  border: none;
+  background: transparent;
 }
 
-.map-banner-slot {
-  position: absolute;
-  top: 12px;
-  left: 16px;
-  right: 16px;
-  z-index: 6;
+.map-search__label::placeholder {
+  color: var(--muted);
+}
+
+/* search, banner and buttons sit under each other, so none can cover another */
+.map-overlay {
+  position: relative;
+  flex: 1 0 auto;
+  margin: 12px 16px var(--s2);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  pointer-events: none;
+}
+
+.map-overlay > * {
+  pointer-events: auto;
+}
+
+.map-overlay > .map-overlay__tools {
+  display: grid;
+  align-items: start;
+  pointer-events: none;
+}
+
+/* an open panel lies over the buttons */
+.map-overlay__tools > * {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .map-top-controls {
-  position: absolute;
-  top: 68px;
-  left: 16px;
-  right: 16px;
-  z-index: 5;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   pointer-events: none;
-}
-
-.map-top-controls--below-search {
-  top: 76px;
 }
 
 .map-top-controls > * {
@@ -699,11 +734,12 @@ button.row:hover {
   box-shadow: 0 2px 10px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
+/* gives way and scrolls when the controls above need the room */
 .map-sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   z-index: 5;
   background: var(--surface);
   border: none;
@@ -711,6 +747,58 @@ button.row:hover {
   border-radius: 16px 16px 0 0;
   padding: 8px 16px 12px;
   box-shadow: 0 -4px 20px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+/* sideways, the sheet stands beside the controls */
+@media (orientation: landscape) and (max-height: 480px) {
+  .map-screen {
+    flex-direction: row;
+  }
+
+  .map-overlay {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .map-top-controls {
+    flex-direction: column;
+    gap: var(--s2);
+  }
+
+  .map-fabs {
+    flex-direction: row;
+  }
+
+  .map-sheet {
+    flex: 0 0 50%;
+    border-radius: 16px 0 0 0;
+  }
+}
+
+/* an open panel takes the room of the sheet, and scrolls when that is still too little */
+.map-screen:has(.map-filters) .map-sheet {
+  display: none;
+}
+
+.map-screen:has(.map-filters) :is(.map-overlay, .map-overlay__tools) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.map-overlay__tools:has(.map-filters) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.map-filters {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* its buttons stay in reach while the chips scroll */
+.map-filters__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--s2));
+  background: var(--surface);
 }
 
 .map-sheet__grab {
@@ -858,7 +946,7 @@ button.row:hover {
   gap: var(--s2);
 }
 
-.score-block__head h3 {
+.score-block__head h2 {
   font: var(--t-sub);
   font-weight: 800;
 }
@@ -882,12 +970,13 @@ button.row:hover {
 
 .vote-row {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
 }
 
 .vote-row .btn {
-  flex: 1;
-  padding: 0 6px;
+  flex: 1 0 auto;
+  padding: 0 var(--s3);
   white-space: nowrap;
 }
 
@@ -1031,12 +1120,42 @@ button.row:hover {
 
 .drive-notices {
   display: flex;
+  flex: none;
   flex-direction: column;
   gap: var(--s2);
 }
 
 .drive-notices:not(:empty) {
-  margin-top: var(--s2);
+  margin: var(--s2) 0 var(--s4);
+}
+
+/* below the close button when there is one */
+:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-close ~ .drive-notices {
+  top: calc(60px + var(--s3));
+}
+
+/* sideways, the camera takes the left half and everything else the right half */
+@media (orientation: landscape) and (max-height: 480px) {
+  .app-column:has(:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused)) {
+    max-width: none;
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-body {
+    padding-left: calc(50% + 20px);
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-view {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    margin: 0;
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-notices {
+    position: static;
+  }
 }
 
 .hazard-zone {
@@ -1045,6 +1164,11 @@ button.row:hover {
   left: var(--s3);
   right: var(--s3);
   z-index: 2;
+}
+
+.hazard-zone {
+  display: grid;
+  gap: var(--s2);
 }
 
 .hazard-zone > * {

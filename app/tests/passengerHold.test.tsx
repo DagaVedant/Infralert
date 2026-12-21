@@ -73,5 +73,8 @@ it('unlocks the screen only after a 3 s passenger hold', async () => {
   expect(screen.getByRole('button', { name: strings.drive.closeDrive })).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: strings.drive.stopTrip }));
   expect(screen.getByRole('heading', { name: strings.drive.summaryTitle })).toBeTruthy();
+  // nothing from the drive is left for a screen reader to find
+  expect(screen.queryByText(strings.drive.calibrating)).toBeNull();
+  expect(document.querySelector('[aria-live]')!.textContent).toBe(strings.drive.summaryTitle);
   vi.useRealTimers();
 });

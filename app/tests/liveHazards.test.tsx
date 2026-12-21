@@ -24,6 +24,7 @@ vi.mock('maplibre-gl', () => {
       return document.createElement('div');
     }
     flyTo() {}
+    setStyle() {}
     remove() {}
     off() {
       return this;
@@ -32,6 +33,7 @@ vi.mock('maplibre-gl', () => {
       return undefined;
     }
     addSource() {}
+    setLayoutProperty() {}
     addLayer() {}
     getZoom() {
       return 13;
@@ -143,6 +145,7 @@ describe('hazard list with real data', () => {
     await waitFor(() => expect(screen.getByText('Sorted by distance from you')).toBeTruthy());
     expect(hazardLinks()[0]!.getAttribute('href')).toBe(`/hazard/${near.id}`);
 
+    fireEvent.click(screen.getByRole('button', { name: 'Filter hazards' }));
     fireEvent.click(screen.getByRole('button', { name: 'Crack' }));
     expect(hazardLinks().length).toBeGreaterThan(0);
     expect(hazardLinks().every((row) => {

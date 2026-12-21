@@ -16,19 +16,24 @@ export const es: Strings = {
   },
 
   common: {
+    under: (distance: string) => `menos de ${distance}`,
     back: 'Volver',
     retry: 'Intentar de nuevo',
+    done: 'Listo',
     showList: 'Mostrar lista',
     offline: 'Sin conexión',
     emptyAction: 'Abrir el mapa',
     backendUnavailableTitle: 'Sin datos en vivo',
     backendUnavailableBody: 'Esta versión no tiene servidor. Abre la demo para ver datos de muestra.',
+    openDemo: 'Abrir la demo',
   },
 
   map: {
     search: 'Buscar en esta zona',
     filter: 'Filtrar peligros',
     layers: 'Capas del mapa',
+    layerHazards: 'Señales de peligro',
+    layerRoads: 'Suavidad de la vía',
     roadLegend: 'Verde más suave, rojo más áspero, gris sin datos.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
@@ -54,6 +59,9 @@ export const es: Strings = {
   },
 
   list: {
+    lastSeen: (when: string) => `visto ${when}`,
+    yours: 'tuyo',
+    days: (n: number) => `${n} días`,
     title: 'Peligros',
     emptyTitle: 'No hay peligros que coincidan',
     emptyBody: 'Quita un filtro o mueve el mapa para ver más.',
@@ -65,11 +73,24 @@ export const es: Strings = {
     filterSeverity: 'Gravedad',
     filterStatus: 'Estado',
     filterRecency: 'Antigüedad',
+    allTypes: 'Todos los tipos',
+    allSeverities: 'Cualquier gravedad',
+    allStatuses: 'Cualquier estado',
+    allDates: 'Cualquier fecha',
     sortDistance: 'Ordenado por distancia desde ti',
     noLocation: 'Activa la ubicación para ordenar por distancia desde ti.',
   },
 
   hazard: {
+    /** Text before, between and after the severity and the status. */
+    severityAndStatus: ['Gravedad ', ', estado ', ''],
+    severityOnly: (severity: string) => `Gravedad ${severity}`,
+    titleAt: (type: string, where: 'on' | 'near' | 'at', place: string) =>
+      `${type} ${where === 'near' ? 'cerca de' : 'en'} ${place}`,
+    mergedFrom: (n: number) => `Combinado de ${n} reporte${n === 1 ? '' : 's'} cercano${n === 1 ? '' : 's'}`,
+    cleanPasses: (n: number) => `${n} pasadas sin golpe`,
+    notRedetected: 'Sin nuevas detecciones',
+    notVerified: 'reportado por la comunidad, sin verificar por IA',
     share: 'Compartir peligro',
     requestNote: 'La app no contacta a la ciudad. Copia el texto y envíalo tú mismo.',
     requestCopy: 'Copiar texto para la ciudad',
@@ -157,7 +178,12 @@ export const es: Strings = {
     speed: 'velocidad',
     traceTitle: 'aceleración vertical, en vivo',
     ahead: (category: string, distance: string) => `${category} adelante, ${distance}`,
-    aheadSpoken: (category: string, meters: number) => `${category} adelante, ${meters} metros`,
+    aheadUnmeasured: (category: string) => `${category} adelante`,
+    /** The lane is said only when the hazard has an agreed one (spec 30.1). */
+    aheadSpoken: (category: string, distance: string, lane?: 'left' | 'middle' | 'right' | null) =>
+      lane
+        ? `${category} en el carril ${{ left: 'izquierdo', middle: 'central', right: 'derecho' }[lane]}, ${distance}`
+        : `${category} adelante, ${distance}`,
     jolt: (shape: 'pothole' | 'bump' | 'spike') =>
       shape === 'pothole' ? 'Bache registrado' : shape === 'bump' ? 'Resalto registrado' : 'Golpe fuerte registrado',
     imuSlowTitle: 'Sensor de movimiento demasiado lento',
@@ -167,7 +193,6 @@ export const es: Strings = {
     stopTrip: 'Detener viaje',
     holdToStop: 'Mantén para detener',
     holdProgress: 'Sigue manteniendo para detener el viaje',
-    holdDone: 'Deteniendo el viaje',
     reviewTrip: 'Revisar viaje',
     events: 'Eventos',
     passes: 'Pasadas',
@@ -219,8 +244,8 @@ export const es: Strings = {
     reviewNotesEmpty: 'Sin notas',
     destinationLine: 'Solo mapa de la comunidad. No se envía a ninguna ciudad ni agencia.',
     duplicateTitle: 'Hay un peligro similar cerca',
-    duplicateBody: (title: string) =>
-      `${title} está a menos de 25 m y es de la misma categoría. Elige cómo enviar este reporte.`,
+    duplicateBody: (title: string, distance: string) =>
+      `${title} está a menos de ${distance} y es de la misma categoría. Elige cómo enviar este reporte.`,
     duplicateDistance: (distance: string) => `A ${distance} de tu marcador. ¿Es el mismo?`,
     reviewSame: (title: string) => `Añadido a ${title} como un reporte más.`,
     reviewNewOrWorse: 'Enviado como un peligro nuevo o peor en este punto.',
@@ -250,6 +275,8 @@ export const es: Strings = {
   },
 
   reports: {
+    errorRejected: 'Envío rechazado',
+    errorTimedOut: 'La red tardó demasiado',
     title: 'Mis reportes',
     sampleTrip: 'Viaje de ejemplo',
     filterAll: 'Todos',
@@ -447,6 +474,7 @@ export const es: Strings = {
   },
 
   moderator: {
+    sampleReasons: { vote: 'Voto de que no es un bache', duplicate: 'Duplicado de h2', cleared: 'Ya se retiró' },
     title: 'Moderador',
     teamOnly: 'Cuenta del equipo',
     dismissedTitle: 'Peligros descartados',
@@ -469,7 +497,6 @@ export const es: Strings = {
     zoneCreated: 'Zona de característica creada.',
     zoneCreatedDemo: 'Zona añadida a los datos de muestra.',
     invalidZone: 'Escribe coordenadas válidas y elige un tipo de zona.',
-    unavailableTitle: 'Datos del moderador no disponibles',
     loadFailedTitle: 'No se pudieron cargar los datos del moderador',
     retry: 'Reintentar',
     demoBanner: 'El modo demo está activo. No se muestran datos reales del moderador.',
@@ -573,6 +600,8 @@ export const es: Strings = {
   },
 
   tripReview: {
+    bump: 'Resalto',
+    spike: 'Golpe brusco',
     title: 'Revisión del viaje',
     roadShare: 'Compartir suavidad de la vía',
     roadSharing: 'Compartiendo la suavidad de la vía...',
@@ -580,6 +609,8 @@ export const es: Strings = {
     roadShareError: 'No se pudo compartir la suavidad de la vía. Inténtalo cuando tengas conexión.',
     roadPrivacy: 'Solo sale de este teléfono una fila por celda del mapa, con distancia, número de eventos y número de golpes fuertes. Sin ruta, tiempos ni datos de movimiento.',
     share: 'Compartir viaje',
+    shareCopied: 'Resumen del viaje copiado. Pégalo para compartirlo.',
+    shareFailed: 'No se pudo compartir ni copiar el resumen del viaje.',
     subtitle: (events: number, minutes: number) => `${events} evento${events === 1 ? '' : 's'}, ${minutes} min`,
     playerLabel: 'Reproductor de clips de eventos',
     motionTrace: 'Traza de movimiento de este evento',
@@ -607,12 +638,18 @@ export const es: Strings = {
     sensorsMotion: 'solo movimiento',
     sensorsCamera: 'solo cámara',
     upload: (n: number) => `Subir ${n} evento${n === 1 ? '' : 's'} conservado${n === 1 ? '' : 's'}`,
+    uploadPasses: (n: number) => `Enviar ${n} ${n === 1 ? 'revisión de peligro' : 'revisiones de peligros'}`,
+    passesNote: 'En este viaje pasaste sobre peligros conocidos. Enviarlo ayuda al mapa a notar las reparaciones. Tu ruta no se envía.',
+    passesUploaded: 'Revisiones de peligros enviadas',
+    passesQueued: 'Revisiones de peligros guardadas. Se subirán cuando vuelvas a estar en línea.',
     uploading: 'Subiendo',
     uploaded: (n: number) => `${n} evento${n === 1 ? '' : 's'} subido${n === 1 ? '' : 's'}`,
     queued: (n: number) =>
       `${n} evento${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'}. Se subirán cuando vuelvas a estar en línea.`,
     uploadError: 'No se pudieron subir los eventos. Inténtalo de nuevo.',
     privacy: 'Los clips de eventos se quedan en este dispositivo y nunca se suben. Al subir eventos conservados no se incluyen los bytes del clip.',
+    missingTitle: 'Viaje no encontrado',
+    missingBody: 'No hay ningún viaje con esta dirección guardado en este teléfono.',
     emptyTitle: 'No hay eventos en este viaje',
     emptyBody: 'Vuelve al modo conducción para capturar otro viaje.',
     emptyAction: 'Abrir conducción',
@@ -682,7 +719,7 @@ export const es: Strings = {
     filterArea: 'Zona',
     allSeverities: 'Todas',
     allAreas: 'Todas las zonas',
-    within: (km: number) => `A menos de ${km} km de mí`,
+    within: (distance: string) => `A menos de ${distance} de mí`,
     locating: 'Buscando tu ubicación',
     locationFailed: 'Tu ubicación no está disponible, así que se muestran todas las zonas.',
     count: (shown: number, total: number) => `${shown} de ${total} peligros confirmados`,
@@ -697,10 +734,10 @@ export const es: Strings = {
       `${trips} viaje${trips === 1 ? '' : 's'}, visto por primera vez el ${firstSeen}`,
     roadLooking: 'Buscando la vía',
     roadUnknown: 'Vía desconocida',
-    reasonSchool: (metres: number) => `Cerca de una escuela, a ${metres} m`,
-    reasonBikeLane: (metres: number) => `Cerca de un carril bici, a ${metres} m`,
+    reasonSchool: (distance: string) => `Cerca de una escuela, a ${distance}`,
+    reasonBikeLane: (distance: string) => `Cerca de un carril bici, a ${distance}`,
     mapLink: 'Abrir mapa',
-    mapLinkLabel: (rank: number) => `Abrir peligro ${rank} en OpenStreetMap`,
+    mapLinkLabel: (rank: number) => `Abrir mapa ${rank} en OpenStreetMap, peligro ${rank}`,
     downloadCsv: 'Descargar CSV',
     downloadGeoJson: 'Descargar GeoJSON',
     roadNote: 'Los nombres de las vías vienen de Photon (komoot), que recibe las ubicaciones de los peligros, no la tuya.',
@@ -730,8 +767,8 @@ export const es: Strings = {
     routeShow: 'Planear ruta de la cuadrilla',
     routeHide: 'Ocultar ruta de la cuadrilla',
     routeTitle: 'Ruta sugerida para la cuadrilla',
-    routeNote: (stops: number, km: number, fromHere: boolean) =>
-      `${stops} paradas, unos ${km.toFixed(1)} km en línea recta, empezando ${fromHere ? 'en tu ubicación' : 'en el peligro más urgente'}. La distancia por carretera será mayor.`,
+    routeNote: (stops: number, distance: string, fromHere: boolean) =>
+      `${stops} paradas, unos ${distance} en línea recta, empezando ${fromHere ? 'en tu ubicación' : 'en el peligro más urgente'}. La distancia por carretera será mayor.`,
     routeStop: (stop: number, rank: number, category: string) => `Parada ${stop}, prioridad ${rank}, ${category}`,
   },
 
@@ -740,13 +777,12 @@ export const es: Strings = {
     intro:
       'Arrastra el marcador para elegir una zona y luego imprime un resumen de una página para llevarlo a una sesión del concejo.',
     radius: 'Radio',
-    within: (km: number) => `${km} km`,
     print: 'Imprimir informe',
     printHint: 'En el diálogo de impresión, elige Guardar como PDF para conservar una copia.',
     noHazards: 'Todavía no hay peligros confirmados que informar.',
     noHazardsBody: 'Los peligros confirmados aparecen aquí cuando la comunidad los confirma.',
     sheetTitle: 'Peligros viales en este vecindario',
-    area: (lat: string, lon: string, km: number) => `Centro del área ${lat}, ${lon}, a menos de ${km} km`,
+    area: (lat: string, lon: string, distance: string) => `Centro del área ${lat}, ${lon}, a menos de ${distance}`,
     generated: (date: string) => `Generado el ${date}`,
     simulated: 'Datos simulados',
     simulatedNotice: 'Esta página muestra datos de demo simulados. No son reportes reales.',
@@ -806,15 +842,18 @@ export const es: Strings = {
     done: 'Listo',
     holdToEnd: 'Mantén para terminar las indicaciones',
     screenOn: 'Mantén la pantalla encendida y el teléfono montado. Las indicaciones de giro se dicen en voz alta.',
+    screenOnSilent: 'Mantén la pantalla encendida y el teléfono montado. Las alertas habladas están desactivadas en Ajustes.',
     noTraffic: 'Sin tráfico en vivo, límites de velocidad ni guía de carriles.',
     privacyNote:
       'El texto de tu búsqueda va a Photon (komoot), y tu punto de salida y tu destino van al servidor de rutas Valhalla. Nunca se guardan en nuestro servidor.',
     simulated: 'Simulado',
     simulate: 'Simular este viaje',
     simulatedNote: 'Viaje simulado para la demo. La posición avanza por la ruta a 40 km/h.',
-    inDistance: (meters: number, instruction: string) =>
-      `En ${meters} metros, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
-    hazardSpoken: (category: string, meters: number) => `${category} adelante, ${meters} metros`,
+    spokenMeters: (n: number) => `${n} metros`,
+    spokenFeet: (n: number) => `${n} pies`,
+    spokenMiles: (n: string) => (n === '1.0' ? '1 milla' : `${n.replace('.', ',')} millas`),
+    inDistance: (distance: string, instruction: string) =>
+      `En ${distance}, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
     resume: (name: string) => `Reanudar indicaciones a ${name}`,
     destinationLabel: (name: string) => `A ${name}`,
   },
@@ -856,8 +895,7 @@ export const es: Strings = {
       bump: 'Subida y luego bajón (resalto)',
       spike: 'Pico corto (piedra o escombro)',
     },
-    accuracyValue: (m: number) => `unos ${Math.round(m)} m`,
-    speedValue: (kmh: number) => `${Math.round(kmh)} km/h`,
+    accuracyValue: (distance: string) => `unos ${distance}`,
     forceValue: (g: number) => `${g.toFixed(2)} g sobre 1 g`,
     weatherValue: (summary: string, temp: string, rain: string) => `${summary}, ${temp}, lluvia ${rain}`,
     historyValue: (firstSeen: string, trips: number) =>
@@ -1123,6 +1161,19 @@ export const es: Strings = {
     },
   },
   crowdDemo: {
+    tallyJoltsValue: (rocks: number, bumps: number) =>
+      `${rocks + bumps} (${rocks} piedra${rocks === 1 ? '' : 's'}, ${bumps} resalto${bumps === 1 ? '' : 's'})`,
+    tripCount: (n: number) => `${n} viaje${n === 1 ? '' : 's'}`,
+    log: {
+      newSpot: (vehicle: number, id: number) => `Vehículo ${vehicle}, punto nuevo a la espera de más viajes (#${id})`,
+      rock: (vehicle: number) => `Vehículo ${vehicle}, piedra, 1 viaje, sin confirmar`,
+      merged: (gone: number, kept: number) => `Se unieron 2 puntos que el ruido del GPS había separado (#${gone} en #${kept})`,
+      confirmed: (type: string, id: number) => `${type} #${id} confirmado`,
+      fixed: (id: number) => `#${id} tuvo 5 pasadas sin golpe, el mapa ahora lo marca como posiblemente reparado`,
+      revived: (id: number) => `#${id} volvió a dar un golpe, así que se confirma otra vez`,
+      repaired: 'La cuadrilla reparó un bache. Tras 5 pasadas sin golpe de 5 vehículos, el mapa debería marcarlo como posiblemente reparado.',
+      raiseVehicles: 'Sube los vehículos a 5 o más para verlo.',
+    },
     title: 'Demo de la comunidad',
     simulated: 'Datos simulados',
     simulatedDisclaimer:

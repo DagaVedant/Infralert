@@ -1,9 +1,14 @@
 import type { PhotoMeta } from '../../../packages/core/api.ts';
 import type { Trip, TripEvent, VehicleType } from '../data/types';
+import { PARAMS } from '../../../packages/core/params.ts';
 import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } from './backend';
 import { getPhoto, uploadPhotos } from './hazardPhotos';
+import { ingestPasses, type IngestPassBody } from './passes';
+import { isConnectionError } from './reportQueue';
+import { isRefused, RequestError } from './requestError';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
+import { VEHICLE_PROFILES } from './vehicleProfile';
 
 /**
  * Builds the ingest request for a trip's kept events and sends it, or keeps
@@ -59,7 +64,7 @@ export type IngestBody = {
     pausedS: number;
   };
   events: IngestEventBody[];
-  passes: never[];
+  passes: IngestPassBody[];
 };
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -89,8 +94,12 @@ function kindOf(event: TripEvent): Kind {
 const modelClass = (value: string | null): 'pothole' | 'crack' | null =>
   value === 'pothole' || value === 'crack' ? value : null;
 
-/** One event in the shape the server checks (packages/core/validate.ts). Null when it cannot be sent. */
-export function toIngestEvent(event: TripEvent): IngestEventBody | null {
+/**
+ * One event in the shape the server checks (packages/core/validate.ts). Null when it cannot be sent.
+ * The phone keeps severity on the shared scale, and the server converts the measured one itself
+ * (spec 30.2), so the vehicle's force factor is taken back out here.
+ */
+export function toIngestEvent(event: TripEvent, vehicle: VehicleType = 'sedan'): IngestEventBody | null {
   if (!UUID.test(event.id) || event.location_known === false) return null;
   const kind = kindOf(event);
   const category = modelClass(event.model_class) ?? (event.category === 'crack' ? 'crack' : 'pothole');
@@ -116,7 +125,7 @@ export function toIngestEvent(event: TripEvent): IngestEventBody | null {
     body.durationS = round(clamp(event.duration_s ?? 0, 0, 10));
     body.gyroPeakDps = event.gyro_peak_dps == null ? null : round(clamp(event.gyro_peak_dps, 0, 4000), 2);
     body.shape = event.shape;
-    body.severityScore = round(clamp(event.severity_score, 0, 100));
+    body.severityScore = round(clamp(event.severity_score / VEHICLE_PROFILES[vehicle].forceFactor, 0, 100));
     body.imuWindow = fitWindow(event.imu_window ?? event.imu_samples);
   }
   if (kind !== 'imu') {
@@ -140,9 +149,9 @@ export function buildIngestBody(trip: Trip, keptIds: Set<string>): IngestBody {
     },
     events: trip.events
       .filter((event) => keptIds.has(event.id))
-      .map(toIngestEvent)
+      .map((event) => toIngestEvent(event, trip.vehicle_type))
       .filter((event): event is IngestEventBody => event !== null),
-    passes: [],
+    passes: ingestPasses(trip, (event) => keptIds.has(event.id)),
   };
 }
 
@@ -202,26 +211,40 @@ async function sendTrip(body: IngestBody): Promise<IngestResult> {
   return result;
 }
 
+/** Splits a long trip into requests the server accepts. The passes go with the first one. */
+export function splitBody(body: IngestBody): IngestBody[] {
+  const parts: IngestBody[] = [];
+  for (let i = 0; i === 0 || i < body.events.length; i += PARAMS.eventBatchMax) {
+    parts.push({ ...body, events: body.events.slice(i, i + PARAMS.eventBatchMax), passes: i === 0 ? body.passes : [] });
+  }
+  return parts;
+}
+
+/** Keeps these requests for later, in place of anything older from the same trip. */
+function queueTrip(parts: IngestBody[]): UploadOutcome {
+  writeOutbox([...readOutbox().filter((b) => b.trip.id !== parts[0]!.trip.id), ...parts]);
+  return { status: 'queued' };
+}
+
 export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
 
 /** Sends now when possible; otherwise keeps the body and sends it when back online. */
 export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {
-  if (tripBody.events.length === 0) return { status: 'sent', accepted: 0 };
-  const body = await withPhotos(tripBody);
-  if (!backendConfigured || !navigator.onLine) {
-    writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
-    return { status: 'queued' };
-  }
-  try {
-    const result = await sendTrip(body);
-    return { status: 'sent', accepted: result.accepted };
-  } catch (error) {
-    if (!navigator.onLine || (error instanceof Error && error.message === 'Request timed out')) {
-      writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
-      return { status: 'queued' };
+  if (tripBody.events.length === 0 && tripBody.passes.length === 0) return { status: 'sent', accepted: 0 };
+  const parts = splitBody(await withPhotos(tripBody));
+  if (!backendConfigured || !navigator.onLine) return queueTrip(parts);
+  let accepted = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    try {
+      accepted += (await sendTrip(parts[i]!)).accepted;
+    } catch (error) {
+      // a long trip can use up the hourly limit, and the rest goes later
+      const busy = error instanceof RequestError && error.status === 429;
+      if (isConnectionError(error) || busy) return queueTrip(parts.slice(i));
+      throw error;
     }
-    throw error;
   }
+  return { status: 'sent', accepted };
 }
 
 let flushing = false;
@@ -231,17 +254,21 @@ export async function flushTripOutbox(): Promise<void> {
   const queue = readOutbox();
   if (queue.length === 0) return;
   flushing = true;
-  const remaining: IngestBody[] = [];
-  for (const body of queue) {
-    try {
-      await sendTrip(body);
-    } catch {
-      remaining.push(body);
+  try {
+    for (const body of queue) {
+      try {
+        await sendTrip(body);
+      } catch (error) {
+        // a refused trip stays saved on the phone, where its review shows why it cannot be sent
+        if (!isRefused(error)) continue;
+      }
+      // read again, because a trip can be added, replaced or deleted while this one is sending
+      const sent = JSON.stringify(body);
+      writeOutbox(readOutbox().filter((item) => JSON.stringify(item) !== sent));
     }
+  } finally {
+    flushing = false;
   }
-  remaining.push(...readOutbox().slice(queue.length));
-  flushing = false;
-  writeOutbox(remaining);
 }
 
 let listening = false;

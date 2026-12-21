@@ -14,19 +14,24 @@ export const en = {
   },
 
   common: {
+    under: (distance: string) => `under ${distance}`,
     back: 'Go back',
     retry: 'Try again',
+    done: 'Done',
     showList: 'Show list',
     offline: 'You are offline',
     emptyAction: 'Open the map',
     backendUnavailableTitle: 'No live data',
     backendUnavailableBody: 'This build has no server. Open the demo to see sample data.',
+    openDemo: 'Open the demo',
   },
 
   map: {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
+    layerHazards: 'Hazard signs',
+    layerRoads: 'Road smoothness',
     roadLegend: 'Green is smoother, red rougher, gray has no data.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
@@ -52,6 +57,9 @@ export const en = {
   },
 
   list: {
+    lastSeen: (when: string) => `last seen ${when}`,
+    yours: 'yours',
+    days: (n: number) => `${n} days`,
     title: 'Hazards',
     emptyTitle: 'No matching hazards',
     emptyBody: 'Clear a filter or move the map to see more.',
@@ -63,11 +71,23 @@ export const en = {
     filterSeverity: 'Severity',
     filterStatus: 'Status',
     filterRecency: 'Recency',
+    allTypes: 'All types',
+    allSeverities: 'Any severity',
+    allStatuses: 'Any status',
+    allDates: 'Any date',
     sortDistance: 'Sorted by distance from you',
     noLocation: 'Turn on location to sort by distance from you.',
   },
 
   hazard: {
+    /** Text before, between and after the severity and the status. */
+    severityAndStatus: ['', ' severity, ', ' status'],
+    severityOnly: (severity: string) => `${severity} severity`,
+    titleAt: (type: string, where: 'on' | 'near' | 'at', place: string) => `${type} ${where} ${place}`,
+    mergedFrom: (n: number) => `Merged from ${n} nearby report${n === 1 ? '' : 's'}`,
+    cleanPasses: (n: number) => `${n} clean passes`,
+    notRedetected: 'No re-detections',
+    notVerified: 'community reported, not AI verified',
     share: 'Share hazard',
     requestNote: 'The app does not contact the city. Copy the text and send it yourself.',
     requestCopy: 'Copy city request text',
@@ -155,7 +175,10 @@ export const en = {
     speed: 'speed',
     traceTitle: 'vertical acceleration, live',
     ahead: (category: string, distance: string) => `${category} ahead, ${distance}`,
-    aheadSpoken: (category: string, meters: number) => `${category} ahead, ${meters} meters`,
+    aheadUnmeasured: (category: string) => `${category} ahead`,
+    /** The lane is said only when the hazard has an agreed one (spec 30.1). */
+    aheadSpoken: (category: string, distance: string, lane?: 'left' | 'middle' | 'right' | null) =>
+      lane ? `${category} in the ${lane} lane, ${distance}` : `${category} ahead, ${distance}`,
     jolt: (shape: 'pothole' | 'bump' | 'spike'): string =>
                   shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
     imuSlowTitle: 'Motion sensor too slow',
@@ -165,7 +188,6 @@ export const en = {
     stopTrip: 'Stop trip',
     holdToStop: 'Hold to stop',
     holdProgress: 'Keep holding to stop the trip',
-    holdDone: 'Stopping trip',
     reviewTrip: 'Review trip',
     events: 'Events',
     passes: 'Passes',
@@ -218,8 +240,8 @@ export const en = {
     reviewNotesEmpty: 'No notes',
     destinationLine: 'Community map only. This is not filed with any city or agency.',
     duplicateTitle: 'A similar hazard is nearby',
-    duplicateBody: (title: string) =>
-      `${title} is within 25 m and the same category. Choose how to send this report.`,
+    duplicateBody: (title: string, distance: string) =>
+      `${title} is within ${distance} and the same category. Choose how to send this report.`,
     duplicateDistance: (distance: string) => `${distance} from your pin. Is it the same one?`,
     reviewSame: (title: string) => `Added to ${title} as one more report.`,
     reviewNewOrWorse: 'Sent as a new or worse hazard at this spot.',
@@ -249,6 +271,8 @@ export const en = {
   },
 
   reports: {
+    errorRejected: 'Upload rejected',
+    errorTimedOut: 'Network timed out',
     title: 'My reports',
     sampleTrip: 'Sample trip',
     filterAll: 'All',
@@ -446,6 +470,7 @@ export const en = {
   },
 
   moderator: {
+    sampleReasons: { vote: 'Not a pothole vote', duplicate: 'Duplicate of h2', cleared: 'Already cleared' },
     title: 'Moderator',
     teamOnly: 'Team account',
     dismissedTitle: 'Dismissed hazards',
@@ -467,7 +492,6 @@ export const en = {
     zoneCreated: 'Feature zone created.',
     zoneCreatedDemo: 'Zone added to sample data.',
     invalidZone: 'Enter valid coordinates and choose a zone type.',
-    unavailableTitle: 'Moderator data unavailable',
     loadFailedTitle: 'Could not load moderator data',
     retry: 'Retry',
     demoBanner: 'Demo mode is active. No live moderator data is shown.',
@@ -571,6 +595,8 @@ export const en = {
   },
 
   tripReview: {
+    bump: 'Bump',
+    spike: 'Spike',
     title: 'Trip review',
     roadShare: 'Share road smoothness',
     roadSharing: 'Sharing road smoothness...',
@@ -578,6 +604,8 @@ export const en = {
     roadShareError: 'Road smoothness could not be shared. Try again when you are online.',
     roadPrivacy: 'Only distance and hit counts per map cell leave this phone.',
     share: 'Share trip',
+    shareCopied: 'Trip summary copied. Paste it to share.',
+    shareFailed: 'The trip summary could not be shared or copied.',
     subtitle: (events: number, minutes: number) =>
       `${events} event${events === 1 ? '' : 's'}, ${minutes} min`,
     playerLabel: 'Event clip player',
@@ -607,11 +635,17 @@ export const en = {
     sensorsMotion: 'motion only',
     sensorsCamera: 'camera only',
     upload: (n: number) => `Upload ${n} kept event${n === 1 ? '' : 's'}`,
+    uploadPasses: (n: number) => `Send ${n} hazard check${n === 1 ? '' : 's'}`,
+    passesNote: 'You drove over known hazards on this trip. Sending this helps the map notice repairs. Your route is not sent.',
+    passesUploaded: 'Hazard checks sent',
+    passesQueued: 'Hazard checks saved. They upload when you are back online.',
     uploading: 'Uploading',
     uploaded: (n: number) => `${n} event${n === 1 ? '' : 's'} uploaded`,
     queued: (n: number) => `${n} event${n === 1 ? '' : 's'} saved. They upload when you are back online.`,
     uploadError: 'The events could not be uploaded. Try again.',
     privacy: 'Clips stay on this device and are never uploaded.',
+    missingTitle: 'Trip not found',
+    missingBody: 'No trip with this address is saved on this phone.',
     emptyTitle: 'No events in this trip',
     emptyBody: 'Return to drive mode to capture another trip.',
     emptyAction: 'Open drive',
@@ -681,7 +715,7 @@ export const en = {
     filterArea: 'Area',
     allSeverities: 'All',
     allAreas: 'All areas',
-    within: (km: number) => `Within ${km} km of me`,
+    within: (distance: string) => `Within ${distance} of me`,
     locating: 'Finding your location',
     locationFailed: 'Your location is unavailable, so every area is shown.',
     count: (shown: number, total: number) => `${shown} of ${total} confirmed hazards`,
@@ -696,10 +730,10 @@ export const en = {
       `${trips} trip${trips === 1 ? '' : 's'}, first seen ${firstSeen}`,
     roadLooking: 'Looking up road',
     roadUnknown: 'Road unknown',
-    reasonSchool: (metres: number) => `Near a school, ${metres} m away`,
-    reasonBikeLane: (metres: number) => `Near a bike lane, ${metres} m away`,
+    reasonSchool: (distance: string) => `Near a school, ${distance} away`,
+    reasonBikeLane: (distance: string) => `Near a bike lane, ${distance} away`,
     mapLink: 'Open map',
-    mapLinkLabel: (rank: number) => `Open hazard ${rank} on OpenStreetMap`,
+    mapLinkLabel: (rank: number) => `Open map ${rank} on OpenStreetMap, hazard ${rank}`,
     downloadCsv: 'Download CSV',
     downloadGeoJson: 'Download GeoJSON',
     roadNote: 'Road names come from Photon (komoot), which receives the hazard locations, not yours.',
@@ -727,8 +761,8 @@ export const en = {
     routeShow: 'Plan crew route',
     routeHide: 'Hide crew route',
     routeTitle: 'Suggested crew route',
-    routeNote: (stops: number, km: number, fromHere: boolean) =>
-      `${stops} stops, about ${km.toFixed(1)} km straight line, starting ${fromHere ? 'at your location' : 'at the most urgent hazard'}. Road distance will be longer.`,
+    routeNote: (stops: number, distance: string, fromHere: boolean) =>
+      `${stops} stops, about ${distance} straight line, starting ${fromHere ? 'at your location' : 'at the most urgent hazard'}. Road distance will be longer.`,
     routeStop: (stop: number, rank: number, category: string) => `Stop ${stop}, priority ${rank}, ${category}`,
   },
 
@@ -736,13 +770,12 @@ export const en = {
     title: 'Neighborhood report',
     intro: 'Drag the pin to pick an area, then print a one page summary to bring to a council meeting.',
     radius: 'Radius',
-    within: (km: number) => `${km} km`,
     print: 'Print report',
     printHint: 'In the print dialog, choose Save as PDF to keep a copy.',
     noHazards: 'No confirmed hazards to report yet.',
     noHazardsBody: 'Confirmed hazards show up here.',
     sheetTitle: 'Road hazards in this neighborhood',
-    area: (lat: string, lon: string, km: number) => `Area center ${lat}, ${lon}, within ${km} km`,
+    area: (lat: string, lon: string, distance: string) => `Area center ${lat}, ${lon}, within ${distance}`,
     generated: (date: string) => `Generated ${date}`,
     simulated: 'Simulated data',
     simulatedNotice: 'This page shows simulated demo data. It is not real reports.',
@@ -800,15 +833,18 @@ export const en = {
     done: 'Done',
     holdToEnd: 'Hold to end guidance',
     screenOn: 'Keep the screen on and the phone mounted. Turn instructions are spoken.',
+    screenOnSilent: 'Keep the screen on and the phone mounted. Spoken alerts are off in Settings.',
     noTraffic: 'No live traffic, speed limits or lane guidance.',
     privacyNote:
       'Your search text goes to Photon (komoot) and your start and destination go to the Valhalla routing server. They are never stored on our server.',
     simulated: 'Simulated',
     simulate: 'Simulate this drive',
     simulatedNote: 'Simulated drive for the demo. The position moves along the route at 40 km/h.',
-    inDistance: (meters: number, instruction: string) =>
-      `In ${meters} meters, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
-    hazardSpoken: (category: string, meters: number) => `${category} ahead, ${meters} meters`,
+    spokenMeters: (n: number) => `${n} meters`,
+    spokenFeet: (n: number) => `${n} feet`,
+    spokenMiles: (n: string) => (n === '1.0' ? '1 mile' : `${n} miles`),
+    inDistance: (distance: string, instruction: string) =>
+      `In ${distance}, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
     resume: (name: string) => `Resume directions to ${name}`,
     destinationLabel: (name: string) => `To ${name}`,
   },
@@ -846,8 +882,7 @@ export const en = {
     photoAlt: 'Road camera view at the moment of the hit',
     lanes: { left: 'Left lane', middle: 'Middle lane', right: 'Right lane' },
     shapes: { pothole: 'Drop then rebound (pothole)', bump: 'Rise then drop (bump)', spike: 'Short spike (rock or debris)' },
-    accuracyValue: (m: number) => `about ${Math.round(m)} m`,
-    speedValue: (kmh: number) => `${Math.round(kmh)} km/h`,
+    accuracyValue: (distance: string) => `about ${distance}`,
     forceValue: (g: number) => `${g.toFixed(2)} g over 1 g`,
     weatherValue: (summary: string, temp: string, rain: string) => `${summary}, ${temp}, ${rain} rain`,
     historyValue: (firstSeen: string, trips: number) =>
@@ -1106,6 +1141,19 @@ export const en = {
     },
   },
   crowdDemo: {
+    tallyJoltsValue: (rocks: number, bumps: number) =>
+      `${rocks + bumps} (${rocks} rock${rocks === 1 ? '' : 's'}, ${bumps} bump${bumps === 1 ? '' : 's'})`,
+    tripCount: (n: number) => `${n} trip${n === 1 ? '' : 's'}`,
+    log: {
+      newSpot: (vehicle: number, id: number) => `Vehicle ${vehicle}, new spot waiting for more trips (#${id})`,
+      rock: (vehicle: number) => `Vehicle ${vehicle}, rock, 1 trip, not confirmed`,
+      merged: (gone: number, kept: number) => `Merged 2 spots that GPS noise had split (#${gone} into #${kept})`,
+      confirmed: (type: string, id: number) => `${type} #${id} confirmed`,
+      fixed: (id: number) => `#${id} had 5 clean passes, the map now calls it possibly fixed`,
+      revived: (id: number) => `#${id} jolted again, so it is confirmed again`,
+      repaired: 'Crew repaired a pothole. After 5 clean passes from 5 vehicles the map should call it possibly fixed.',
+      raiseVehicles: 'Raise vehicles to 5 or more to see it.',
+    },
     title: 'Crowd demo',
     simulated: 'Simulated data',
     simulatedDisclaimer: 'A demonstration with simulated data. No real accuracy is claimed.',

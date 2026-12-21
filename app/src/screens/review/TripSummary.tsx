@@ -1,12 +1,15 @@
 import { Group } from '../../components/Group';
 import { Row } from '../../components/Row';
 import type { Trip } from '../../data/types';
+import { formatRouteDistance } from '../../lib/navigation/format';
+import { getSettings } from '../../lib/settings';
 import { smoothnessFromTrip, type SmoothnessScore } from '../../lib/smoothness';
 import { tripSummaryStrings } from './TripSummary.strings';
 import './TripSummary.css';
 
 function formatDistance(distanceM: number | null): string {
   if (distanceM === null || !Number.isFinite(distanceM)) return tripSummaryStrings.distanceMissing;
+  if (getSettings().distanceUnit === 'imperial') return formatRouteDistance(distanceM);
   if (distanceM === 0) return tripSummaryStrings.distanceZero;
   if (distanceM < 1000) {
     if (distanceM < 10) {

@@ -13,6 +13,7 @@ import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/dem
 import { severityLabel, strings } from '../strings';
 import { CrowdSim, type SimLogEntry, type SimTally, type SimVehicleState } from '../lib/sim/crowdSim';
 import { formatDuration } from '../lib/format';
+import { loadStreets } from '../lib/mapStyle';
 import { GUIDED_STEPS, GUIDED_STEP_MS, nextGuidedStep, type GuidedStep } from '../lib/guidedDemo';
 import { AlertPill } from '../components/AlertPill';
 import { toSimHazards, type SimHazard } from './dev/demoSim';
@@ -106,7 +107,6 @@ export function DemoScreen() {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
     const container = mapRef.current;
-    const style = 'https://tiles.openfreemap.org/styles/liberty';
     const signColor =
       getComputedStyle(document.documentElement).getPropertyValue('--sign').trim() ||
       getComputedStyle(document.documentElement).getPropertyValue('--green').trim();
@@ -116,12 +116,12 @@ export function DemoScreen() {
     try {
       const map = new maplibregl.Map({
         container,
-        style,
         center: [ORIGIN.lon, ORIGIN.lat],
         zoom: 14,
         attributionControl: { compact: true },
       });
       mapInstance.current = map;
+      loadStreets(map);
 
       const resizeMap = () => {
         if (cancelled || !mapInstance.current) return;
@@ -134,8 +134,13 @@ export function DemoScreen() {
       resizeObserver.observe(container);
       requestAnimationFrame(resizeMap);
 
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
+      map.on('style.load', () => {
+        styleLoaded = true;
+      });
       map.on('error', () => {
-        if (!cancelled) setMapFailed(true);
+        if (!cancelled && !styleLoaded) setMapFailed(true);
       });
 
       map.on('load', () => {
@@ -325,7 +330,7 @@ export function DemoScreen() {
       {tally ? (
         <dl className="demo-tally" aria-label={strings.crowdDemo.tallyTitle}>
           {([
-            [strings.crowdDemo.tallyJolts, `${tally.rocks + tally.bumps} (${tally.rocks} rocks, ${tally.bumps} bumps)`],
+            [strings.crowdDemo.tallyJolts, strings.crowdDemo.tallyJoltsValue(tally.rocks, tally.bumps)],
             [strings.crowdDemo.tallyNew, tally.newSpots],
             [strings.crowdDemo.tallyConfirmed, tally.confirmed],
             [strings.crowdDemo.tallyMerged, tally.merged],
@@ -345,10 +350,10 @@ export function DemoScreen() {
             <div className="demo-list__meta">
               <strong>{h.title}</strong>
               <span>
-                {severityLabel(h.severity)} severity, {statusText(h)}
+                {strings.hazard.severityOnly(severityLabel(h.severity))}, {statusText(h)}
               </span>
               <span>
-                {h.trips} trip{h.trips === 1 ? '' : 's'}
+                {strings.crowdDemo.tripCount(h.trips)}
               </span>
             </div>
             <ArcGauge

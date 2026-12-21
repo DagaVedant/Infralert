@@ -1,6 +1,6 @@
 export const PARAMS = {
-  eventBatchMin: 1,
-  eventBatchMax: 500,
+  // no more than limits.eventsPerHour, or a full batch could never be accepted
+  eventBatchMax: 300,
   passBatchMax: 2000,
   eventFutureToleranceMs: 5 * 60 * 1000,
   eventMaxAgeMs: 90 * 24 * 60 * 60 * 1000,

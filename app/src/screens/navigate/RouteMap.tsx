@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import type { LatLon } from '../../lib/geo';
 import type { RouteHazard } from '../../lib/navigation/routeHazards';
 import type { Route } from '../../lib/navigation/valhalla';
+import { loadStreets } from '../../lib/mapStyle';
 
 type RouteMapProps = {
   routes: Route[];
@@ -13,7 +14,6 @@ type RouteMapProps = {
   label: string;
 };
 
-const STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const EMPTY = { type: 'FeatureCollection' as const, features: [] };
 
 function lineFeatures(routes: Route[], selectedId: string | null) {
@@ -61,13 +61,20 @@ export function RouteMap({ routes, selectedId, hazards, position, follow, label 
     try {
       const instance = new maplibregl.Map({
         container: container.current,
-        style: STYLE,
         center: position ? [position.lon, position.lat] : [0, 0],
         zoom: position ? 13 : 1,
         attributionControl: { compact: true },
       });
       map.current = instance;
-      instance.on('error', () => setFailed(true));
+      loadStreets(instance);
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
+      instance.on('style.load', () => {
+        styleLoaded = true;
+      });
+      instance.on('error', () => {
+        if (!styleLoaded) setFailed(true);
+      });
       instance.on('load', () => {
         instance.addSource('routes', { type: 'geojson', data: EMPTY });
         instance.addSource('points', { type: 'geojson', data: EMPTY });

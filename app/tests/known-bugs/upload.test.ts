@@ -9,9 +9,10 @@ import { bug } from './bug';
 const backend = vi.hoisted(() => ({ submitTrip: vi.fn(), submitReport: vi.fn(), submitRoadSegments: vi.fn() }));
 vi.mock('../../src/lib/backend', () => ({ backendConfigured: true, ...backend }));
 
-const { pairEvents, tripEventFromImu } = await import('../../src/lib/driveEvents');
+const { keptEventId, pairEvents, tripEventFromImu } = await import('../../src/lib/driveEvents');
 const { buildIngestBody, flushTripOutbox, pendingTripUploads, uploadTrip } = await import('../../src/lib/tripUpload');
-const { clearReportStorage, enqueueReport, flushReportQueue, pendingReports } = await import('../../src/lib/reportQueue');
+const { RequestError } = await import('../../src/lib/requestError');
+const { clearReportStorage, enqueueReport, flushReportQueue, pendingReports, retryReport } = await import('../../src/lib/reportQueue');
 
 const now = new Date().toISOString();
 const ID = '5b8f6a7e-2c3d-4e5f-9a1b-2c3d4e5f6a7b';
@@ -62,13 +63,13 @@ describe('severity', () => {
   it('is unchanged for a sedan', () => expect(serverSeverity('sedan')).toBeCloseTo(1));
 
   // B2: the phone multiplies by the force factor, then the server does it again (1.3 x 1.3 = 1.69)
-  bug('B2: counts a truck\'s force factor once', () => expect(serverSeverity('truck')).toBeCloseTo(1.3));
-  bug('B2: counts a bike\'s force factor once', () => expect(serverSeverity('bike')).toBeCloseTo(0.8));
+  it('B2: counts a truck\'s force factor once', () => expect(serverSeverity('truck')).toBeCloseTo(1.3));
+  it('B2: counts a bike\'s force factor once', () => expect(serverSeverity('bike')).toBeCloseTo(0.8));
 });
 
 describe('offline trips', () => {
   // "Failed to fetch" with navigator.onLine still true: a weak signal, or the server is down
-  bug('B11: keeps a trip for later when the connection drops', async () => {
+  it('B11: keeps a trip for later when the connection drops', async () => {
     backend.submitTrip.mockRejectedValue(new TypeError('Failed to fetch'));
     await uploadTrip(bodyFor('trip-1')).catch(() => undefined);
     expect(pendingTripUploads()).toBe(1);
@@ -85,7 +86,7 @@ describe('offline trips', () => {
   });
 
   // the queue is cut by its old length, so a trip uploaded again (one entry replaced) is lost
-  bug('B12: keeps the newer copy of a trip that is uploaded again while the old copy is sending', async () => {
+  it('B12: keeps the newer copy of a trip that is uploaded again while the old copy is sending', async () => {
     localStorage.setItem('infralert.trip.outbox', JSON.stringify([bodyFor('one')]));
     backend.submitTrip.mockImplementationOnce(async () => {
       const newer = bodyFor('one');
@@ -98,8 +99,24 @@ describe('offline trips', () => {
   });
 });
 
+describe('long trips', () => {
+  it('sends 700 events in parts and keeps what the hourly limit refused', async () => {
+    const body = bodyFor('long');
+    body.events = Array.from({ length: 700 }, () => body.events[0]!);
+    backend.submitTrip
+      .mockResolvedValueOnce({ accepted: 300 })
+      .mockRejectedValueOnce(new RequestError('rate limit exceeded', 429));
+    expect(await uploadTrip(body)).toEqual({ status: 'queued' });
+    expect(backend.submitTrip.mock.calls[0]![0].events).toHaveLength(300);
+    expect(pendingTripUploads()).toBe(2);
+    await flushTripOutbox();
+    expect(pendingTripUploads()).toBe(0);
+    expect(backend.submitTrip.mock.calls.at(-1)![0].events).toHaveLength(100);
+  });
+});
+
 describe('offline reports', () => {
-  bug('B12: does not bring reports back when the data is deleted during a send', async () => {
+  it('B12: does not bring reports back when the data is deleted during a send', async () => {
     enqueueReport(report('private note'));
     backend.submitReport.mockImplementationOnce(async () => {
       clearReportStorage();
@@ -109,25 +126,41 @@ describe('offline reports', () => {
     expect(pendingReports()).toEqual([]);
   });
 
-  bug('B12: stops resending a report the server has refused', async () => {
+  it('B12: stops resending a report the server has refused', async () => {
     enqueueReport(report('refused'));
-    backend.submitReport.mockRejectedValue(new Error('notes is invalid'));
+    backend.submitReport.mockRejectedValue(new RequestError('notes is invalid', 400));
     for (let i = 0; i < 5; i += 1) await flushReportQueue();
-    expect(backend.submitReport.mock.calls.length).toBeLessThan(5);
+    expect(backend.submitReport).toHaveBeenCalledOnce();
+    expect(pendingReports()[0]!.error).toBe('notes is invalid');
+    backend.submitReport.mockResolvedValue({ reportId: 'r', hazardId: 1 });
+    await retryReport(pendingReports()[0]!.clientId!);
+    expect(pendingReports()).toEqual([]);
+  });
+});
+
+describe('server trouble', () => {
+  it('keeps a report through a busy or broken server', async () => {
+    enqueueReport(report('kept'));
+    for (const status of [429, 500, 401]) {
+      backend.submitReport.mockRejectedValueOnce(new RequestError('later', status));
+      await flushReportQueue();
+      expect(pendingReports()).toMatchObject([{ notes: 'kept' }]);
+      expect(pendingReports()[0]!.error).toBeUndefined();
+    }
   });
 });
 
 describe('camera photos', () => {
-  // The photo is saved under the camera event's own id. When the jolt came first, the pair keeps only
-  // the jolt's id, so the photo is never uploaded and never deleted with its event.
-  bug('B7: a pair stays linked to the photo when the jolt came first', () => {
+  // the camera photo has to be saved under the id the pair keeps, or it is never uploaded or deleted
+  it('B7: a pair stays linked to the photo when the jolt came first', () => {
     const first = tripEventFromImu(jolt, ID, 'sedan');
     const camera: TripEvent = {
       id: CAMERA_ID, kind: 'camera', category: 'pothole', shape: 'pothole', severity: 'medium', severity_score: 80,
       recorded_at: now, lat: 40, lon: -75, imu_samples: [], model_class: 'pothole', model_conf: 0.8, keep: true,
     };
-    const [paired] = pairEvents([first], camera);
-    expect(paired!.kind).toBe('paired');
-    expect(JSON.stringify(paired)).toContain(CAMERA_ID);
+    const events = pairEvents([first], camera);
+    expect(events[0]!.kind).toBe('paired');
+    expect(keptEventId([first], events, camera)).toBe(events[0]!.id);
+    expect(keptEventId([], pairEvents([], camera), camera)).toBe(CAMERA_ID);
   });
 });

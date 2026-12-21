@@ -1,5 +1,21 @@
-/** Distances on the route: metres under 1 km, then kilometres with one decimal. */
-export function formatRouteDistance(metres: number): string {
+import { languageTag } from '../format';
+import { strings } from '../../strings';
+import { getSettings, type AppSettings } from '../settings';
+
+type Unit = AppSettings['distanceUnit'];
+const FEET_PER_M = 3.28084;
+const M_PER_MILE = 1609.344;
+/** Below this, imperial distances are in feet. */
+const FEET_UNDER = 1000;
+
+/** Distances on the route: metres or feet when short, then kilometres or miles with one decimal. */
+export function formatRouteDistance(metres: number, unit: Unit = getSettings().distanceUnit): string {
+  if (unit === 'imperial') {
+    const feet = Math.max(0, Math.round((metres * FEET_PER_M) / 10) * 10);
+    if (feet < FEET_UNDER) return `${feet} ft`;
+    const miles = metres / M_PER_MILE;
+    return `${miles.toFixed(miles < 10 ? 1 : 0)} mi`;
+  }
   if (metres < 1000) return `${Math.max(0, Math.round(metres / 10) * 10)} m`;
   return `${(metres / 1000).toFixed(metres < 10_000 ? 1 : 0)} km`;
 }
@@ -13,13 +29,21 @@ export function formatRouteTime(seconds: number): string {
 }
 
 export function formatArrival(secondsFromNow: number, now = new Date()): string {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(
+  return new Intl.DateTimeFormat(languageTag(), { hour: 'numeric', minute: '2-digit' }).format(
     new Date(now.getTime() + secondsFromNow * 1000),
   );
 }
 
+/** A distance as it is said, in the chosen unit and language. */
+export function spokenDistance(metres: number, unit: Unit = getSettings().distanceUnit): string {
+  if (unit === 'metric') return strings.navigate.spokenMeters(spokenMeters(metres));
+  const feet = metres * FEET_PER_M;
+  if (feet >= FEET_UNDER) return strings.navigate.spokenMiles((metres / M_PER_MILE).toFixed(1));
+  return strings.navigate.spokenFeet(Math.max(50, Math.round(feet / 50) * 50));
+}
+
 /** Rounds a spoken distance the way people say it. */
-export function spokenMeters(metres: number): number {
+function spokenMeters(metres: number): number {
   if (metres >= 500) return Math.round(metres / 100) * 100;
   if (metres >= 100) return Math.round(metres / 50) * 50;
   return Math.max(10, Math.round(metres / 10) * 10);

@@ -1,3 +1,4 @@
+import { languageTag } from '../../lib/format';
 import { useEffect, useState } from 'react';
 import { AppBar } from '../../components/AppBar';
 import { EmptyState } from '../../components/EmptyState';
@@ -9,7 +10,7 @@ import { strings } from '../../strings';
 import './IncidentReportsScreen.css';
 
 export function formatIncidentTime(iso: string): string {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat(languageTag(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 export function IncidentReportsScreen() {

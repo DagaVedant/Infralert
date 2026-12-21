@@ -69,3 +69,8 @@ export function pairEvents(events: TripEvent[], incoming: TripEvent): TripEvent[
   };
   return events.map((e, i) => (i === index ? paired : e));
 }
+
+/** The id `incoming` ended up under after pairEvents, so its photo is saved where the upload looks. */
+export function keptEventId(before: TripEvent[], after: TripEvent[], incoming: TripEvent): string {
+  return after.find((event, i) => event !== before[i])?.id ?? incoming.id;
+}

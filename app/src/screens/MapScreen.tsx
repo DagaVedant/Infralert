@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import maplibregl, { type GeoJSONSource } from 'maplibre-gl';
 import { Banner } from '../components/Banner';
@@ -11,6 +11,8 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
+import { Toggle } from '../components/Toggle';
+import { PageTitle } from '../components/PageTitle';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { backendConfigured, fetchRoadCells } from '../lib/backend';
@@ -28,12 +30,14 @@ import {
   NO_FILTERS,
   type HazardFilters,
 } from '../lib/hazardFilters';
+import { loadStreets } from '../lib/mapStyle';
+import { searchPlaces } from '../lib/photon';
 import { CELL_DEG, roadCellFeatures } from '../lib/roadSegments';
 import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } from '../lib/useHazards';
 import { severityLabel, strings } from '../strings';
 
 function statusLabel(h: Hazard): string {
-  if (h.mine && h.status === 'candidate') return `${strings.status.candidate} (yours)`;
+  if (h.mine && h.status === 'candidate') return `${strings.status.candidate} (${strings.list.yours})`;
   if (h.status === 'candidate') return strings.status.candidate;
   return strings.status[h.status];
 }
@@ -65,9 +69,14 @@ export function MapScreen() {
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const [mapFailed, setMapFailed] = useState(false);
   const [mapReady, setMapReady] = useState(false);
-  const [locationFailed, setLocationFailed] = useState(false);
+  // a failed search or location, shown until the next try
+  const [notice, setNotice] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState('');
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [showMarkers, setShowMarkers] = useState(true);
+  const [showRoads, setShowRoads] = useState(true);
   const remote = useLiveHazards(live);
   const here = useMyLocation(live);
 
@@ -92,20 +101,37 @@ export function MapScreen() {
 
   const showMyLocation = () => {
     if (!navigator.geolocation) {
-      setLocationFailed(true);
+      setNotice(strings.map.locationError);
       return;
     }
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        setLocationFailed(false);
+        setNotice(null);
         mapInstance.current?.flyTo({
           center: [coords.longitude, coords.latitude],
           zoom: 14,
         });
       },
-      () => setLocationFailed(true),
+      () => setNotice(strings.map.locationError),
       { enableHighAccuracy: false, maximumAge: 60_000, timeout: 8_000 },
     );
+  };
+
+  // moves the map to the best match near the area in view
+  const search = async (event: FormEvent) => {
+    event.preventDefault();
+    const map = mapInstance.current;
+    const text = searchText.trim();
+    if (!map || !text) return;
+    setNotice(null);
+    try {
+      const center = map.getCenter();
+      const [place] = await searchPlaces(text, { lat: center.lat, lon: center.lng });
+      if (place) mapInstance.current?.flyTo({ center: [place.lon, place.lat], zoom: 14 });
+      else setNotice(strings.navigate.noResults);
+    } catch {
+      setNotice(strings.navigate.searchFailed);
+    }
   };
 
   const dataRef = useRef(data);
@@ -114,30 +140,31 @@ export function MapScreen() {
   useEffect(() => {
     if (loading || empty || error || !mapRef.current || mapInstance.current) return;
 
-    const style = 'https://tiles.openfreemap.org/styles/liberty';
-
     let cancelled = false;
     try {
       const map = new maplibregl.Map({
         container: mapRef.current,
-        style,
         center: crowdCenter(dataRef.current),
         zoom: 13.2,
         attributionControl: { compact: true },
       });
       mapInstance.current = map;
+      loadStreets(map);
 
       // zoomed out, the words under neighbouring markers pile up, so only the signs show
       const showLabels = () => map.getContainer().classList.toggle('map-canvas--labels', map.getZoom() >= 15);
       map.on('zoom', showLabels);
       showLabels();
 
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
       map.on('error', () => {
-        if (!cancelled) setMapFailed(true);
+        if (!cancelled && !styleLoaded) setMapFailed(true);
       });
 
       // not 'load', which also waits for every tile and left the map without markers on a slow network
       map.on('style.load', () => {
+        styleLoaded = true;
         if (!cancelled) setMapReady(true);
       });
     } catch {
@@ -194,12 +221,18 @@ export function MapScreen() {
     };
   }, [mapReady]);
 
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!mapReady || !map || !backendConfigured) return;
+    map.setLayoutProperty('road-smoothness-fill', 'visibility', showRoads ? 'visible' : 'none');
+  }, [mapReady, showRoads]);
+
   // Markers follow the filters without rebuilding the map.
   useEffect(() => {
     const map = mapInstance.current;
     if (!mapReady || !map) return;
     markersRef.current.forEach((m) => m.remove());
-    markersRef.current = visible.map((h) => {
+    markersRef.current = (showMarkers ? visible : []).map((h) => {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = `map-marker map-marker--${h.severity ?? 'unrated'}`;
@@ -222,7 +255,7 @@ export function MapScreen() {
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
     };
-  }, [mapReady, visible, navigate]);
+  }, [mapReady, visible, showMarkers, navigate]);
 
   if (loading) {
     return (
@@ -235,6 +268,7 @@ export function MapScreen() {
   if (error) {
     return (
       <div className="screen screen-pad">
+        <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
         <EmptyState
           icon="error"
           title={strings.map.errorTitle}
@@ -249,6 +283,7 @@ export function MapScreen() {
   if (empty) {
     return (
       <div className="screen screen-pad">
+        <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
         <EmptyState
           icon="map"
           title={strings.map.emptyTitle}
@@ -262,97 +297,141 @@ export function MapScreen() {
 
   return (
     <div className="screen map-screen">
+      <PageTitle className="sr-only">{strings.tabs.map}</PageTitle>
       <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
-      {(mapFailed || offline || locationFailed) && (
-        <div className="map-banner-slot">
-          <Banner
-            variant={locationFailed && !mapFailed && !offline ? 'info' : offline ? 'offline' : 'error'}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
-                {strings.common.showList}
-              </Button>
-            }
-          >
-            {locationFailed && !mapFailed && !offline
-              ? strings.map.locationError
-              : offline
-                ? remote.cachedAt
-                  ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
-                  : strings.map.mapOffline
-                : strings.map.mapFailed}
-          </Banner>
-        </div>
-      )}
-
-      {!mapFailed && backendConfigured ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
-
-      {!mapFailed && (
-        <>
-          <div className="map-search">
+      <div className="map-overlay">
+        {!mapFailed ? (
+          <form className="map-search" role="search" onSubmit={(event) => void search(event)}>
             <Icon name="search" size={22} />
-            <span className="map-search__label">{strings.map.search}</span>
+            <input
+              type="search"
+              className="map-search__label"
+              enterKeyHint="search"
+              aria-label={strings.map.search}
+              placeholder={strings.map.search}
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+            />
             <button
               type="button"
               className="icon-btn map-search__filter"
               aria-label={filterCount ? strings.map.filterCount(filterCount) : strings.map.filter}
               aria-expanded={filtersOpen}
               aria-controls="map-filters"
-              onClick={() => setFiltersOpen((open) => !open)}
+              onClick={() => {
+                setLayersOpen(false);
+                setFiltersOpen((open) => !open);
+              }}
             >
               <Icon name="tune" />
               {filterCount ? <span className="map-search__badge" aria-hidden="true">{filterCount}</span> : null}
             </button>
-          </div>
+          </form>
+        ) : null}
 
-          {filtersOpen ? (
-            <div className="map-filters" id="map-filters">
-              <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
-              <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
-              <div className="map-filters__actions">
-                <Button variant="plain" size="sm" disabled={!filterCount} onClick={() => setFilters(NO_FILTERS)}>
-                  {strings.map.clearFilters}
-                </Button>
-                <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(false)}>
-                  {strings.map.showResults(visible.length)}
-                </Button>
+        {(mapFailed || offline || notice) && (
+          <Banner
+            variant={notice && !mapFailed ? 'info' : offline ? 'offline' : 'error'}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => navigate('/list')}>
+                {strings.common.showList}
+              </Button>
+            }
+          >
+            {notice && !mapFailed
+              ? notice
+              : offline
+                ? remote.cachedAt
+                  ? `${strings.map.offlineTitle}. ${strings.map.cachedAge(minutesAgo(remote.cachedAt))}`
+                  : mapFailed ? strings.map.mapOffline : strings.map.offlineTitle
+                : strings.map.mapFailed}
+          </Banner>
+        )}
+
+        {!mapFailed ? (
+          <div className="map-overlay__tools">
+            {filtersOpen ? (
+              <div className="map-filters" id="map-filters">
+                <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
+                <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
+                <div className="map-filters__actions">
+                  <Button variant="plain" size="sm" disabled={!filterCount} onClick={() => setFilters(NO_FILTERS)}>
+                    {strings.map.clearFilters}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setFiltersOpen(false)}>
+                    {strings.map.showResults(visible.length)}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            {layersOpen ? (
+              <div className="map-filters" id="map-layers" role="group" aria-label={strings.map.layers}>
+                <div className="map-layers__row">
+                  <span>{strings.map.layerHazards}</span>
+                  <Toggle checked={showMarkers} onChange={setShowMarkers} label={strings.map.layerHazards} />
+                </div>
+                {backendConfigured ? (
+                  <div className="map-layers__row">
+                    <span>{strings.map.layerRoads}</span>
+                    <Toggle checked={showRoads} onChange={setShowRoads} label={strings.map.layerRoads} />
+                  </div>
+                ) : null}
+                <div className="map-filters__actions">
+                  <Button variant="secondary" size="sm" onClick={() => setLayersOpen(false)}>
+                    {strings.common.done}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="map-top-controls">
+              <Segmented
+                label={strings.app.viewLabel}
+                value="map"
+                options={[
+                  { value: 'map', label: strings.map.segmentMap },
+                  { value: 'list', label: strings.map.segmentList },
+                ]}
+                onChange={(v) => {
+                  if (v === 'list') navigate('/list');
+                }}
+              />
+              <div className="map-fabs">
+                <button
+                  type="button"
+                  className="fab"
+                  aria-label={strings.map.layers}
+                  aria-expanded={layersOpen}
+                  aria-controls="map-layers"
+                  onClick={() => {
+                    setFiltersOpen(false);
+                    setLayersOpen((open) => !open);
+                  }}
+                >
+                  <Icon name="layers" size={22} />
+                </button>
+                <button
+                  type="button"
+                  className="fab"
+                  aria-label={strings.navigate.open}
+                  onClick={() => navigate('/navigate')}
+                >
+                  <Icon name="directions" size={22} />
+                </button>
+                <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
+                  <Icon name="my_location" size={22} />
+                </button>
               </div>
             </div>
-          ) : null}
-
-          <div className="map-top-controls map-top-controls--below-search">
-            <Segmented
-              label={strings.app.viewLabel}
-              value="map"
-              options={[
-                { value: 'map', label: strings.map.segmentMap },
-                { value: 'list', label: strings.map.segmentList },
-              ]}
-              onChange={(v) => {
-                if (v === 'list') navigate('/list');
-              }}
-            />
-            <div className="map-fabs">
-              <button type="button" className="fab" aria-label={strings.map.layers}>
-                <Icon name="layers" size={22} />
-              </button>
-              <button
-                type="button"
-                className="fab"
-                aria-label={strings.navigate.open}
-                onClick={() => navigate('/navigate')}
-              >
-                <Icon name="directions" size={22} />
-              </button>
-              <button type="button" className="fab" aria-label={strings.map.myLocation} onClick={showMyLocation}>
-                <Icon name="my_location" size={22} />
-              </button>
-            </div>
           </div>
-        </>
-      )}
+        ) : null}
+
+        {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
+      </div>
 
       <div className="map-sheet">
         <div className="map-sheet__grab" aria-hidden="true" />

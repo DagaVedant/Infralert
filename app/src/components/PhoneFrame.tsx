@@ -7,6 +7,8 @@ const H = 844;
 const BEZEL = 12;
 const STATUS_H = 48;
 const MARGIN = 32;
+// smaller than this the app cannot be read, so a short window gets a shorter phone instead
+const MIN_SCALE = 0.7;
 
 /** Wide, mouse-driven screens get the app inside a phone, everything else gets the app itself. */
 export function shouldFrame(): boolean {
@@ -15,8 +17,19 @@ export function shouldFrame(): boolean {
   return window.matchMedia('(min-width: 820px) and (pointer: fine)').matches;
 }
 
-function fitScale(): number {
-  return Math.min(1, (window.innerHeight - MARGIN * 2) / (H + BEZEL * 2));
+export function fitPhone(windowHeight: number): { scale: number; height: number } {
+  const room = windowHeight - MARGIN * 2;
+  const scale = Math.max(MIN_SCALE, Math.min(1, room / (H + BEZEL * 2)));
+  return { scale, height: Math.round(Math.min(H, room / scale - BEZEL * 2)) };
+}
+
+/** The app's address with the frame's own marker added or taken away. */
+function withEmbed(location: Location, embed: boolean): string {
+  const params = new URLSearchParams(location.search);
+  if (embed) params.set('embed', '1');
+  else params.delete('embed');
+  const search = params.toString();
+  return `${location.pathname}${search ? `?${search}` : ''}${location.hash}`;
 }
 
 function clock(): string {
@@ -24,9 +37,9 @@ function clock(): string {
 }
 
 export function PhoneFrame() {
-  const [scale, setScale] = useState(fitScale);
+  const [{ scale, height }, setFit] = useState(() => fitPhone(window.innerHeight));
   useEffect(() => {
-    const onResize = () => setScale(fitScale());
+    const onResize = () => setFit(fitPhone(window.innerHeight));
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -39,22 +52,28 @@ export function PhoneFrame() {
     const tick = window.setInterval(() => {
       setTime(clock());
       setDark(Boolean(frame.current?.contentDocument?.querySelector('.drive-screen')));
+      // the address bar follows the app, so a reload or a copied link opens the same screen
+      const inside = frame.current?.contentWindow?.location;
+      if (!inside || inside.origin !== window.location.origin) return;
+      const address = withEmbed(inside, false);
+      if (address !== withEmbed(window.location, false)) window.history.replaceState(null, '', address);
     }, 300);
     return () => window.clearInterval(tick);
   }, []);
 
-  const src = `${window.location.pathname}?embed=1${window.location.hash}`;
+  // read once, or following the app would load it again
+  const [src] = useState(() => withEmbed(window.location, true));
   return (
     <div className="phone-stage">
       <div
         className="phone"
         style={{
           width: W + BEZEL * 2,
-          height: H + BEZEL * 2,
+          height: height + BEZEL * 2,
           transform: `translate(-50%, -50%) scale(${scale})`,
         }}
       >
-        <div className={dark ? 'phone-screen phone-screen--dark' : 'phone-screen'} style={{ width: W, height: H }}>
+        <div className={dark ? 'phone-screen phone-screen--dark' : 'phone-screen'} style={{ width: W, height }}>
           <div className="phone-status" aria-hidden="true">
             <span className="phone-status__time">{time}</span>
             <svg width="66" height="12" viewBox="0 0 66 12" fill="currentColor">
@@ -71,7 +90,7 @@ export function PhoneFrame() {
             title={strings.app.phoneFrameTitle}
             src={src}
             allow="camera; geolocation"
-            style={{ width: W, height: H - STATUS_H }}
+            style={{ width: W, height: height - STATUS_H }}
           />
         </div>
         <span className="phone-island" aria-hidden="true" />

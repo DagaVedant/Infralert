@@ -1,4 +1,4 @@
-import { isHazardCategory } from "../../../packages/core/validate.ts";
+import { isCalendarDay, isHazardCategory } from "../../../packages/core/validate.ts";
 import {
   createServiceClient,
   errorResponse,
@@ -43,7 +43,7 @@ serve(async (request: Request): Promise<Response> => {
       return errorResponse("status is invalid", 400);
     }
     const since = url.searchParams.get("since");
-    if (since !== null && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+    if (since !== null && !isCalendarDay(since)) {
       return errorResponse("since must be YYYY-MM-DD", 400);
     }
 

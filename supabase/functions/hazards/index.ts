@@ -1,4 +1,4 @@
-import { isHazardCategory } from "../../../packages/core/validate.ts";
+import { isCalendarDay, isHazardCategory } from "../../../packages/core/validate.ts";
 import {
   authenticate,
   createServiceClient,
@@ -57,7 +57,7 @@ serve(async (request: Request): Promise<Response> => {
       return errorResponse("status is invalid", 400);
     }
     const sinceText = url.searchParams.get("since");
-    if (sinceText !== null && !/^\d{4}-\d{2}-\d{2}$/.test(sinceText)) return errorResponse("since must be YYYY-MM-DD", 400);
+    if (sinceText !== null && !isCalendarDay(sinceText)) return errorResponse("since must be YYYY-MM-DD", 400);
 
     const { data, error } = await db.rpc("list_hazards", {
       p_west: west,
@@ -85,7 +85,8 @@ serve(async (request: Request): Promise<Response> => {
       firstSeen: row.firstSeen,
       lastSeen: row.lastSeen,
       aiVerified: row.aiVerified,
-      mine: row.mine
+      mine: row.mine,
+      lane: row.lane
     }));
     return jsonResponse(summaries);
   } catch (error) {

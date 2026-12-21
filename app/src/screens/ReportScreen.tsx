@@ -13,7 +13,7 @@ import { Skeleton } from '../components/Skeleton';
 import { hazards, ORIGIN, REPORT_DEMO_PIN, SUCCESS_REPORT_ID } from '../data/mock';
 import type { Hazard, HazardCategory } from '../data/types';
 import { backendConfigured, submitReport } from '../lib/backend';
-import { formatDistance } from '../lib/format';
+import { formatAccuracy, formatDistance } from '../lib/format';
 import { haversineM } from '../lib/geo';
 import { fetchHazardsCached } from '../lib/hazardCache';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
@@ -156,8 +156,8 @@ export function ReportScreen() {
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : strings.report.errorTitle}
             body={backendUnavailable ? strings.common.backendUnavailableBody : strings.report.errorBody}
-            actionLabel={strings.common.retry}
-            onAction={() => navigate(0)}
+            actionLabel={backendUnavailable ? strings.common.openDemo : strings.common.retry}
+            onAction={() => backendUnavailable ? navigate('/demo') : navigate(0)}
           />
         </div>
       </div>
@@ -207,9 +207,11 @@ export function ReportScreen() {
     );
   }
 
+  // wait for the nearby hazards, or a duplicate could be shown only after this step is over
+  const checkingNearby = backendConfigured && live && remoteHazards === null && !remoteHazardError;
   const canNext =
     (step === 1 && category !== null) ||
-    (step === 2 && locationConfirmed && (!duplicate || dupChoice !== null)) ||
+    (step === 2 && locationConfirmed && !checkingNearby && (!duplicate || dupChoice !== null)) ||
     step === 3 ||
     step === 4;
 
@@ -364,7 +366,7 @@ export function ReportScreen() {
               <div className="report-actions">
                 <Banner variant="info">
                   <strong>{strings.report.duplicateTitle}</strong>
-                  <div>{strings.report.duplicateBody(duplicate.title)}</div>
+                  <div>{strings.report.duplicateBody(duplicate.title, formatAccuracy(DUPLICATE_RADIUS_M))}</div>
                   <div>{strings.report.duplicateDistance(formatDistance(duplicate.distance_m))}</div>
                 </Banner>
                 <Segmented
@@ -398,7 +400,7 @@ export function ReportScreen() {
                 <div>{strings.report.duplicateCheckFailedBody}</div>
               </Banner>
             ) : null}
-            {locationConfirmed && backendConfigured && live && remoteHazards === null && !remoteHazardError ? (
+            {locationConfirmed && checkingNearby ? (
               <p role="status">{strings.report.duplicateCheckLoading}</p>
             ) : null}
           </>

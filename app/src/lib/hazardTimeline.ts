@@ -1,3 +1,4 @@
+import { languageTag } from './format';
 import type { Hazard } from '../data/types';
 
 export type TimelineKind = 'first_seen' | 'confirmed' | 'fixed' | 'reopened';
@@ -34,7 +35,7 @@ export function buildHazardTimeline(
 /** Date-only values come from the server as YYYY-MM-DD, so show them in UTC to keep the day. */
 export function formatTimelineDate(iso: string): string {
   const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(languageTag(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

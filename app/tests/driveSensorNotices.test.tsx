@@ -26,7 +26,7 @@ beforeEach(() => {
   Object.defineProperty(navigator, 'geolocation', {
     configurable: true,
     value: {
-      getCurrentPosition: (
+      watchPosition: (
         _success: PositionCallback,
         error?: PositionErrorCallback | null,
       ) => {
@@ -37,8 +37,8 @@ beforeEach(() => {
           POSITION_UNAVAILABLE: 2,
           TIMEOUT: 3,
         } as GeolocationPositionError);
+        return 1;
       },
-      watchPosition: vi.fn(() => 1),
       clearWatch: vi.fn(),
     },
   });

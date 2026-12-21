@@ -47,6 +47,13 @@ function validDate(value: unknown): value is string | number {
   return typeof value === "string" && value.length > 0 && Number.isFinite(Date.parse(value));
 }
 
+/** A YYYY-MM-DD day that exists, so 2026-02-30 is refused before it reaches the database. */
+export function isCalendarDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const day = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+}
+
 function validUuid(value: unknown): value is string {
   return typeof value === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
@@ -224,12 +231,15 @@ export function validateIngestRequest(input: unknown, now = Date.now()): Validat
       return { error: `trip.${field} must be a non-negative integer` };
     }
   }
-  if (!Array.isArray(input.events) || input.events.length < PARAMS.eventBatchMin ||
-      input.events.length > PARAMS.eventBatchMax) {
-    return { error: `events must contain ${PARAMS.eventBatchMin} to ${PARAMS.eventBatchMax} items` };
+  if (!Array.isArray(input.events) || input.events.length > PARAMS.eventBatchMax) {
+    return { error: `events must contain 0 to ${PARAMS.eventBatchMax} items` };
   }
   if (!Array.isArray(input.passes) || input.passes.length > PARAMS.passBatchMax) {
     return { error: `passes must contain 0 to ${PARAMS.passBatchMax} items` };
+  }
+  // a drive with no hits still says which hazards it passed (spec 11.7)
+  if (input.events.length === 0 && input.passes.length === 0) {
+    return { error: "events or passes must contain at least 1 item" };
   }
   const events: IngestEvent[] = [];
   for (let i = 0; i < input.events.length; i++) {

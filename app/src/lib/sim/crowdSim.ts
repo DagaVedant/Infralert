@@ -2,6 +2,7 @@ import { DETECTOR_PARAMS, ImuDetector, severityFor } from '../../../../packages/
 import { GravityEstimator } from '../../../../packages/core/gravity.ts';
 import { PARAMS } from '../../../../packages/core/params.ts';
 import type { Severity } from '../../data/types';
+import { strings } from '../../strings';
 import { bearingDeg, haversineM, type LatLon } from '../geo';
 import { createPrng } from '../prng';
 import { CrowdStore, type SimEvent, type SimPass, type StoredHazard } from './crowdStore';
@@ -193,23 +194,23 @@ export class CrowdSim {
     const rocks = vehicle.events.filter((e) => e.shape === 'spike').length;
     for (const id of result.newHazards) {
       this.tally.newSpots += 1;
-      this.say(`Vehicle ${vehicle.id}: new spot waiting for more trips (#${id})`);
+      this.say(strings.crowdDemo.log.newSpot(vehicle.id, id));
     }
-    if (rocks) this.say(`Vehicle ${vehicle.id}: rock, 1 trip, not confirmed`);
+    if (rocks) this.say(strings.crowdDemo.log.rock(vehicle.id));
     for (const m of result.merged) {
       this.tally.merged += 1;
-      this.say(`Merged 2 spots that GPS noise had split (#${m.gone} into #${m.kept})`);
+      this.say(strings.crowdDemo.log.merged(m.gone, m.kept));
     }
     for (const id of result.confirmed) {
       this.tally.confirmed += 1;
       const hazard = this.store.hazards.find((h) => h.id === id);
-      this.say(`${hazard?.category === 'crack' ? 'Crack' : 'Pothole'} #${id} confirmed`);
+      this.say(strings.crowdDemo.log.confirmed(strings.category[hazard?.category === 'crack' ? 'crack' : 'pothole'], id));
     }
     for (const id of result.possiblyFixed) {
       this.tally.possiblyFixed += 1;
-      this.say(`#${id}: 5 clean passes, the map now calls it possibly fixed`);
+      this.say(strings.crowdDemo.log.fixed(id));
     }
-    for (const id of result.revived) this.say(`#${id} jolted again, so it is confirmed again`);
+    for (const id of result.revived) this.say(strings.crowdDemo.log.revived(id));
     vehicle.events = [];
     vehicle.passes = [];
   }
@@ -224,11 +225,8 @@ export class CrowdSim {
     if (!pothole) return;
     pothole.repaired = true;
     this.repairDone = true;
-    this.say(
-      `Crew repaired a pothole; after 5 clean passes from 5 vehicles the map should call it possibly fixed${
-        this.vehicles.length < PARAMS.cleanPassesToPossiblyFixed ? ' (raise vehicles to 5 or more to see it)' : ''
-      }`,
-    );
+    const few = this.vehicles.length < PARAMS.cleanPassesToPossiblyFixed;
+    this.say(few ? `${strings.crowdDemo.log.repaired} ${strings.crowdDemo.log.raiseVehicles}` : strings.crowdDemo.log.repaired);
   }
 
   /** Advances the simulation by simulated seconds, in fixed steps so a seed always gives the same run. */

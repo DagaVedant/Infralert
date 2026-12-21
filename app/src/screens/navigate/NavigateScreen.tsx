@@ -6,6 +6,7 @@ import { Button } from '../../components/Button';
 import { Group } from '../../components/Group';
 import { HazardGlyph } from '../../components/HazardGlyph';
 import { Icon } from '../../components/Icon';
+import { PageTitle } from '../../components/PageTitle';
 import { Row } from '../../components/Row';
 import { hazards as demoHazards } from '../../data/mock';
 import { sampleDestination, sampleOrigin, sampleRoutes } from '../../data/sampleRoutes';
@@ -14,7 +15,7 @@ import { backendConfigured, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import { bearingDeg, haversineM, type LatLon } from '../../lib/geo';
 import {
-  ARRIVED_M,
+  hasArrived,
   nextManeuver,
   OffRouteDetector,
   routeProgress,
@@ -28,7 +29,7 @@ import {
   formatRouteDistance,
   formatRouteTime,
   maneuverIcon,
-  spokenMeters,
+  spokenDistance,
 } from '../../lib/navigation/format';
 import { clearRoute, loadRoute, saveRoute } from '../../lib/navigation/routeCache';
 import { rankRoutes, type RankedRoutes, type RouteReason } from '../../lib/navigation/routeChoice';
@@ -44,9 +45,12 @@ import {
 } from '../../lib/navigation/savedRoutes';
 import { SpeechQueue } from '../../lib/navigation/speech';
 import { useRainWarning } from '../../lib/weather';
+import { keepScreenOn } from '../../lib/wakeLock';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
+import { formatDistance } from '../../lib/format';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
 import { getVehicleType } from '../../lib/vehicleProfile';
+import { getSettings } from '../../lib/settings';
 import { severityLabel, strings } from '../../strings';
 import { RouteMap } from './RouteMap';
 import './NavigateScreen.css';
@@ -70,7 +74,7 @@ function reasonText(reason: RouteReason): string {
 
 function turnSpeech(next: NextManeuver, stage: number): string {
   const verbal = next.maneuver.verbal || next.maneuver.instruction;
-  return stage <= 40 ? verbal : t.inDistance(spokenMeters(next.distanceM), verbal);
+  return stage <= 40 ? verbal : t.inDistance(spokenDistance(next.distanceM), verbal);
 }
 
 /** The point on the route at a distance from its start, and the travel direction there. */
@@ -157,14 +161,16 @@ export function NavigateScreen() {
   const watchId = useRef<number | null>(null);
   const simTimer = useRef<number | null>(null);
   const simAlong = useRef(0);
-  const wakeLock = useRef<{ release(): Promise<void> } | null>(null);
+  const wakeLock = useRef<(() => void) | null>(null);
+  const tracking = useRef(false);
   const holdRaf = useRef<number | null>(null);
   const holdStart = useRef<number | null>(null);
 
   const say = useCallback((text: string, kind: 'turn' | 'hazard' | 'info') => {
+    setAnnounce(text);
+    if (!getSettings().spokenAlerts) return;
     speech.current ??= new SpeechQueue();
     speech.current.say(text, kind);
-    setAnnounce(text);
   }, []);
 
   // hazards for route choice and alerts: live data, or the demo set in a preview
@@ -295,9 +301,10 @@ export function NavigateScreen() {
     watchId.current = null;
     if (simTimer.current !== null) window.clearInterval(simTimer.current);
     simTimer.current = null;
-    const lock = wakeLock.current;
+    wakeLock.current?.();
     wakeLock.current = null;
-    if (lock) void lock.release().catch(() => undefined);
+    tracking.current = false;
+    routeRef.current = null;
   }, []);
 
   useEffect(
@@ -331,9 +338,11 @@ export function NavigateScreen() {
       setRerouting(true);
       setRerouteError(false);
       say(t.recalculating, 'turn');
+      const left = routeRef.current;
       fetchRoutes(from, target, vehicle, { alternates: 0, heading: heading.current })
         .then(([route]) => {
-          if (route) applyRoute(route);
+          // guidance may have ended, or started on another route, while this was loading
+          if (route && routeRef.current === left) applyRoute(route);
         })
         .catch(() => setRerouteError(true))
         .finally(() => {
@@ -368,7 +377,7 @@ export function NavigateScreen() {
       lastAlong.current = current.alongM;
       setProgress(current);
 
-      if (current.remainingM <= ARRIVED_M) {
+      if (hasArrived(current, accuracyM)) {
         say(t.arrivedSpoken, 'turn');
         stopTracking();
         clearRoute();
@@ -397,7 +406,8 @@ export function NavigateScreen() {
         vehicle,
       );
       for (const alert of alerts) {
-        say(t.hazardSpoken(strings.category[alert.hazard.category], spokenMeters(alert.distanceM)), 'hazard');
+        const { category, lane } = alert.hazard;
+        say(strings.drive.aheadSpoken(strings.category[category], spokenDistance(alert.distanceM), lane), 'hazard');
       }
     },
     [reroute, say, stopTracking, vehicle],
@@ -411,6 +421,7 @@ export function NavigateScreen() {
       heading.current = null;
       setSimulated(simulate);
       setPhase('guiding');
+      tracking.current = true;
       setRerouteError(false);
       say(route.maneuvers[0]?.verbal ?? t.start, 'turn');
 
@@ -438,13 +449,13 @@ export function NavigateScreen() {
         );
       }
 
-      const lockApi = (navigator as Navigator & {
-        wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> };
-      }).wakeLock;
       try {
-        wakeLock.current = (await lockApi?.request('screen')) ?? null;
+        const letScreenSleep = await keepScreenOn();
+        // guidance can end while the phone is still answering
+        if (tracking.current) wakeLock.current = letScreenSleep;
+        else letScreenSleep();
       } catch {
-        wakeLock.current = null;
+        // guidance works without it
       }
     },
     [onFix, say, applyRoute],
@@ -454,7 +465,6 @@ export function NavigateScreen() {
     stopTracking();
     speech.current?.clear();
     clearRoute();
-    routeRef.current = null;
     setActiveRoute(null);
     setProgress(null);
     setNext(null);
@@ -494,6 +504,7 @@ export function NavigateScreen() {
     const following = next ? routeHazardsRef.current : [];
     return (
       <div className="screen nav-screen nav-screen--guiding">
+        <PageTitle className="sr-only">{t.title}</PageTitle>
         <div className="nav-turn" role="status">
           <Icon name={maneuverIcon(next?.maneuver.type ?? 0)} size={40} />
           <div className="nav-turn__text">
@@ -632,13 +643,13 @@ export function NavigateScreen() {
                       key={hazard.id}
                       leading={<HazardGlyph category={hazard.category} status={hazard.status} severity={hazard.severity} />}
                       title={`${strings.category[hazard.category]}, ${severityLabel(hazard.severity)}`}
-                      subtitle={formatRouteDistance(alongM)}
+                      subtitle={alongM < 10 ? formatDistance(alongM) : formatRouteDistance(alongM)}
                     />
                   ))}
                 </Group>
               ) : null}
 
-              <p className="nav-note">{t.screenOn} {t.noTraffic}</p>
+              <p className="nav-note">{getSettings().spokenAlerts ? t.screenOn : t.screenOnSilent} {t.noTraffic}</p>
               <div className="nav-actions">
                 <Button
                   variant="primary"

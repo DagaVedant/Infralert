@@ -10,6 +10,7 @@ import { backendConfigured, fetchHazards } from '../../lib/backend';
 import { isLive, useDemoState } from '../../lib/demoState';
 import type { LatLon } from '../../lib/geo';
 import { neighborhoodSummary, rankHazards, roadKey } from '../../lib/priority';
+import { formatRadius, localDay } from '../../lib/format';
 import { useRoadNames } from '../../lib/roadNames';
 import { LocationPicker } from '../report/LocationPicker';
 import { severityLabel, strings } from '../../strings';
@@ -101,7 +102,7 @@ export function NeighborhoodReportScreen() {
                   aria-pressed={radiusKm === km}
                   onClick={() => setRadiusKm(km)}
                 >
-                  {n.within(km)}
+                  {formatRadius(km)}
                 </button>
               ))}
             </div>
@@ -113,11 +114,11 @@ export function NeighborhoodReportScreen() {
             </div>
 
             <article className="report-sheet">
-              <h1 className="report-sheet__title">{n.sheetTitle}</h1>
+              <h2 className="report-sheet__title">{n.sheetTitle}</h2>
               <p className="report-sheet__meta">
-                {n.area(focus.lat.toFixed(4), focus.lon.toFixed(4), radiusKm)}
+                {n.area(focus.lat.toFixed(4), focus.lon.toFixed(4), formatRadius(radiusKm))}
               </p>
-              <p className="report-sheet__meta">{n.generated(new Date().toISOString().slice(0, 10))}</p>
+              <p className="report-sheet__meta">{n.generated(localDay())}</p>
               {live ? null : (
                 <p className="report-sheet__simulated">
                   <strong>{n.simulated}.</strong> {n.simulatedNotice}

@@ -1,6 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
 import type { SegmentRequest } from '../../../packages/core/api.ts';
+import { localDay } from './format';
+import { strings } from '../strings';
+import { RequestError } from './requestError';
 import type { RoadCell } from './roadSegments';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -62,14 +65,15 @@ async function request<T>(
     try {
       body = await response.json();
     } catch {
-      throw new Error(response.ok ? 'Backend returned invalid JSON' : `Request failed (${response.status})`);
+      if (response.ok) throw new Error('Backend returned invalid JSON');
+      throw new RequestError(`Request failed (${response.status})`, response.status);
     }
     if (!response.ok) {
       const message =
         typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'
           ? body.error
           : `Request failed (${response.status})`;
-      throw new Error(message);
+      throw new RequestError(message, response.status);
     }
     return body as T;
   } catch (error) {
@@ -100,6 +104,8 @@ type HazardSummary = {
   lastSeen: string;
   aiVerified: boolean;
   mine: boolean;
+  /** Only set when at least 2 devices agree (spec 30.1). */
+  lane?: Hazard['lane'];
 };
 
 type HazardDetailResponse = HazardSummary & {
@@ -138,10 +144,11 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
     confirmed_at: detail?.confirmedAt ?? null,
     status_note: null,
     ai_verified: row.aiVerified,
-    title: `${row.category[0]?.toUpperCase()}${row.category.slice(1)} #${row.id}`,
+    title: `${strings.category[row.category]} #${row.id}`,
     mine: row.mine,
+    lane: row.lane ?? null,
     merge_history: detail?.merges.length
-      ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
+      ? strings.hazard.mergedFrom(detail.merges.length)
       : undefined,
     photo_url: detail?.photoUrl ?? undefined,
     status_history: detail?.statusHistory.map((change) => ({
@@ -307,7 +314,7 @@ function saveJsonFile(data: unknown, filename: string, type: string): void {
 /** Everything the server keeps for this account, as one JSON file (issue #7). */
 export async function downloadMyData(): Promise<void> {
   const data = await request<unknown>('export-me', { method: 'GET' }, true);
-  saveJsonFile(data, `infralert-my-data-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+  saveJsonFile(data, `infralert-my-data-${localDay()}.json`, 'application/json');
 }
 
 // ---------------------------------------------------------------------------

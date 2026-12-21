@@ -15,8 +15,10 @@ import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
 import { backendConfigured, simulatedData } from '../lib/backend';
+import { shareSummary, type ShareResult } from '../lib/hazardShare';
 import { deletePhoto } from '../lib/hazardPhotos';
 import { buildIngestBody, uploadRoadSegments, uploadTrip } from '../lib/tripUpload';
+import { ingestPasses } from '../lib/passes';
 import { tripSegmentCells } from '../lib/roadSegments';
 import { deleteTripClip, getTripClip } from '../lib/tripClips';
 import { strings } from '../strings';
@@ -30,13 +32,18 @@ const DETECTION_AT_S = 9;
 
 function shapeName(shape: EventShape): string {
   if (shape === 'pothole') return strings.category.pothole;
-  if (shape === 'bump') return 'Bump';
-  return 'Spike';
+  if (shape === 'bump') return strings.tripReview.bump;
+  return strings.tripReview.spike;
+}
+
+/** The camera model's own class name, in the language of the app when it is one of ours. */
+function modelName(modelClass: string): string {
+  return (strings.category as Record<string, string>)[modelClass]?.toLowerCase() ?? modelClass;
 }
 
 function eventPhotoLabel(event: TripEvent): string {
   if (event.model_class && event.model_conf != null) {
-    return `${event.model_class} ${event.model_conf.toFixed(2)}`;
+    return `${modelName(event.model_class)} ${event.model_conf.toFixed(2)}`;
   }
   return eventName(event);
 }
@@ -81,8 +88,8 @@ export function TripReviewScreen() {
   }, [demoMode, id]);
 
   const trip = demoMode
-    ? getTrip(id) ?? getTrip('t1')
-    : localTrip ?? (!backendConfigured ? getTrip(id) ?? getTrip('t1') : simulatedData ? getTrip(id) : null);
+    ? getTrip(id)
+    : localTrip ?? (!backendConfigured || simulatedData ? getTrip(id) : null);
 
   const loading = isLoading(demo) || (!demoMode && localTripLoading);
   const empty = isEmpty(demo) || (!loading && !trip);
@@ -104,6 +111,7 @@ export function TripReviewScreen() {
   const [queuedUpload, setQueuedUpload] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [roadState, setRoadState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [shareResult, setShareResult] = useState<ShareResult | null>(null);
   const [storedClip, setStoredClip] = useState<Blob | null>(null);
   const [clipError, setClipError] = useState<string | null>(null);
   const [deletingClip, setDeletingClip] = useState(false);
@@ -120,6 +128,8 @@ export function TripReviewScreen() {
   );
   const minutes = trip ? Math.max(1, Math.round(trip.duration_s / 60)) : 0;
   const isKept = (event: TripEvent) => Boolean(keeps[event.id]);
+  // hazards driven over can be sent even when nothing was felt, which is how repairs are noticed
+  const passCount = trip ? ingestPasses(trip, isKept).length : 0;
   const roadCellCount = trip ? tripSegmentCells(trip, isKept).length : 0;
 
   useEffect(() => {
@@ -192,26 +202,8 @@ export function TripReviewScreen() {
         <div className="screen-scroll">
           <EmptyState
             icon="videocam_off"
-            title={strings.tripReview.emptyTitle}
-            body={strings.tripReview.emptyBody}
-            actionLabel={strings.tripReview.emptyAction}
-            onAction={() => navigate('/drive')}
-          />
-        </div>
-      </div>
-    );
-  }
-
-  if (events.length === 0) {
-    return (
-      <div className="screen">
-        <AppBar showBack title={strings.tripReview.title} />
-        <div className="screen-scroll">
-          <TripSummary trip={trip} />
-          <EmptyState
-            icon="videocam_off"
-            title={strings.tripReview.emptyTitle}
-            body={strings.tripReview.emptyBody}
+            title={trip ? strings.tripReview.emptyTitle : strings.tripReview.missingTitle}
+            body={trip ? strings.tripReview.emptyBody : strings.tripReview.missingBody}
             actionLabel={strings.tripReview.emptyAction}
             onAction={() => navigate('/drive')}
           />
@@ -221,7 +213,7 @@ export function TripReviewScreen() {
   }
 
   const upload = () => {
-    if (keptCount === 0 || uploading || uploaded) return;
+    if ((keptCount === 0 && passCount === 0) || uploading || uploaded) return;
     setUploading(true);
     setUploadError(null);
     if (demoMode || !trip) {
@@ -253,12 +245,73 @@ export function TripReviewScreen() {
       .catch(() => setRoadState('error'));
   };
 
+  const uploadBlock = (
+    <>
+      {uploadError ? <Banner variant="error">{uploadError}</Banner> : null}
+      {!demoMode && (!backendConfigured || !localTrip) ? (
+        <p className="review-privacy">{strings.tripReview.localOnly}</p>
+      ) : queuedUpload ? (
+        <p className="review-success" role="status">
+          {keptCount === 0 ? strings.tripReview.passesQueued : strings.tripReview.queued(keptCount)}
+        </p>
+      ) : uploaded ? (
+        <p className="review-success" role="status">
+          {keptCount === 0 ? strings.tripReview.passesUploaded : strings.tripReview.uploaded(keptCount)}
+        </p>
+      ) : (
+        <>
+          <Button
+            variant="primary"
+            loading={uploading}
+            disabled={keptCount === 0 && passCount === 0}
+            onClick={upload}
+          >
+            <Icon name="cloud_upload" size={22} />
+            {uploading
+              ? strings.tripReview.uploading
+              : keptCount === 0 && passCount > 0
+                ? strings.tripReview.uploadPasses(passCount)
+                : strings.tripReview.upload(keptCount)}
+          </Button>
+          {passCount > 0 ? <p className="review-privacy">{strings.tripReview.passesNote}</p> : null}
+        </>
+      )}
+    </>
+  );
+
+  if (events.length === 0) {
+    return (
+      <div className="screen">
+        <AppBar showBack title={strings.tripReview.title} />
+        <div className="screen-scroll">
+          <TripSummary trip={trip} />
+          {backendConfigured && localTrip && passCount > 0 ? uploadBlock : null}
+          <EmptyState
+            icon="videocam_off"
+            title={strings.tripReview.emptyTitle}
+            body={strings.tripReview.emptyBody}
+            actionLabel={strings.tripReview.emptyAction}
+            onAction={() => navigate('/drive')}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="screen">
       <AppBar
         showBack
         trailing={
-          <button type="button" className="icon-btn" aria-label={strings.tripReview.share}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={strings.tripReview.share}
+            onClick={() => {
+              const text = `${strings.tripReview.title}. ${strings.tripReview.subtitle(events.length, minutes)}`;
+              void shareSummary(strings.tripReview.title, text).then(setShareResult);
+            }}
+          >
             <Icon name="share" />
           </button>
         }
@@ -268,6 +321,12 @@ export function TripReviewScreen() {
           <Banner variant="offline">
             <strong>{strings.tripReview.offlineTitle}</strong>
             <div>{strings.tripReview.offlineBody}</div>
+          </Banner>
+        ) : null}
+
+        {shareResult === 'copied' || shareResult === 'failed' ? (
+          <Banner variant={shareResult === 'copied' ? 'info' : 'error'}>
+            {shareResult === 'copied' ? strings.tripReview.shareCopied : strings.tripReview.shareFailed}
           </Banner>
         ) : null}
 
@@ -340,7 +399,6 @@ export function TripReviewScreen() {
               <div
                 key={event.id}
                 className={`review-event${isActive ? ' is-active' : ''}`}
-                role="listitem"
               >
                 <button
                   type="button"
@@ -384,29 +442,8 @@ export function TripReviewScreen() {
         </Button>
 
         <div className="review-footer">
-        {uploadError ? <Banner variant="error">{uploadError}</Banner> : null}
         {roadState === 'error' ? <Banner variant="error">{strings.tripReview.roadShareError}</Banner> : null}
-        {!demoMode && (!backendConfigured || !localTrip) ? (
-          <p className="review-privacy">{strings.tripReview.localOnly}</p>
-        ) : queuedUpload ? (
-            <p className="review-success" role="status">
-              {strings.tripReview.queued(keptCount)}
-            </p>
-          ) : uploaded ? (
-            <p className="review-success" role="status">
-              {strings.tripReview.uploaded(keptCount)}
-            </p>
-          ) : (
-            <Button
-              variant="primary"
-              loading={uploading}
-              disabled={keptCount === 0}
-              onClick={upload}
-            >
-              <Icon name="cloud_upload" size={22} />
-              {uploading ? strings.tripReview.uploading : strings.tripReview.upload(keptCount)}
-            </Button>
-          )}
+          {uploadBlock}
           {!demoMode && backendConfigured && localTrip && roadCellCount > 0 ? (
             roadState === 'sent' ? (
               <p className="review-success" role="status">

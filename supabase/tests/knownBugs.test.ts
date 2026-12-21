@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { PARAMS } from "../../packages/core/params.js";
 import type { RpcCall } from "../../packages/core/rescore.js";
 import { validateIngestRequest } from "../../packages/core/validate.js";
+import { allRows } from "../functions/_shared/pages.js";
 import { createTestDb, pgliteRpc } from "./pglite.js";
 
 const bug = process.env.SHOW_BUGS ? it : it.fails;
@@ -65,7 +66,7 @@ describe("hazard list", () => {
     expect((await get("?since=yesterday")).status).toBe(400);
   });
 
-  bug("B3: sends each hazard's lane", async () => {
+  it("B3: sends each hazard's lane", async () => {
     const id = await addHazard({ status: "confirmed", lastSeenDaysAgo: 1, lane: "right" });
     const listed = await (http.rpc as RpcCall)("list_hazards", {}) as { id: number; lane: string }[];
     if (listed.find((row) => Number(row.id) === id)?.lane !== "right") throw new Error("setup: no lane in the database");
@@ -73,8 +74,10 @@ describe("hazard list", () => {
     expect(rows.find((row) => Number(row.id) === id)?.lane).toBe("right");
   });
 
-  bug("B16: a date that does not exist is the caller's mistake (400), not a server error (500)", async () => {
+  it("B16: a date that does not exist is the caller's mistake (400), not a server error (500)", async () => {
     expect((await get("?since=2026-13-45")).status).toBe(400);
+    expect((await get("?since=2026-02-30")).status).toBe(400);
+    expect((await get("?since=2028-02-29")).status).toBe(200);
   });
 });
 
@@ -88,14 +91,24 @@ describe("housekeeping", () => {
   });
 });
 
+describe("blocking a device", () => {
+  it("B15: reads every event of a busy device, not only the first page", async () => {
+    const events = Array.from({ length: 2300 }, (_, i) => i);
+    // like the API: never more than 1000 rows, whatever is asked for
+    const page = vi.fn(async (from: number, to: number) => events.slice(from, Math.min(to + 1, from + 1000)));
+    expect(await allRows(page)).toEqual(events);
+    expect(page).toHaveBeenCalledTimes(3);
+  });
+});
+
 describe("limits", () => {
   // a 301 to 500 event trip passes validation and then always gets "too many requests"
-  bug("B13: the largest allowed trip fits inside the hourly limit", () => {
+  it("B13: the largest allowed trip fits inside the hourly limit", () => {
     expect(PARAMS.eventBatchMax).toBeLessThanOrEqual(PARAMS.limits.eventsPerHour);
   });
 
   // the phone needs this to say "I drove past and felt nothing", which is how a hazard gets fixed
-  bug("B1: accepts a trip with clean passes and no events", () => {
+  it("B1: accepts a trip with clean passes and no events", () => {
     const result = validateIngestRequest({
       trip: {
         id: "trip-1", startedAt: new Date().toISOString(), vehicle: "car", vehicleType: "sedan",

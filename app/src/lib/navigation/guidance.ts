@@ -60,15 +60,12 @@ export class TurnPrompter {
   check(next: NextManeuver | null): { stage: number; distanceM: number } | null {
     if (!next) return null;
     const done = this.spoken.get(next.index) ?? new Set<number>();
-    for (const stage of TURN_PROMPTS_M) {
-      if (next.distanceM <= stage && !done.has(stage)) {
-        // skip the farther prompts once a closer one applies
-        for (const s of TURN_PROMPTS_M) if (s >= stage) done.add(s);
-        this.spoken.set(next.index, done);
-        return { stage, distanceM: next.distanceM };
-      }
-    }
-    return null;
+    // only the closest prompt that applies, so a turn first seen nearby is not spoken once per stage
+    const stage = TURN_PROMPTS_M.findLast((s) => next.distanceM <= s);
+    if (stage === undefined || done.has(stage)) return null;
+    for (const s of TURN_PROMPTS_M) if (s >= stage) done.add(s);
+    this.spoken.set(next.index, done);
+    return { stage, distanceM: next.distanceM };
   }
 
   reset(): void {
@@ -80,13 +77,16 @@ export class TurnPrompter {
 export const OFF_ROUTE_M = 40;
 export const OFF_ROUTE_FIXES = 3;
 
+/** GPS that is off by a lot is allowed to stray further before it counts as leaving the route. */
+const onRoute = (offRouteM: number, accuracyM: number | null) =>
+  offRouteM <= Math.max(OFF_ROUTE_M, (accuracyM ?? 0) * 1.5);
+
 export class OffRouteDetector {
   private count = 0;
 
   /** True once the driver has clearly left the route. */
   update(offRouteM: number, accuracyM: number | null): boolean {
-    const limit = Math.max(OFF_ROUTE_M, (accuracyM ?? 0) * 1.5);
-    this.count = offRouteM > limit ? this.count + 1 : 0;
+    this.count = onRoute(offRouteM, accuracyM) ? 0 : this.count + 1;
     return this.count >= OFF_ROUTE_FIXES;
   }
 
@@ -97,3 +97,8 @@ export class OffRouteDetector {
 
 /** The driver has arrived when this close to the end of the route. */
 export const ARRIVED_M = 30;
+
+/** Near the end and still on the road there. A point past the end also measures as 0 m remaining. */
+export function hasArrived(progress: RouteProgress, accuracyM: number | null): boolean {
+  return progress.remainingM <= ARRIVED_M && onRoute(progress.offRouteM, accuracyM);
+}

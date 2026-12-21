@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { Dialog } from '../components/Dialog';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { HazardGlyph } from '../components/HazardGlyph';
@@ -229,16 +230,16 @@ export function ModeratorScreen() {
       <div className="screen moderator-screen">
         <AppBar title={strings.moderator.title} showBack />
         <div className="screen-scroll">
-          <Banner variant="error">
-            <strong>{backendUnavailable ? strings.common.backendUnavailableTitle : m.unavailableTitle}</strong>
-            <div>{message}</div>
-          </Banner>
           <EmptyState
             icon="error"
             title={backendUnavailable ? strings.common.backendUnavailableTitle : m.loadFailedTitle}
             body={message ?? m.errorBody}
-            actionLabel={backendConfigured ? m.retry : strings.common.retry}
-            onAction={() => backendConfigured ? void loadQueue() : navigate(0)}
+            actionLabel={backendUnavailable ? strings.common.openDemo : backendConfigured ? m.retry : strings.common.retry}
+            onAction={() => {
+              if (backendUnavailable) navigate('/demo');
+              else if (backendConfigured) void loadQueue();
+              else navigate(0);
+            }}
           />
         </div>
       </div>
@@ -420,7 +421,7 @@ export function ModeratorScreen() {
       </div>
 
       {confirm ? (
-        <div className="moderator-sheet" role="dialog" aria-modal="true" aria-labelledby="moderator-confirm-title">
+        <Dialog className="moderator-sheet" labelledBy="moderator-confirm-title" onClose={() => { if (!pendingAction) setConfirm(null); }}>
           <div className="moderator-sheet__panel">
             <h2 id="moderator-confirm-title" className="moderator-sheet__title">
               {confirm.type === 'delete_zone'
@@ -470,7 +471,7 @@ export function ModeratorScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

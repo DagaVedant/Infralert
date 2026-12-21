@@ -97,5 +97,5 @@ it('clears local drive trips and clips when Delete my data is confirmed', async 
   await waitFor(() => {
     expect(localStorage.getItem('infralert.drive.trip.trip-delete-1')).toBeNull();
   });
-  expect(await screen.findByText(strings.common.backendUnavailableBody)).toBeTruthy();
+  expect(await screen.findByText(strings.settings.deleteSuccess)).toBeTruthy();
 });

@@ -1,4 +1,5 @@
 import type { EventShape, VehicleType } from '../data/types';
+import { strings } from '../strings';
 
 /**
  * Incident reports (spec 30.3). Made automatically after a hard hit and kept
@@ -125,5 +126,5 @@ export function clearIncidents(): void {
 
 /** Text for a field, with "unknown" for anything the phone could not tell. */
 export function incidentValue<T>(value: T | null | undefined, format: (value: T) => string): string {
-  return value === null || value === undefined ? 'unknown' : format(value);
+  return value === null || value === undefined ? strings.incident.unknown : format(value);
 }
