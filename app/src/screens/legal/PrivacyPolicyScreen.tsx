@@ -14,7 +14,7 @@ export function PrivacyPolicyScreen() {
         {privacyPolicyStrings.sections.map((section) => (
           <Group key={section.heading} heading={section.heading}>
             {section.paragraphs.map((paragraph) => (
-              <p key={paragraph} className="privacy-copy" role="listitem">
+              <p key={paragraph} className="privacy-copy">
                 {paragraph}
               </p>
             ))}

@@ -399,7 +399,6 @@ export function TripReviewScreen() {
               <div
                 key={event.id}
                 className={`review-event${isActive ? ' is-active' : ''}`}
-                role="listitem"
               >
                 <button
                   type="button"

@@ -456,7 +456,6 @@ export function SettingsScreen() {
           <button
             type="button"
             className="row"
-            role="listitem"
             aria-expanded={photoCreditsOpen}
             onClick={() => setPhotoCreditsOpen((open) => !open)}
           >
@@ -469,7 +468,6 @@ export function SettingsScreen() {
           </button>
           {photoCreditsOpen ? (
             <div
-              role="listitem"
               style={{
                 padding: '0 var(--s4) var(--s3)',
                 font: 'var(--t-foot)',
