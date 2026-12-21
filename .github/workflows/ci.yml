@@ -9,22 +9,57 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Three jobs run at the same time, so CI takes as long as the slowest one.
 jobs:
-  test:
+  app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --prefix app
+      - run: npm --prefix app run typecheck
+      - run: npm --prefix app test
+      - run: npm --prefix app run build
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix app
+      - run: npm run typecheck
+      # not npm test, which would run the app tests a second time
+      - run: npx vitest run
+
+  issues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            app/package-lock.json
       - uses: supabase/setup-cli@v1
         with:
           version: 3.6.0
       - run: npm ci
       - run: npm ci --prefix app
-      - run: npm test
-      - run: npm run typecheck
       - run: npm run test:issues
-      - run: npm --prefix app run typecheck
-      - run: npm --prefix app test -- --run
-      - run: npm --prefix app run build
