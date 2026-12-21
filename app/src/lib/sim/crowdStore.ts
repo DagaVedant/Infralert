@@ -32,6 +32,7 @@ export type SimEvent = {
   severityScore: number | null;
   window: number[] | null;
   modelClass: SimCategory | null;
+  speedKmh: number;
   modelConf: number | null;
 };
 
@@ -118,12 +119,18 @@ export class CrowdStore {
     const shapeShare = imuEvents.length ? potholeShaped.length / imuEvents.length : 0;
     let shape: number;
     if (hazard.category === 'pothole') {
-      const windows = potholeShaped.filter((e) => e.window).slice(-DTW_EVENT_CAP);
+      const windows = potholeShaped
+        .filter((e) => e.window)
+        .slice(-DTW_EVENT_CAP)
+        .flatMap((e) => {
+          const onDistance = distanceWindow(e.window!, e.speedKmh);
+          return onDistance ? [{ ...e, window: onDistance }] : [];
+        });
       const similarities: number[] = [];
       for (let i = 0; i < windows.length; i++) {
         for (let j = i + 1; j < windows.length; j++) {
           if (distanceMeters(windows[i]!, windows[j]!) <= PARAMS.clusterRadiusM) {
-            similarities.push(dtwSimilarity(windows[i]!.window!, windows[j]!.window!));
+            similarities.push(dtwSimilarity(windows[i]!.window, windows[j]!.window));
           }
         }
       }

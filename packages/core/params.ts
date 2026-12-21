@@ -14,6 +14,8 @@ export const PARAMS = {
   dtwBand: 6,
   dtwScale: 8,
   dtwHalfRangeM: 3,
+  // seconds an uploaded IMU window covers (the detector keeps 1 s either side)
+  imuWindowSeconds: 2,
   // Shape matching compares only the newest windows, so a busy hazard stays cheap
   // (100 windows = 4,950 pairs).
   dtwMaxWindows: 100,

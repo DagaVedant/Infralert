@@ -146,7 +146,7 @@ export class CrowdSim {
     const truth = this.pointAt(feature.atM);
     const at = this.noisy(truth);
     const heading = (this.headingAt(feature.atM) + this.gauss() * HEADING_NOISE_DEG + 360) % 360;
-    const base = { deviceId: vehicle.id, tripId, lat: at.lat, lon: at.lon, heading, recordedAtMs: this.nowMs() };
+    const base = { deviceId: vehicle.id, tripId, lat: at.lat, lon: at.lon, heading, speedKmh: vehicle.speedKmh, recordedAtMs: this.nowMs() };
     let jolted = false;
 
     if (feature.kind === 'pothole' || feature.kind === 'rock' || feature.kind === 'bump') {

@@ -61,6 +61,16 @@ export function resampleByDistance(
   return out;
 }
 
+/**
+ * An uploaded window (the raw seconds around the jolt) on the distance grid. The upload
+ * carries one speed, which barely changes in that time, so it is held for the whole window.
+ * Windows are stored as recorded and resampled here, so old and new ones compare alike.
+ */
+export function distanceWindow(window: readonly number[], speedKmh: number | null | undefined): number[] | undefined {
+  if (!speedKmh) return;
+  return resampleByDistance(window, window.map(() => speedKmh), (window.length - 1) / PARAMS.imuWindowSeconds);
+}
+
 function normalize(values: readonly number[]): number[] | undefined {
   const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
   const variance = values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length;

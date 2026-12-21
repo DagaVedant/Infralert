@@ -1,4 +1,4 @@
-import { dtwSimilarity } from "./dtw.ts";
+import { distanceWindow, dtwSimilarity } from "./dtw.ts";
 import { agreedLane } from "./lane.ts";
 import { PARAMS, type Lane, type VehicleType } from "./params.ts";
 import { calculateScore, type ScoreResult } from "./score.ts";
@@ -21,6 +21,9 @@ export interface EvidenceEvent {
   severityScore: number | null;
   vehicleType: VehicleType | null;
   imuWindow: number[] | null;
+  speedKmh: number | null;
+  /** The camera was on for this event's trip. */
+  cameraActive: boolean;
   lane: Lane | null;
 }
 
@@ -148,10 +151,13 @@ export function summarizeHazard(
   if (category === "pothole") {
     // 0.6 x mean pairwise DTW similarity + 0.4 x share of IMU hits that are pothole-shaped.
     const windows = potholeShaped
-      .filter((event) => !!event.imuWindow)
+      .filter((event) => !!event.imuWindow && !!event.speedKmh)
       .sort((a, b) => b.recordedAtMs - a.recordedAtMs)
       .slice(0, PARAMS.dtwMaxWindows)
-      .map((event) => event.imuWindow!);
+      .flatMap((event) => {
+        const onDistance = distanceWindow(event.imuWindow!, event.speedKmh);
+        return onDistance ? [onDistance] : [];
+      });
     let pairSum = 0;
     let pairs = 0;
     for (let i = 0; i < windows.length; i++) {
