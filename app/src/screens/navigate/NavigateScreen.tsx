@@ -44,6 +44,7 @@ import {
 } from '../../lib/navigation/savedRoutes';
 import { SpeechQueue } from '../../lib/navigation/speech';
 import { useRainWarning } from '../../lib/weather';
+import { keepScreenOn } from '../../lib/wakeLock';
 import { fetchRoutes, type Route } from '../../lib/navigation/valhalla';
 import { searchPlaces, type PhotonPlace } from '../../lib/photon';
 import { getVehicleType } from '../../lib/vehicleProfile';
@@ -158,7 +159,8 @@ export function NavigateScreen() {
   const watchId = useRef<number | null>(null);
   const simTimer = useRef<number | null>(null);
   const simAlong = useRef(0);
-  const wakeLock = useRef<{ release(): Promise<void> } | null>(null);
+  const wakeLock = useRef<(() => void) | null>(null);
+  const tracking = useRef(false);
   const holdRaf = useRef<number | null>(null);
   const holdStart = useRef<number | null>(null);
 
@@ -297,9 +299,9 @@ export function NavigateScreen() {
     watchId.current = null;
     if (simTimer.current !== null) window.clearInterval(simTimer.current);
     simTimer.current = null;
-    const lock = wakeLock.current;
+    wakeLock.current?.();
     wakeLock.current = null;
-    if (lock) void lock.release().catch(() => undefined);
+    tracking.current = false;
   }, []);
 
   useEffect(
@@ -414,6 +416,7 @@ export function NavigateScreen() {
       heading.current = null;
       setSimulated(simulate);
       setPhase('guiding');
+      tracking.current = true;
       setRerouteError(false);
       say(route.maneuvers[0]?.verbal ?? t.start, 'turn');
 
@@ -441,13 +444,13 @@ export function NavigateScreen() {
         );
       }
 
-      const lockApi = (navigator as Navigator & {
-        wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> };
-      }).wakeLock;
       try {
-        wakeLock.current = (await lockApi?.request('screen')) ?? null;
+        const letScreenSleep = await keepScreenOn();
+        // guidance can end while the phone is still answering
+        if (tracking.current) wakeLock.current = letScreenSleep;
+        else letScreenSleep();
       } catch {
-        wakeLock.current = null;
+        // guidance works without it
       }
     },
     [onFix, say, applyRoute],

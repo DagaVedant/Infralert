@@ -28,6 +28,7 @@ import { newIncidentId, saveIncident } from '../lib/incidentReports';
 import { ImuDetector } from '../../../packages/core/detector.ts';
 import { keptEventId, pairEvents, tripEventFromImu } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
+import { keepScreenOn } from '../lib/wakeLock';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { PassTracker } from '../lib/passes';
 import { HazardAlerter } from '../lib/navigation/hazardAlerts';
@@ -174,7 +175,7 @@ export function DriveScreen() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraSessionRef = useRef<DriveCameraSession | null>(null);
   const driveAliveRef = useRef(false);
-  const wakeLockRef = useRef<{ release(): Promise<void> } | null>(null);
+  const wakeLockRef = useRef<(() => void) | null>(null);
   const motionListenerRef = useRef<((event: DeviceMotionEvent) => void) | null>(null);
   const locationWatchRef = useRef<number | null>(null);
   const startedAtRef = useRef(0);
@@ -380,9 +381,8 @@ export function DriveScreen() {
       navigator.geolocation.clearWatch(locationWatchRef.current);
       locationWatchRef.current = null;
     }
-    const wakeLock = wakeLockRef.current;
+    wakeLockRef.current?.();
     wakeLockRef.current = null;
-    if (wakeLock) void wakeLock.release().catch(() => undefined);
     setCameraStarted(false);
     setCameraStarting(false);
   }, [persistCurrentTrip]);
@@ -746,22 +746,15 @@ export function DriveScreen() {
 
       if (!driveAliveRef.current) return;
 
-      const wakeLock = (navigator as Navigator & {
-        wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> };
-      }).wakeLock;
-      if (wakeLock) {
-        try {
-          const lock = await wakeLock.request('screen');
-          if (!driveAliveRef.current) {
-            void lock.release().catch(() => undefined);
-            return;
-          }
-          wakeLockRef.current = lock;
-        } catch {
-          if (driveAliveRef.current) setWakeLockNotice(true);
+      try {
+        const letScreenSleep = await keepScreenOn();
+        if (!driveAliveRef.current) {
+          letScreenSleep();
+          return;
         }
-      } else if (driveAliveRef.current) {
-        setWakeLockNotice(true);
+        wakeLockRef.current = letScreenSleep;
+      } catch {
+        if (driveAliveRef.current) setWakeLockNotice(true);
       }
 
       if (!driveAliveRef.current) return;
