@@ -26,7 +26,7 @@ import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
 import { HardHitDetector, totalG } from '../lib/hardHit';
 import { newIncidentId, saveIncident } from '../lib/incidentReports';
 import { ImuDetector } from '../../../packages/core/detector.ts';
-import { pairEvents, tripEventFromImu } from '../lib/driveEvents';
+import { keptEventId, pairEvents, tripEventFromImu } from '../lib/driveEvents';
 import { bearingDeg, haversineM } from '../lib/geo';
 import { fetchHazardsCached, loadHazardCache } from '../lib/hazardCache';
 import { PassTracker } from '../lib/passes';
@@ -280,18 +280,20 @@ export function DriveScreen() {
     }
   }, []);
 
-  const addEvent = useCallback((event: TripEvent) => {
-    const before = liveEventsRef.current.length;
-    liveEventsRef.current = pairEvents(liveEventsRef.current, event);
+  /** Adds an event and returns the id it is kept under, which is the earlier event's when it pairs. */
+  const addEvent = useCallback((event: TripEvent): string => {
+    const before = liveEventsRef.current;
+    liveEventsRef.current = pairEvents(before, event);
     setLiveEventCount(liveEventsRef.current.length);
     persistCurrentTrip();
-    if (liveEventsRef.current.length > before) {
+    if (liveEventsRef.current.length > before.length) {
       clipBufferRef.current?.capture(
         event.id,
         () => undefined,
         () => setCameraError(true),
       );
     }
+    return keptEventId(before, liveEventsRef.current, event);
   }, [persistCurrentTrip]);
 
   const showHazardAlert = useCallback((hazard: Hazard, distanceM: number) => {
@@ -389,11 +391,10 @@ export function DriveScreen() {
       !hadDetectionRef.current &&
       liveTripIdRef.current
     ) {
-      const eventId = uuid();
       const location = currentLocationRef.current;
       const settings = getSettings();
       const event: TripEvent = {
-        id: eventId,
+        id: uuid(),
         kind: 'camera',
         accuracy_m: location ? accuracyRef.current : null,
         heading: headingRef.current,
@@ -427,7 +428,7 @@ export function DriveScreen() {
         keep: true,
         lighting: lightingRef.current,
       };
-      addEvent(event);
+      const eventId = addEvent(event);
       if (settings.sharePhotos && event.detection_box) {
         // Blurred outside the hazard right away; the sharp frame is never stored (issue #6).
         void blurVideoFrame(videoRef.current, event.detection_box)

@@ -9,7 +9,7 @@ import { bug } from './bug';
 const backend = vi.hoisted(() => ({ submitTrip: vi.fn(), submitReport: vi.fn(), submitRoadSegments: vi.fn() }));
 vi.mock('../../src/lib/backend', () => ({ backendConfigured: true, ...backend }));
 
-const { pairEvents, tripEventFromImu } = await import('../../src/lib/driveEvents');
+const { keptEventId, pairEvents, tripEventFromImu } = await import('../../src/lib/driveEvents');
 const { buildIngestBody, flushTripOutbox, pendingTripUploads, uploadTrip } = await import('../../src/lib/tripUpload');
 const { clearReportStorage, enqueueReport, flushReportQueue, pendingReports } = await import('../../src/lib/reportQueue');
 
@@ -118,16 +118,16 @@ describe('offline reports', () => {
 });
 
 describe('camera photos', () => {
-  // The photo is saved under the camera event's own id. When the jolt came first, the pair keeps only
-  // the jolt's id, so the photo is never uploaded and never deleted with its event.
-  bug('B7: a pair stays linked to the photo when the jolt came first', () => {
+  // the camera photo has to be saved under the id the pair keeps, or it is never uploaded or deleted
+  it('B7: a pair stays linked to the photo when the jolt came first', () => {
     const first = tripEventFromImu(jolt, ID, 'sedan');
     const camera: TripEvent = {
       id: CAMERA_ID, kind: 'camera', category: 'pothole', shape: 'pothole', severity: 'medium', severity_score: 80,
       recorded_at: now, lat: 40, lon: -75, imu_samples: [], model_class: 'pothole', model_conf: 0.8, keep: true,
     };
-    const [paired] = pairEvents([first], camera);
-    expect(paired!.kind).toBe('paired');
-    expect(JSON.stringify(paired)).toContain(CAMERA_ID);
+    const events = pairEvents([first], camera);
+    expect(events[0]!.kind).toBe('paired');
+    expect(keptEventId([first], events, camera)).toBe(events[0]!.id);
+    expect(keptEventId([], pairEvents([], camera), camera)).toBe(CAMERA_ID);
   });
 });
