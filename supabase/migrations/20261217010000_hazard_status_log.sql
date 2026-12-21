@@ -16,6 +16,7 @@ create table public.hazard_status_log (
 );
 create index hazard_status_log_hazard_idx on public.hazard_status_log (hazard_id, changed_at, id);
 alter table public.hazard_status_log enable row level security;
+revoke all on public.hazard_status_log from public, anon, authenticated;
 
 create or replace function public.log_hazard_status()
 returns trigger

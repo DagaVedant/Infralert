@@ -17,6 +17,8 @@ create role authenticated;
 create role service_role;
 create schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
+-- Mirror Supabase's default table grants so every migration must revoke client access explicitly.
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 create schema auth;
 create table auth.users (id uuid primary key, email text, is_anonymous boolean default true);
 create function auth.uid() returns uuid language sql stable as
