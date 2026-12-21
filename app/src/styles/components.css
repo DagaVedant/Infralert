@@ -558,6 +558,13 @@ button.row:hover {
   font-weight: 800;
 }
 
+.list-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--s2);
+}
+
 /* Map filters */
 .map-search__filter {
   position: relative;

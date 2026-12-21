@@ -54,6 +54,18 @@ describe('Drive', () => {
   });
 });
 
+describe('Hazard list', () => {
+  it('U14: the filters stay closed until they are asked for', async () => {
+    const { strings } = await open('/list');
+    const button = await screen.findByRole('button', { name: strings.map.filter });
+    expect(screen.queryByRole('button', { name: strings.category.crack })).toBeNull();
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: strings.category.crack }));
+    fireEvent.click(screen.getByRole('button', { name: strings.map.filterCount(1) }));
+    expect(screen.queryByRole('button', { name: strings.category.crack })).toBeNull();
+  });
+});
+
 describe('Map offline', () => {
   it('U10: does not say the map is unavailable while it is showing', async () => {
     const { strings } = await open('/map?state=offline');

@@ -6,6 +6,7 @@ import { EmptyState } from '../components/EmptyState';
 import { FilterChips } from '../components/FilterChips';
 import { Group } from '../components/Group';
 import { HazardGlyph } from '../components/HazardGlyph';
+import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
@@ -15,6 +16,7 @@ import { backendConfigured } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance, formatRelativeDate } from '../lib/format';
 import {
+  activeFilterCount,
   filterHazards,
   getHazardFilters,
   RECENCY_CHIPS,
@@ -38,6 +40,9 @@ export function ListScreen() {
   const live = isLive(state) && backendConfigured;
   const navigate = useNavigate();
   const [filters, setFiltersState] = useState<HazardFilters>(getHazardFilters);
+  // closed at first, the rows of chips take over half of a phone screen
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = activeFilterCount(filters);
   const remote = useLiveHazards(live);
   const here = useMyLocation(live);
 
@@ -78,10 +83,24 @@ export function ListScreen() {
           }}
         />
 
-        <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
-        <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
-        <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
-        <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
+        <button
+          type="button"
+          className="chip list-filter-btn"
+          aria-expanded={filtersOpen}
+          aria-controls="list-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Icon name="tune" size={18} />
+          {filterCount ? strings.map.filterCount(filterCount) : strings.map.filter}
+        </button>
+        {filtersOpen ? (
+          <div id="list-filters">
+            <FilterChips label={strings.list.filterCategory} chips={TYPE_CHIPS} filters={filters} onChange={setFilters} />
+            <FilterChips label={strings.list.filterSeverity} chips={SEVERITY_CHIPS} filters={filters} onChange={setFilters} />
+            <FilterChips label={strings.list.filterStatus} chips={STATUS_CHIPS} filters={filters} onChange={setFilters} />
+            <FilterChips label={strings.list.filterRecency} chips={RECENCY_CHIPS} filters={filters} onChange={setFilters} />
+          </div>
+        ) : null}
 
         {!loading && !error ? (
           <p className="map-sheet__note">{sortedByDistance ? strings.list.sortDistance : strings.list.noLocation}</p>
