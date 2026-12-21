@@ -68,7 +68,7 @@ describe('severity', () => {
 
 describe('offline trips', () => {
   // "Failed to fetch" with navigator.onLine still true: a weak signal, or the server is down
-  bug('B11: keeps a trip for later when the connection drops', async () => {
+  it('B11: keeps a trip for later when the connection drops', async () => {
     backend.submitTrip.mockRejectedValue(new TypeError('Failed to fetch'));
     await uploadTrip(bodyFor('trip-1')).catch(() => undefined);
     expect(pendingTripUploads()).toBe(1);

@@ -3,6 +3,7 @@ import type { Trip, TripEvent, VehicleType } from '../data/types';
 import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } from './backend';
 import { getPhoto, uploadPhotos } from './hazardPhotos';
 import { ingestPasses, type IngestPassBody } from './passes';
+import { isConnectionError } from './reportQueue';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
 import { VEHICLE_PROFILES } from './vehicleProfile';
@@ -222,7 +223,7 @@ export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {
     const result = await sendTrip(body);
     return { status: 'sent', accepted: result.accepted };
   } catch (error) {
-    if (!navigator.onLine || (error instanceof Error && error.message === 'Request timed out')) {
+    if (isConnectionError(error)) {
       writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
       return { status: 'queued' };
     }
