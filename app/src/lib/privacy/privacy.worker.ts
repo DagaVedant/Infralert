@@ -21,7 +21,6 @@ let sessions: Promise<ort.InferenceSession[]> | null = null;
 
 function load() {
   sessions ??= (async () => {
-    ort.env.wasm.numThreads = 1;
     ort.env.wasm.wasmPaths = { wasm: wasmUrl, mjs: wasmMjsUrl };
     const create = (url: string) =>
       ort.InferenceSession.create(url, { executionProviders: ['webgpu'] }).catch(() =>

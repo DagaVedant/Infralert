@@ -281,7 +281,7 @@ export function PriorityListScreen() {
                             </span>
                           ))}
                           {photos[hazard.id] ? (
-                            <img className="priority-photo" src={photos[hazard.id]} alt={p.crewPhotoAlt} loading="lazy" />
+                            <img crossOrigin="anonymous" className="priority-photo" src={photos[hazard.id]} alt={p.crewPhotoAlt} loading="lazy" />
                           ) : null}
                         </>
                       }

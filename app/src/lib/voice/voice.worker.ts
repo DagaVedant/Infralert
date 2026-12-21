@@ -12,13 +12,13 @@ env.allowLocalModels = false;
 // the files shipped with the app, not the library's default CDN (blocked by the CSP)
 env.useWasmCache = false;
 env.backends.onnx.wasm!.wasmPaths = { wasm: wasmUrl, mjs: wasmMjsUrl };
-env.backends.onnx.wasm!.numThreads = 1;
 
 type Run = (input: unknown, options: object) => Promise<unknown>;
 const load = pipeline as unknown as (task: string, model: string, options: object) => Promise<Run>;
 const models: { asr?: Promise<Run>; chat?: Promise<Run> } = {};
 
 const asr = () => (models.asr ??= load('automatic-speech-recognition', 'onnx-community/whisper-tiny', { dtype: 'q8' }));
+// on the CPU on purpose, the q4f16 build wrote nonsense on the GPU
 const chat = () => (models.chat ??= load('text-generation', 'onnx-community/Qwen2.5-0.5B-Instruct', { dtype: 'q8' }));
 
 const post = (message: VoiceResponse) => self.postMessage(message);

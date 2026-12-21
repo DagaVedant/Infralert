@@ -219,7 +219,7 @@ export function HazardDetailScreen() {
 
         {hazard.photo_url ? (
           <div className="photo-frame">
-            <img className="photo-frame__image" src={hazard.photo_url} alt={photoLabel} />
+            <img crossOrigin="anonymous" className="photo-frame__image" src={hazard.photo_url} alt={photoLabel} />
           </div>
         ) : photo ? (
           <div className="photo-frame">

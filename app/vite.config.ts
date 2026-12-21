@@ -2,6 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// lets the models use more than one CPU thread, vercel.json sends the same two
+const isolation = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+};
+
 export default defineConfig({
   plugins: [
     react(),
@@ -31,7 +37,8 @@ export default defineConfig({
             urlPattern: /\/assets\/.*\.(?:onnx|wasm|mjs)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'inference-assets',
+              // renamed when the isolation headers arrived, old copies lack them
+              cacheName: 'inference-assets-v2',
               expiration: {
                 maxEntries: 12,
                 maxAgeSeconds: 30 * 24 * 60 * 60,
@@ -43,5 +50,6 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es' },
-  server: { port: 5173, host: '127.0.0.1' },
+  server: { port: 5173, host: '127.0.0.1', headers: isolation },
+  preview: { headers: isolation },
 });

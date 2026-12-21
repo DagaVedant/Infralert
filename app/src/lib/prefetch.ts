@@ -29,7 +29,7 @@ export async function prefetchModels(delayMs = 5000): Promise<void> {
   // only a controlled page has its fetches cached
   if (!navigator.serviceWorker.controller) return;
   for (const url of FILES) {
-    if (await caches.match(url)) continue;
+    if (await caches.match(url, { cacheName: 'inference-assets-v2' })) continue;
     const response = await fetch(url, { priority: 'low' } as RequestInit);
     // reading to the end finishes this file before the next one starts
     await response.arrayBuffer();
