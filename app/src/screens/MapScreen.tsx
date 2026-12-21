@@ -156,12 +156,15 @@ export function MapScreen() {
       map.on('zoom', showLabels);
       showLabels();
 
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
       map.on('error', () => {
-        if (!cancelled) setMapFailed(true);
+        if (!cancelled && !styleLoaded) setMapFailed(true);
       });
 
       // not 'load', which also waits for every tile and left the map without markers on a slow network
       map.on('style.load', () => {
+        styleLoaded = true;
         if (!cancelled) setMapReady(true);
       });
     } catch {

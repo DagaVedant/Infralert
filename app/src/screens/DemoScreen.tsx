@@ -134,8 +134,13 @@ export function DemoScreen() {
       resizeObserver.observe(container);
       requestAnimationFrame(resizeMap);
 
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
+      map.on('style.load', () => {
+        styleLoaded = true;
+      });
       map.on('error', () => {
-        if (!cancelled) setMapFailed(true);
+        if (!cancelled && !styleLoaded) setMapFailed(true);
       });
 
       map.on('load', () => {

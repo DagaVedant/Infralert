@@ -190,7 +190,7 @@ describe('Map', () => {
     expect(String(vi.mocked(fetch).mock.calls.at(-1)?.[0])).toContain('Nowhere%20Street');
   });
 
-  bug('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
+  it('U4: one map tile that fails to load does not take the search bar and buttons away', async () => {
     show('/map', <MapScreen />);
     act(() => mapEvents.get('style.load')?.());
     if (!screen.queryByRole('button', { name: strings.map.myLocation })) throw new Error('setup: no map buttons');

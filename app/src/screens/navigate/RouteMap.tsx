@@ -67,7 +67,14 @@ export function RouteMap({ routes, selectedId, hazards, position, follow, label 
         attributionControl: { compact: true },
       });
       map.current = instance;
-      instance.on('error', () => setFailed(true));
+      // one tile or icon that fails leaves a working map, only a missing style does not
+      let styleLoaded = false;
+      instance.on('style.load', () => {
+        styleLoaded = true;
+      });
+      instance.on('error', () => {
+        if (!styleLoaded) setFailed(true);
+      });
       instance.on('load', () => {
         instance.addSource('routes', { type: 'geojson', data: EMPTY });
         instance.addSource('points', { type: 'geojson', data: EMPTY });
