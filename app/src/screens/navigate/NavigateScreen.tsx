@@ -152,6 +152,7 @@ export function NavigateScreen() {
   const offRoute = useRef(new OffRouteDetector());
   const routeRef = useRef<Route | null>(null);
   const destinationRef = useRef<PhotonPlace | null>(null);
+  const routeRequest = useRef(0);
   const routeHazardsRef = useRef<RouteHazard[]>([]);
   const lastAlong = useRef(0);
   const lastFix = useRef<LatLon | null>(null);
@@ -247,6 +248,9 @@ export function NavigateScreen() {
 
   const loadRoutes = useCallback(
     (place: PhotonPlace) => {
+      // a slower answer for an earlier destination must not replace this one
+      const request = ++routeRequest.current;
+      setRoutesLoading(false);
       setDestination(place);
       destinationRef.current = place;
       setPhase('choosing');
@@ -272,12 +276,17 @@ export function NavigateScreen() {
           return sampleRoutes;
         })
         .then((routes) => {
+          if (request !== routeRequest.current) return;
           const result = rankRoutes(routes.map((route) => summarizeRoute(route, hazards, vehicle)));
           setRanked(result);
           setSelectedId(result.routes[0]?.route.id ?? null);
         })
-        .catch(() => setRoutesError(true))
-        .finally(() => setRoutesLoading(false));
+        .catch(() => {
+          if (request === routeRequest.current) setRoutesError(true);
+        })
+        .finally(() => {
+          if (request === routeRequest.current) setRoutesLoading(false);
+        });
     },
     [origin, hazards, vehicle, saved],
   );

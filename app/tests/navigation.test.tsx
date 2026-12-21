@@ -117,6 +117,33 @@ async function openNavigate() {
 }
 
 describe('navigation', () => {
+  it('ignores routes that arrive for a destination the driver left (#184)', async () => {
+    let answerFirst!: () => void;
+    const place = (name: string) => ({ geometry: { coordinates: [-75, 40.01] }, properties: { name } });
+    let routeCalls = 0;
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (url.includes('photon')) {
+        return new Response(JSON.stringify({ features: [place('City Library'), place('Town Hall')] }));
+      }
+      routeCalls += 1;
+      if (routeCalls === 1) {
+        await new Promise<void>((resolve) => { answerFirst = resolve; });
+        return new Response(JSON.stringify({ trip: trip(cleanPoints, 180) }));
+      }
+      return new Response(JSON.stringify({ trip: trip(fastPoints, 150), alternates: [{ trip: trip(cleanPoints, 170) }] }));
+    }));
+    await openNavigate();
+    fireEvent.change(screen.getByPlaceholderText(/search for a place/i), { target: { value: 'library' } });
+    fireEvent.click((await screen.findByText('City Library')).closest('button')!);
+    await waitFor(() => expect(routeCalls).toBe(1));
+    fireEvent.click(screen.getByRole('button', { name: /back/i }));
+    fireEvent.click((await screen.findByText('Town Hall')).closest('button')!);
+    await screen.findByText(/fewer potholes/);
+    await act(async () => answerFirst());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
+  });
+
   it('searches, ranks routes by hazards and explains why', async () => {
     await openNavigate();
     fireEvent.change(screen.getByPlaceholderText(/search for a place/i), { target: { value: 'library' } });
