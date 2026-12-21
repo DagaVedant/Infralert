@@ -1,0 +1,77 @@
+{
+  "weights": "model/runs/rdd_grading_y11n_416/weights/best.pt",
+  "imgsz": 416,
+  "conf_op": 0.4,
+  "splits": {
+    "random_test": {
+      "data": "model/data/yolo_grading/rdd_grading.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.5052166679244726,
+        "mAP50-95": 0.24904486045305077,
+        "precision": 0.8197819640122019,
+        "recall": 0.2828487091167942
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.4066313264351311,
+          "mAP50-95": 0.17874685996656553,
+          "precision": 0.8221252856731436,
+          "recall": 0.173052939276337
+        },
+        "alligator_crack": {
+          "mAP50": 0.6485740685786053,
+          "mAP50-95": 0.34347033847425956,
+          "precision": 0.8213748155050943,
+          "recall": 0.4418936444345705
+        },
+        "line_crack": {
+          "mAP50": 0.4604446087596814,
+          "mAP50-95": 0.22491738291832725,
+          "precision": 0.8158457908583681,
+          "recall": 0.2335995436394752
+        }
+      },
+      "confusion_matrix_plots": [
+        "random_test_confusion_matrix.png",
+        "random_test_confusion_matrix_normalized.png"
+      ]
+    },
+    "czech_test": {
+      "data": "model/data/yolo_grading/rdd_grading_czech.yaml",
+      "split": "test",
+      "conf_op": 0.4,
+      "overall": {
+        "mAP50": 0.16582698838779483,
+        "mAP50-95": 0.057784147725927916,
+        "precision": 0.5018572393285957,
+        "recall": 0.03680413487039586
+      },
+      "per_class": {
+        "pothole": {
+          "mAP50": 0.08629686058820199,
+          "mAP50-95": 0.026994371195177426,
+          "precision": 0.4555593773560891,
+          "recall": 0.012972557226197416
+        },
+        "alligator_crack": {
+          "mAP50": 0.13644593511777456,
+          "mAP50-95": 0.04963614475410662,
+          "precision": 0.20256411749931397,
+          "recall": 0.062111801242236024
+        },
+        "line_crack": {
+          "mAP50": 0.274738169457408,
+          "mAP50-95": 0.09672192722849966,
+          "precision": 0.847448223130384,
+          "recall": 0.035328046142754144
+        }
+      },
+      "confusion_matrix_plots": [
+        "czech_test_confusion_matrix.png",
+        "czech_test_confusion_matrix_normalized.png"
+      ]
+    }
+  }
+}
