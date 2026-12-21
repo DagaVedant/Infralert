@@ -134,13 +134,21 @@ describe('Spanish', () => {
 });
 
 describe('desktop phone frame', () => {
-  bug('U19: keeps the rest of the address, so a link to the street list opens the street list', async () => {
+  it('U19: keeps the rest of the address, so a link to the street list opens the street list', async () => {
     window.history.replaceState(null, '', '/priority?view=streets');
     const { PhoneFrame } = await import('../../src/components/PhoneFrame');
     render(<PhoneFrame />);
     const src = document.querySelector('iframe')!.getAttribute('src');
     window.history.replaceState(null, '', '/');
     expect(src).toContain('view=streets');
+  });
+
+  it('U19: stays readable and fits in a short window', async () => {
+    const { fitPhone } = await import('../../src/components/PhoneFrame');
+    expect(fitPhone(1000)).toEqual({ scale: 1, height: 844 });
+    const { scale, height } = fitPhone(500);
+    expect(scale).toBe(0.7);
+    expect((height + 24) * scale).toBeLessThanOrEqual(500);
   });
 });
 
