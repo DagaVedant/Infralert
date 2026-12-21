@@ -737,7 +737,7 @@ export const es: Strings = {
     reasonSchool: (distance: string) => `Cerca de una escuela, a ${distance}`,
     reasonBikeLane: (distance: string) => `Cerca de un carril bici, a ${distance}`,
     mapLink: 'Abrir mapa',
-    mapLinkLabel: (rank: number) => `Abrir peligro ${rank} en OpenStreetMap`,
+    mapLinkLabel: (rank: number) => `Abrir mapa ${rank} en OpenStreetMap, peligro ${rank}`,
     downloadCsv: 'Descargar CSV',
     downloadGeoJson: 'Descargar GeoJSON',
     roadNote: 'Los nombres de las vías vienen de Photon (komoot), que recibe las ubicaciones de los peligros, no la tuya.',

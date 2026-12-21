@@ -733,7 +733,7 @@ export const en = {
     reasonSchool: (distance: string) => `Near a school, ${distance} away`,
     reasonBikeLane: (distance: string) => `Near a bike lane, ${distance} away`,
     mapLink: 'Open map',
-    mapLinkLabel: (rank: number) => `Open hazard ${rank} on OpenStreetMap`,
+    mapLinkLabel: (rank: number) => `Open map ${rank} on OpenStreetMap, hazard ${rank}`,
     downloadCsv: 'Download CSV',
     downloadGeoJson: 'Download GeoJSON',
     roadNote: 'Road names come from Photon (komoot), which receives the hazard locations, not yours.',

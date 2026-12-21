@@ -170,6 +170,18 @@ describe('desktop phone frame', () => {
   });
 });
 
+describe('Priority list', () => {
+  it('U35: the spoken name of a map link starts with the text on it', async () => {
+    const { strings } = await open('/priority');
+    await waitFor(() => expect(document.querySelector('.priority-map-link')).toBeTruthy());
+    for (const link of document.querySelectorAll('.priority-map-link')) {
+      expect(link.getAttribute('aria-label')).toContain(link.textContent!.trim());
+    }
+    // the street list shows the rank as well
+    expect(strings.priority.mapLinkLabel(3)).toContain(`${strings.priority.mapLink} 3`);
+  });
+});
+
 describe('headings', () => {
   for (const url of ['/map', '/list', '/hazard/h1', '/drive', '/navigate', '/priority', '/priority/report', '/report', '/reports',
     '/trip/t1/review', '/settings', '/settings/privacy', '/settings/how-it-works', '/settings/assistant', '/settings/licenses',
