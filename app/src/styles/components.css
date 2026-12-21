@@ -756,6 +756,32 @@ button.row:hover {
   }
 }
 
+/* an open panel takes the room of the sheet, and scrolls when that is still too little */
+.map-screen:has(.map-filters) .map-sheet {
+  display: none;
+}
+
+.map-screen:has(.map-filters) :is(.map-overlay, .map-overlay__tools) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.map-overlay__tools:has(.map-filters) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.map-filters {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* its buttons stay in reach while the chips scroll */
+.map-filters__actions {
+  position: sticky;
+  bottom: calc(-1 * var(--s2));
+  background: var(--surface);
+}
+
 .map-sheet__grab {
   width: 36px;
   height: 4px;
