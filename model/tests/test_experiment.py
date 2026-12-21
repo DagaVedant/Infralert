@@ -112,7 +112,9 @@ def test_promote_or_keep(tmp_path, capsys, monkeypatch, current, new, promote):
     names = [Path(c[0]).name for c in commands]
     if promote:
         assert names == ["train.py", "evaluate.py", "export_onnx.py"]
-        assert "promoting" in out
+        assert "exporting" in out
+        export = commands[-1]
+        assert Path(export[export.index("--out") + 1]).parts[-3:] == ("runs", "test_run", "export")
     else:
         assert names == ["train.py", "evaluate.py"]
         assert "Keeping current model" in out
@@ -121,3 +123,12 @@ def test_promote_or_keep(tmp_path, capsys, monkeypatch, current, new, promote):
     if promote:
         weights_arg = commands[-1][commands[-1].index("--weights") + 1]
         assert "test_run" in weights_arg and weights_arg.endswith("best.pt")
+
+def test_promote_refuses_another_input_size():
+    with pytest.raises(SystemExit, match="Refusing to promote"):
+        experiment.main(["--promote", "--dry-run"])
+
+
+def test_shipped_model_size_matches_the_app():
+    meta = json.loads((experiment.MODEL_DIR / "artifacts" / "model_meta.json").read_text(encoding="utf-8"))
+    assert meta["imgsz"] == experiment.app_model_size()
