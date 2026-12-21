@@ -2,7 +2,7 @@
 // Bugs in alerts, navigation, dates and search that need no screen to show.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { alertsVehicle } from '../../../packages/core/severity.ts';
-import { tokens } from '../../src/lib/assistant';
+import { search, tokens } from '../../src/lib/assistant';
 import { formatRelativeDate } from '../../src/lib/format';
 import { formatRouteDistance } from '../../src/lib/navigation/format';
 import { TurnPrompter } from '../../src/lib/navigation/guidance';
@@ -65,10 +65,14 @@ describe('dates', () => {
 
 describe('Ask the app in Spanish', () => {
   it('splits English into words', () => expect(tokens('confirmed potholes')).toEqual(['confirmed', 'potholes']));
-  bug('B17: keeps accented words whole', () => {
+  it('B17: keeps accented words whole', () => {
     expect(tokens('señal dañada vibración')).toEqual(['señal', 'dañada', 'vibración']);
   });
-  bug('B17: ignores Spanish filler words', () => {
+  it('B17: ignores Spanish filler words', () => {
     expect(tokens('dónde están los baches')).not.toContain('los');
+  });
+  it('finds accented words typed without accents', () => {
+    const doc = { text: 'Señal dañada en la calle', sourceLabel: '', simulated: false, fromCache: false };
+    expect(search('senal danada', [doc])).toHaveLength(1);
   });
 });

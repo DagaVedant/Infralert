@@ -11,12 +11,19 @@ import { minutesAgo } from './useHazards';
 /** Official city claim pages go here once they are chosen. Left empty on purpose. */
 export const OFFICIAL_SOURCES: { title: string; url: string }[] = [];
 
+/** Accents are often left out when typing on a phone, so they do not count when comparing words. */
+const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '');
+
 /** Share of the question words a text must contain before it counts as an answer. */
 const MIN_COVERAGE = 0.6;
 const MAX_HITS = 3;
 const STOP_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'was', 'what', 'which', 'where', 'when', 'how', 'of', 'on',
   'in', 'to', 'at', 'and', 'or', 'it', 'do', 'does', 'i', 'my', 'me', 'about', 'there', 'any', 'be',
+  // Spanish, the app's other language
+  'el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', 'unas', 'es', 'son', 'está', 'están', 'hay', 'qué', 'que',
+  'cuál', 'dónde', 'donde', 'cuándo', 'cuando', 'cómo', 'como', 'de', 'del', 'al', 'en', 'por', 'para', 'con', 'se',
+  'mi', 'mis', 'sobre',
 ]);
 
 export type AssistantDoc = {
@@ -37,7 +44,7 @@ export type AssistantAnswer = {
 export function tokens(text: string): string[] {
   return text
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
+    .split(/[^\p{L}\p{N}]+/u)
     .filter((t) => t.length > 1 && !STOP_WORDS.has(t));
 }
 
@@ -68,11 +75,11 @@ function helpDocs(): AssistantDoc[] {
 
 /** Scores each text by the share of distinct question words it contains. Keeps only texts that clear the bar. */
 export function search(query: string, docs: AssistantDoc[]): AssistantHit[] {
-  const wanted = [...new Set(tokens(query))];
+  const wanted = [...new Set(tokens(query).map(fold))];
   if (wanted.length === 0) return [];
   const hits: AssistantHit[] = [];
   for (const doc of docs) {
-    const have = new Set(tokens(doc.text));
+    const have = new Set(tokens(doc.text).map(fold));
     const matched = wanted.filter((t) => have.has(t)).length;
     const coverage = matched / wanted.length;
     if (matched > 0 && coverage >= MIN_COVERAGE) hits.push({ ...doc, score: coverage });
