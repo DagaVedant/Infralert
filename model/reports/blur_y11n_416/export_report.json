@@ -1,0 +1,138 @@
+{
+  "weights": "model/runs/blur_y11n_416/weights/best.pt",
+  "imgsz": 416,
+  "opset": 17,
+  "nms": false,
+  "variants": [
+    {
+      "path": "model/data/export_blur/infralert_y11s_fp32.onnx",
+      "size_bytes": 10567345,
+      "size_mb": 10.078,
+      "loads_cpu": true,
+      "inputs": [
+        {
+          "name": "images",
+          "shape": [
+            1,
+            3,
+            416,
+            416
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output0",
+          "shape": [
+            1,
+            6,
+            3549
+          ],
+          "type": "tensor(float)",
+          "runtime_shape": [
+            1,
+            6,
+            3549
+          ]
+        }
+      ],
+      "cpu_ms_mean": 8.622,
+      "cpu_ms_std": 1.581,
+      "cpu_ms_runs": 20,
+      "name": "fp32",
+      "mAP50": 0.896315568505369
+    },
+    {
+      "path": "model/artifacts/infralert_blur_y11n_416_fp16.onnx",
+      "size_bytes": 5337456,
+      "size_mb": 5.09,
+      "loads_cpu": true,
+      "inputs": [
+        {
+          "name": "images",
+          "shape": [
+            1,
+            3,
+            416,
+            416
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output0",
+          "shape": [
+            1,
+            6,
+            3549
+          ],
+          "type": "tensor(float)",
+          "runtime_shape": [
+            1,
+            6,
+            3549
+          ]
+        }
+      ],
+      "cpu_ms_mean": 7.296,
+      "cpu_ms_std": 0.863,
+      "cpu_ms_runs": 20,
+      "name": "fp16",
+      "mAP50": 0.8958231430964217
+    },
+    {
+      "path": "model/data/export_blur/infralert_y11s_int8.onnx",
+      "size_bytes": 2932154,
+      "size_mb": 2.796,
+      "loads_cpu": true,
+      "inputs": [
+        {
+          "name": "images",
+          "shape": [
+            1,
+            3,
+            416,
+            416
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output0",
+          "shape": [
+            1,
+            6,
+            3549
+          ],
+          "type": "tensor(float)",
+          "runtime_shape": [
+            1,
+            6,
+            3549
+          ]
+        }
+      ],
+      "cpu_ms_mean": 18.219,
+      "cpu_ms_std": 1.272,
+      "cpu_ms_runs": 20,
+      "name": "int8",
+      "mAP50": 0.8966127875770764
+    }
+  ],
+  "recommendation": "int8",
+  "output_layout": {
+    "verified": true,
+    "output_shape": [
+      1,
+      6,
+      3549
+    ],
+    "expected_channels": 6,
+    "nc": 2,
+    "note": "output layout is [1, 4+nc, N] (cx, cy, w, h, class scores) with no objectness; NMS is applied in JS"
+  },
+  "model_meta": "model/data/export_blur/model_meta.json"
+}

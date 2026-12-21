@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Open Images V7",
+    "used_for": "faces and plates, 8000 photos chosen by label",
+    "source": "https://storage.googleapis.com/openimages/web/index.html",
+    "license": "annotations CC BY 4.0, images listed as CC BY 2.0 but not guaranteed by the publisher",
+    "size": "2.3 GB of photos"
+  },
+  {
+    "name": "UC3M-LP",
+    "used_for": "plates only, 1975 photos from Spain",
+    "source": "https://zenodo.org/records/17152029",
+    "license": "CC BY 4.0",
+    "size": "4.5 GB"
+  }
+]
