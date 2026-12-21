@@ -28,7 +28,7 @@ export const en = {
     search: 'Search this area',
     filter: 'Filter hazards',
     layers: 'Map layers',
-    roadLegend: 'Road smoothness. Green is smoother, red is rougher, gray means not enough data.',
+    roadLegend: 'Road smoothness uses coarse ~1 km cells. Green is smoother, red is rougher. Gray means at least 2 phones but under 500 m driven; cells with fewer phones are hidden for privacy.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',

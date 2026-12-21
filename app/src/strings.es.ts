@@ -30,7 +30,7 @@ export const es: Strings = {
     search: 'Buscar en esta zona',
     filter: 'Filtrar peligros',
     layers: 'Capas del mapa',
-    roadLegend: 'Suavidad de la vía. El verde es más suave, el rojo es más áspero, el gris indica que no hay datos suficientes.',
+    roadLegend: 'La suavidad de la vía usa cuadrículas aproximadas de 1 km. El verde es más suave y el rojo más áspero. El gris indica al menos 2 teléfonos pero menos de 500 m recorridos. Las cuadrículas con menos teléfonos se ocultan por privacidad.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
     communityHazards: 'Peligros de la comunidad',
