@@ -1,0 +1,8 @@
+SIMULATED DATA ONLY. Not measured on real drives.
+fit seed 1, test seeds [2, 3, 4, 5, 6], n_fit 20000, n_test 20000
+AUC on held-out simulated data, mean over test seeds (min margin over best single signal)
+scenario                camera  motion   fused   margin   wins  weights (b, cam, mot)
+independent errors      0.8795  0.8369  0.9350  +0.0535   5/5  (-1.14, 1.43, 1.25)
+errors corr 0.5         0.8795  0.8370  0.8989  +0.0179   5/5  (-1.03, 1.13, 0.77)
+errors corr 0.9         0.8795  0.8374  0.8796  -0.0006   3/5  (-1.00, 1.22, 0.29)
+motion uninformative    0.8795  0.4641  0.8806  +0.0006   5/5  (-1.00, 1.42, -0.14)

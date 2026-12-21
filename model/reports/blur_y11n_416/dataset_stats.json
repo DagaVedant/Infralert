@@ -1,0 +1,17 @@
+{
+ "test oi images": 800,
+ "test oi faces": 915,
+ "test oi plates": 358,
+ "test uc3m images": 395,
+ "test uc3m plates": 491,
+ "train oi images": 6400,
+ "train oi faces": 7768,
+ "train oi plates": 3069,
+ "train uc3m images": 1422,
+ "train uc3m plates": 1858,
+ "val oi images": 800,
+ "val oi faces": 945,
+ "val oi plates": 381,
+ "val uc3m images": 158,
+ "val uc3m plates": 198
+}

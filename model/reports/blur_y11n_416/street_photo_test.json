@@ -1,0 +1,279 @@
+{
+  "model": "model/artifacts/infralert_blur_y11n_416_fp16.onnx",
+  "imgsz": 416,
+  "notes": [
+    "Visible faces and plates were counted by eye before any model was run. Counts are approximate and tiny ones were not counted.",
+    "Every detection at confidence 0.40 was checked by eye and looked correct.",
+    "6 of the 20 photos had no face or plate counted, so this is a small test.",
+    "The photos are not stored in the repo because they show faces and plates."
+  ],
+  "totals": {
+    "visible_faces": 22,
+    "visible_plates": 32,
+    "faces_found_conf_0.40": 2,
+    "plates_found_conf_0.40": 13,
+    "faces_found_conf_0.25": 3,
+    "plates_found_conf_0.25": 14
+  },
+  "larger_input_check": {
+    "note": "Same PyTorch weights at confidence 0.40. Raw detection counts, which can include false ones and objects that were not counted by eye. At 1280 at least two faces were false, a street lamp and a traffic light.",
+    "416": {
+      "faces": 2,
+      "plates": 13
+    },
+    "640": {
+      "faces": 4,
+      "plates": 19
+    },
+    "960": {
+      "faces": 15,
+      "plates": 30
+    },
+    "1280": {
+      "faces": 21,
+      "plates": 36
+    }
+  },
+  "photos": [
+    {
+      "title": "File:Driving Cars in a Traffic Jam.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Driving_Cars_in_a_Traffic_Jam.jpg",
+      "license": "CC BY 2.0",
+      "author": "epSos.de",
+      "visible_faces": 0,
+      "visible_plates": 8,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Traffic Jam, Tbilisi.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_Jam,_Tbilisi.jpg",
+      "license": "CC BY 2.0",
+      "author": "rugbyxm",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Traffic Jam (16526868266).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_Jam_(16526868266).jpg",
+      "license": "CC BY 2.0",
+      "author": "JOHN LLOYD from Concrete, Washington, United States",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Traffic Jam (16561707411).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_Jam_(16561707411).jpg",
+      "license": "CC BY 2.0",
+      "author": "JOHN LLOYD from Concrete, Washington, United States",
+      "visible_faces": 0,
+      "visible_plates": 1,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 1,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 1
+    },
+    {
+      "title": "File:Traffic Jam (26770557513).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_Jam_(26770557513).jpg",
+      "license": "CC BY 2.0",
+      "author": "JOHN LLOYD from Concrete, Washington, United States",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Traffic jam after massive car accident at D1 highway at March 2018.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_jam_after_massive_car_accident_at_D1_highway_at_March_2018.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Ji\u0159\u00ed Sedl\u00e1\u010dek",
+      "visible_faces": 0,
+      "visible_plates": 1,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 1,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 1
+    },
+    {
+      "title": "File:Traffic jam at Rohru, shimla.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_jam_at_Rohru,_shimla.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Pratihas Sharma",
+      "visible_faces": 1,
+      "visible_plates": 1,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 1,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 1
+    },
+    {
+      "title": "File:Traffic jam of cars attempting to navigate narrow streets on Rua das Escolas Gerais in Lisbon, Portugal (55068162285).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_jam_of_cars_attempting_to_navigate_narrow_streets_on_Rua_das_Escolas_Gerais_in_Lisbon,_Portugal_(55068162285).jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Philip Mallis from Melbourne",
+      "visible_faces": 2,
+      "visible_plates": 3,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 2,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 2
+    },
+    {
+      "title": "File:Traffic jam Randers E45 2017-01-17-6920.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Traffic_jam_Randers_E45_2017-01-17-6920.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Slaunger",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:BAB 659 traffic jam 100 2386.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:BAB_659_traffic_jam_100_2386.jpg",
+      "license": "CC BY-SA 3.0",
+      "author": "LosHawlos",
+      "visible_faces": 0,
+      "visible_plates": 5,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 3,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 4
+    },
+    {
+      "title": "File:Tokyo Shibuya Scramble Crossing 2018-10-09.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "Benh LIEU SONG (Flickr)",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Pedestrian street on a Sunday in Shinjuku.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Pedestrian_street_on_a_Sunday_in_Shinjuku.jpg",
+      "license": "CC0",
+      "author": "Syced",
+      "visible_faces": 3,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Busy back-streets of Yangon (5089264983).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Busy_back-streets_of_Yangon_(5089264983).jpg",
+      "license": "CC BY 2.0",
+      "author": "McKay Savage from London, UK",
+      "visible_faces": 5,
+      "visible_plates": 1,
+      "faces_found_conf_0.40": 2,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 3,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:DFC 1449 Two people sit in the bed of a pickup truck as it drives through a busy street lined with shops and signs.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:DFC_1449_Two_people_sit_in_the_bed_of_a_pickup_truck_as_it_drives_through_a_busy_street_lined_with_shops_and_signs.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "PattayaPatrol",
+      "visible_faces": 0,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:DFC 2057 Busy urban street lined with shops and palm trees filled with cars motorcycles and a tuktuk weaving through traffic under a sky of highrise buildings.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:DFC_2057_Busy_urban_street_lined_with_shops_and_palm_trees_filled_with_cars_motorcycles_and_a_tuktuk_weaving_through_traffic_under_a_sky_of_highrise_buildings.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "PattayaPatrol",
+      "visible_faces": 2,
+      "visible_plates": 2,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 2,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 2
+    },
+    {
+      "title": "File:DZ6 0485 Busy city street in Thailand with motorcycles cars and buildings under a bright blue sky.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:DZ6_0485_Busy_city_street_in_Thailand_with_motorcycles_cars_and_buildings_under_a_bright_blue_sky.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "PattayaPatrol",
+      "visible_faces": 0,
+      "visible_plates": 5,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 2,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 2
+    },
+    {
+      "title": "File:DZ6 2200 Busy street scene in a Southeast Asian town scooters cars and pedestrians mingle among shops and vendors as traffic moves through the bustling market district.jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:DZ6_2200_Busy_street_scene_in_a_Southeast_Asian_town_scooters_cars_and_pedestrians_mingle_among_shops_and_vendors_as_traffic_moves_through_the_bustling_market_district.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "PattayaPatrol",
+      "visible_faces": 2,
+      "visible_plates": 5,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 1,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 1
+    },
+    {
+      "title": "File:NYC, 5th Ave (49379842623).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:NYC,_5th_Ave_(49379842623).jpg",
+      "license": "CC BY 2.0",
+      "author": "madras91",
+      "visible_faces": 5,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Walking the dog Redhead in Boots (49763148076).jpg",
+      "page": "https://commons.wikimedia.org/wiki/File:Walking_the_dog_Redhead_in_Boots_(49763148076).jpg",
+      "license": "CC BY 2.0",
+      "author": "Billie Grace Ward from New York, USA",
+      "visible_faces": 1,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    },
+    {
+      "title": "File:Tyumen Dzerzhinskogo Street 2023-06 1687974778.JPG",
+      "page": "https://commons.wikimedia.org/wiki/File:Tyumen_Dzerzhinskogo_Street_2023-06_1687974778.JPG",
+      "license": "CC BY-SA 4.0",
+      "author": "Artyom Svetlov",
+      "visible_faces": 1,
+      "visible_plates": 0,
+      "faces_found_conf_0.40": 0,
+      "plates_found_conf_0.40": 0,
+      "faces_found_conf_0.25": 0,
+      "plates_found_conf_0.25": 0
+    }
+  ]
+}

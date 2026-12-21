@@ -1,0 +1,58 @@
+{
+  "train": {
+    "images": 19477,
+    "backgrounds": 2921,
+    "boxes": {
+      "pothole": 4961,
+      "alligator_crack": 8103,
+      "line_crack": 26848
+    },
+    "images_with_class": {
+      "pothole": 2746,
+      "alligator_crack": 6399,
+      "line_crack": 11391
+    }
+  },
+  "val": {
+    "images": 2492,
+    "backgrounds": 373,
+    "boxes": {
+      "pothole": 659,
+      "alligator_crack": 1008,
+      "line_crack": 3415
+    },
+    "images_with_class": {
+      "pothole": 363,
+      "alligator_crack": 799,
+      "line_crack": 1467
+    }
+  },
+  "test": {
+    "images": 2471,
+    "backgrounds": 370,
+    "boxes": {
+      "pothole": 641,
+      "alligator_crack": 1051,
+      "line_crack": 3507
+    },
+    "images_with_class": {
+      "pothole": 347,
+      "alligator_crack": 821,
+      "line_crack": 1435
+    }
+  },
+  "test_czech": {
+    "images": 1261,
+    "backgrounds": 189,
+    "boxes": {
+      "pothole": 197,
+      "alligator_crack": 161,
+      "line_crack": 1387
+    },
+    "images_with_class": {
+      "pothole": 154,
+      "alligator_crack": 129,
+      "line_crack": 929
+    }
+  }
+}
