@@ -330,7 +330,7 @@ export function DemoScreen() {
       {tally ? (
         <dl className="demo-tally" aria-label={strings.crowdDemo.tallyTitle}>
           {([
-            [strings.crowdDemo.tallyJolts, `${tally.rocks + tally.bumps} (${tally.rocks} rocks, ${tally.bumps} bumps)`],
+            [strings.crowdDemo.tallyJolts, strings.crowdDemo.tallyJoltsValue(tally.rocks, tally.bumps)],
             [strings.crowdDemo.tallyNew, tally.newSpots],
             [strings.crowdDemo.tallyConfirmed, tally.confirmed],
             [strings.crowdDemo.tallyMerged, tally.merged],
@@ -350,10 +350,10 @@ export function DemoScreen() {
             <div className="demo-list__meta">
               <strong>{h.title}</strong>
               <span>
-                {severityLabel(h.severity)} severity, {statusText(h)}
+                {strings.hazard.severityOnly(severityLabel(h.severity))}, {statusText(h)}
               </span>
               <span>
-                {h.trips} trip{h.trips === 1 ? '' : 's'}
+                {strings.crowdDemo.tripCount(h.trips)}
               </span>
             </div>
             <ArcGauge

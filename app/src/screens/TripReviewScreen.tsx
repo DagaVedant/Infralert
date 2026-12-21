@@ -32,13 +32,18 @@ const DETECTION_AT_S = 9;
 
 function shapeName(shape: EventShape): string {
   if (shape === 'pothole') return strings.category.pothole;
-  if (shape === 'bump') return 'Bump';
-  return 'Spike';
+  if (shape === 'bump') return strings.tripReview.bump;
+  return strings.tripReview.spike;
+}
+
+/** The camera model's own class name, in the language of the app when it is one of ours. */
+function modelName(modelClass: string): string {
+  return (strings.category as Record<string, string>)[modelClass]?.toLowerCase() ?? modelClass;
 }
 
 function eventPhotoLabel(event: TripEvent): string {
   if (event.model_class && event.model_conf != null) {
-    return `${event.model_class} ${event.model_conf.toFixed(2)}`;
+    return `${modelName(event.model_class)} ${event.model_conf.toFixed(2)}`;
   }
   return eventName(event);
 }

@@ -35,7 +35,7 @@ import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } 
 import { severityLabel, strings } from '../strings';
 
 function statusLabel(h: Hazard): string {
-  if (h.mine && h.status === 'candidate') return `${strings.status.candidate} (yours)`;
+  if (h.mine && h.status === 'candidate') return `${strings.status.candidate} (${strings.list.yours})`;
   if (h.status === 'candidate') return strings.status.candidate;
   return strings.status[h.status];
 }

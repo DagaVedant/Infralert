@@ -30,7 +30,7 @@ import { byDistance, minutesAgo, useLiveHazards, useMyLocation, withDistances } 
 import { severityLabel, strings } from '../strings';
 
 function statusLabel(status: HazardStatus, mine?: boolean): string {
-  if (mine && status === 'candidate') return `${strings.status.candidate} (yours)`;
+  if (mine && status === 'candidate') return `${strings.status.candidate} (${strings.list.yours})`;
   if (status === 'candidate') return strings.status.candidate;
   return strings.status[status];
 }
@@ -151,7 +151,7 @@ export function ListScreen() {
                   <>
                     {statusLabel(h.status, h.mine)}
                     {' - '}
-                    <span className="row__date">last seen {formatRelativeDate(h.last_seen)}</span>
+                    <span className="row__date">{strings.list.lastSeen(formatRelativeDate(h.last_seen))}</span>
                   </>
                 }
                 trailing={h.distance_m === undefined ? undefined : formatDistance(h.distance_m)}

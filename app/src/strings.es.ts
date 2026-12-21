@@ -58,6 +58,9 @@ export const es: Strings = {
   },
 
   list: {
+    lastSeen: (when: string) => `visto ${when}`,
+    yours: 'tuyo',
+    days: (n: number) => `${n} días`,
     title: 'Peligros',
     emptyTitle: 'No hay peligros que coincidan',
     emptyBody: 'Quita un filtro o mueve el mapa para ver más.',
@@ -74,6 +77,15 @@ export const es: Strings = {
   },
 
   hazard: {
+    /** Text before, between and after the severity and the status. */
+    severityAndStatus: ['Gravedad ', ', estado ', ''],
+    severityOnly: (severity: string) => `Gravedad ${severity}`,
+    titleAt: (type: string, where: 'on' | 'near' | 'at', place: string) =>
+      `${type} ${where === 'near' ? 'cerca de' : 'en'} ${place}`,
+    mergedFrom: (n: number) => `Combinado de ${n} reporte${n === 1 ? '' : 's'} cercano${n === 1 ? '' : 's'}`,
+    cleanPasses: (n: number) => `${n} pasadas sin golpe`,
+    notRedetected: 'Sin nuevas detecciones',
+    notVerified: 'reportado por la comunidad, sin verificar por IA',
     share: 'Compartir peligro',
     requestNote: 'La app no contacta a la ciudad. Copia el texto y envíalo tú mismo.',
     requestCopy: 'Copiar texto para la ciudad',
@@ -258,6 +270,8 @@ export const es: Strings = {
   },
 
   reports: {
+    errorRejected: 'Envío rechazado',
+    errorTimedOut: 'La red tardó demasiado',
     title: 'Mis reportes',
     sampleTrip: 'Viaje de ejemplo',
     filterAll: 'Todos',
@@ -455,6 +469,7 @@ export const es: Strings = {
   },
 
   moderator: {
+    sampleReasons: { vote: 'Voto de que no es un bache', duplicate: 'Duplicado de h2', cleared: 'Ya se retiró' },
     title: 'Moderador',
     teamOnly: 'Cuenta del equipo',
     dismissedTitle: 'Peligros descartados',
@@ -581,6 +596,8 @@ export const es: Strings = {
   },
 
   tripReview: {
+    bump: 'Resalto',
+    spike: 'Golpe brusco',
     title: 'Revisión del viaje',
     roadShare: 'Compartir suavidad de la vía',
     roadSharing: 'Compartiendo la suavidad de la vía...',
@@ -1140,6 +1157,19 @@ export const es: Strings = {
     },
   },
   crowdDemo: {
+    tallyJoltsValue: (rocks: number, bumps: number) =>
+      `${rocks + bumps} (${rocks} piedra${rocks === 1 ? '' : 's'}, ${bumps} resalto${bumps === 1 ? '' : 's'})`,
+    tripCount: (n: number) => `${n} viaje${n === 1 ? '' : 's'}`,
+    log: {
+      newSpot: (vehicle: number, id: number) => `Vehículo ${vehicle}, punto nuevo a la espera de más viajes (#${id})`,
+      rock: (vehicle: number) => `Vehículo ${vehicle}, piedra, 1 viaje, sin confirmar`,
+      merged: (gone: number, kept: number) => `Se unieron 2 puntos que el ruido del GPS había separado (#${gone} en #${kept})`,
+      confirmed: (type: string, id: number) => `${type} #${id} confirmado`,
+      fixed: (id: number) => `#${id} tuvo 5 pasadas sin golpe, el mapa ahora lo marca como posiblemente reparado`,
+      revived: (id: number) => `#${id} volvió a dar un golpe, así que se confirma otra vez`,
+      repaired: 'La cuadrilla reparó un bache. Tras 5 pasadas sin golpe de 5 vehículos, el mapa debería marcarlo como posiblemente reparado.',
+      raiseVehicles: 'Sube los vehículos a 5 o más para verlo.',
+    },
     title: 'Demo de la comunidad',
     simulated: 'Datos simulados',
     simulatedDisclaimer:

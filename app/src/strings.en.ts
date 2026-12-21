@@ -56,6 +56,9 @@ export const en = {
   },
 
   list: {
+    lastSeen: (when: string) => `last seen ${when}`,
+    yours: 'yours',
+    days: (n: number) => `${n} days`,
     title: 'Hazards',
     emptyTitle: 'No matching hazards',
     emptyBody: 'Clear a filter or move the map to see more.',
@@ -72,6 +75,14 @@ export const en = {
   },
 
   hazard: {
+    /** Text before, between and after the severity and the status. */
+    severityAndStatus: ['', ' severity, ', ' status'],
+    severityOnly: (severity: string) => `${severity} severity`,
+    titleAt: (type: string, where: 'on' | 'near' | 'at', place: string) => `${type} ${where} ${place}`,
+    mergedFrom: (n: number) => `Merged from ${n} nearby report${n === 1 ? '' : 's'}`,
+    cleanPasses: (n: number) => `${n} clean passes`,
+    notRedetected: 'No re-detections',
+    notVerified: 'community reported, not AI verified',
     share: 'Share hazard',
     requestNote: 'The app does not contact the city. Copy the text and send it yourself.',
     requestCopy: 'Copy city request text',
@@ -255,6 +266,8 @@ export const en = {
   },
 
   reports: {
+    errorRejected: 'Upload rejected',
+    errorTimedOut: 'Network timed out',
     title: 'My reports',
     sampleTrip: 'Sample trip',
     filterAll: 'All',
@@ -452,6 +465,7 @@ export const en = {
   },
 
   moderator: {
+    sampleReasons: { vote: 'Not a pothole vote', duplicate: 'Duplicate of h2', cleared: 'Already cleared' },
     title: 'Moderator',
     teamOnly: 'Team account',
     dismissedTitle: 'Dismissed hazards',
@@ -577,6 +591,8 @@ export const en = {
   },
 
   tripReview: {
+    bump: 'Bump',
+    spike: 'Spike',
     title: 'Trip review',
     roadShare: 'Share road smoothness',
     roadSharing: 'Sharing road smoothness...',
@@ -1121,6 +1137,19 @@ export const en = {
     },
   },
   crowdDemo: {
+    tallyJoltsValue: (rocks: number, bumps: number) =>
+      `${rocks + bumps} (${rocks} rock${rocks === 1 ? '' : 's'}, ${bumps} bump${bumps === 1 ? '' : 's'})`,
+    tripCount: (n: number) => `${n} trip${n === 1 ? '' : 's'}`,
+    log: {
+      newSpot: (vehicle: number, id: number) => `Vehicle ${vehicle}, new spot waiting for more trips (#${id})`,
+      rock: (vehicle: number) => `Vehicle ${vehicle}, rock, 1 trip, not confirmed`,
+      merged: (gone: number, kept: number) => `Merged 2 spots that GPS noise had split (#${gone} into #${kept})`,
+      confirmed: (type: string, id: number) => `${type} #${id} confirmed`,
+      fixed: (id: number) => `#${id} had 5 clean passes, the map now calls it possibly fixed`,
+      revived: (id: number) => `#${id} jolted again, so it is confirmed again`,
+      repaired: 'Crew repaired a pothole. After 5 clean passes from 5 vehicles the map should call it possibly fixed.',
+      raiseVehicles: 'Raise vehicles to 5 or more to see it.',
+    },
     title: 'Crowd demo',
     simulated: 'Simulated data',
     simulatedDisclaimer: 'A demonstration with simulated data. No real accuracy is claimed.',

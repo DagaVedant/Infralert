@@ -144,7 +144,7 @@ export function HazardDetailScreen() {
 
   const photo = live ? null : photoForHazardId(hazard.id);
   const timeline = buildHazardTimeline(hazard);
-  const photoLabel = `${hazard.category} ${hazard.score_parts.model.toFixed(2)}`;
+  const photoLabel = `${strings.category[hazard.category].toLowerCase()} ${hazard.score_parts.model.toFixed(2)}`;
 
   const vote = async (choice: VoteChoice) => {
     const voteId = id;
@@ -206,8 +206,11 @@ export function HazardDetailScreen() {
           title={hazard.title}
           subtitle={
             <>
-              <strong>{severityLabel(hazard.severity)}</strong> severity,{' '}
-              <strong>{statusText}</strong> status
+              {strings.hazard.severityAndStatus[0]}
+              <strong>{severityLabel(hazard.severity)}</strong>
+              {strings.hazard.severityAndStatus[1]}
+              <strong>{statusText}</strong>
+              {strings.hazard.severityAndStatus[2]}
             </>
           }
         />

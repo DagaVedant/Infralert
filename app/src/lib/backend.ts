@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from '../data/types';
 import type { SegmentRequest } from '../../../packages/core/api.ts';
 import { localDay } from './format';
+import { strings } from '../strings';
 import { RequestError } from './requestError';
 import type { RoadCell } from './roadSegments';
 
@@ -143,11 +144,11 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
     confirmed_at: detail?.confirmedAt ?? null,
     status_note: null,
     ai_verified: row.aiVerified,
-    title: `${row.category[0]?.toUpperCase()}${row.category.slice(1)} #${row.id}`,
+    title: `${strings.category[row.category]} #${row.id}`,
     mine: row.mine,
     lane: row.lane ?? null,
     merge_history: detail?.merges.length
-      ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
+      ? strings.hazard.mergedFrom(detail.merges.length)
       : undefined,
     photo_url: detail?.photoUrl ?? undefined,
     status_history: detail?.statusHistory.map((change) => ({

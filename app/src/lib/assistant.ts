@@ -55,7 +55,7 @@ export function isSimulatedHazard(h: Hazard): boolean {
 function hazardDoc(h: Hazard): AssistantDoc {
   return {
     text: `${h.title}. ${strings.category[h.category]}. ${strings.status[h.status]}.`
-      + (h.severity ? ` ${strings.severity[h.severity]} severity.` : ''),
+      + (h.severity ? ` ${strings.hazard.severityOnly(strings.severity[h.severity])}.` : ''),
     sourceLabel: strings.assistant.sourceHazards,
     simulated: isSimulatedHazard(h),
     fromCache: true,

@@ -1,4 +1,5 @@
 import { createPrng } from '../lib/prng';
+import { strings } from '../strings';
 import type { Hazard, HazardCategory, HazardStatus, Severity } from './types';
 
 const CENTER = { lat: 37.4419, lon: -122.143 };
@@ -10,15 +11,6 @@ const STREETS = [
   'University Ave', 'Forest Ave', 'Middlefield Rd', 'Page Mill Rd',
   'Sand Hill Rd', 'California Ave', 'El Camino Real', 'Rengsdorff Ave',
 ] as const;
-
-const CATEGORY_TITLE: Record<HazardCategory, string> = {
-  pothole: 'Pothole',
-  crack: 'Crack',
-  debris: 'Debris',
-  signal: 'Signal',
-  animal: 'Animal',
-  other: 'Other',
-};
 
 const SEVERITY_RANGE: Record<Severity, [number, number]> = {
   low: [15, 39],
@@ -81,9 +73,9 @@ export const sampleHazards: Hazard[] = Array.from({ length: 40 }, (_, i) => {
     first_seen: iso(firstMs),
     last_seen: iso(lastMs),
     confirmed_at: status === 'candidate' ? null : iso(firstMs + Math.floor(rand() * (lastMs - firstMs + 1))),
-    status_note: status === 'candidate' ? null : status === 'possibly_fixed' ? 'No re-detections' : null,
+    status_note: status === 'candidate' ? null : status === 'possibly_fixed' ? strings.hazard.notRedetected : null,
     ai_verified: rand() < 0.7,
-    title: `${CATEGORY_TITLE[category]} on ${pick(STREETS)}`,
+    title: strings.hazard.titleAt(strings.category[category], 'on', pick(STREETS)),
     distance_m: int(150, 2000),
   };
 });

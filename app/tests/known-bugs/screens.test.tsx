@@ -120,9 +120,11 @@ describe('Spanish', () => {
     ['/list', /last seen/],
     ['/hazard/h1', /severity,|\bstatus\b/i],
     ['/trip/demo/review', /\bBump\b|\bSpike\b/],
+    ['/map', /\(yours\)|\bPothole\b/],
+    ['/hazard/h1?state=ready', /Pothole on|Merged from|\bpothole\b/],
     ['/reports', /Upload rejected|Network timed out/],
   ] as const) {
-    bug(`U22: ${url} has no English left in it`, async () => {
+    it(`U22: ${url} has no English left in it`, async () => {
       localStorage.setItem('infralert.settings', JSON.stringify({ language: 'es' }));
       const { strings } = await open(url);
       if (strings.common.retry === 'Retry') throw new Error('setup: the app is not in Spanish');

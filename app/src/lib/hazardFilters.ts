@@ -47,8 +47,8 @@ export const STATUS_CHIPS: readonly FilterChip[] = [
 
 export const RECENCY_CHIPS: readonly FilterChip[] = [
   ['recency', 'all', strings.list.filterRecency],
-  ['recency', '7d', '7 days'],
-  ['recency', '30d', '30 days'],
+  ['recency', '7d', strings.list.days(7)],
+  ['recency', '30d', strings.list.days(30)],
 ];
 
 export function filterHazards(items: Hazard[], filters: HazardFilters, now = Date.now()): Hazard[] {

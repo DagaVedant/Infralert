@@ -52,8 +52,8 @@ function shapeTitle(shape: string, severity: string): string {
     shape === 'pothole'
       ? strings.category.pothole
       : shape === 'bump'
-        ? 'Bump'
-        : 'Spike';
+        ? strings.tripReview.bump
+        : strings.tripReview.spike;
   return `${shapeLabel}, ${strings.severity[severity as 'low' | 'medium' | 'high']}`;
 }
 
