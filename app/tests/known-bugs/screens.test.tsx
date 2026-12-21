@@ -32,7 +32,7 @@ describe('buttons that do nothing', () => {
   });
 
   it('U3: Trip review: Share', async () => {
-    const { strings } = await open('/trip/demo/review');
+    const { strings } = await open('/trip/t1/review');
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: strings.tripReview.share }))).toBe(true);
   });
 
@@ -51,6 +51,13 @@ describe('Drive', () => {
     start.focus();
     // fireEvent returns false when the page cancelled the key, which stops the browser from clicking
     expect(fireEvent.keyDown(start, { key: ' ', code: 'Space' })).toBe(true);
+  });
+});
+
+describe('Trip review', () => {
+  it('U27: a trip that does not exist is not swapped for the sample trip', async () => {
+    const { strings } = await open('/trip/none/review');
+    expect(await screen.findByText(strings.tripReview.missingTitle)).toBeTruthy();
   });
 });
 
@@ -119,7 +126,7 @@ describe('Spanish', () => {
   for (const [url, english] of [
     ['/list', /last seen/],
     ['/hazard/h1', /severity,|\bstatus\b/i],
-    ['/trip/demo/review', /\bBump\b|\bSpike\b/],
+    ['/trip/t1/review', /\bBump\b|\bSpike\b/],
     ['/map', /\(yours\)|\bPothole\b/],
     ['/hazard/h1?state=ready', /Pothole on|Merged from|\bpothole\b/],
     ['/reports', /Upload rejected|Network timed out/],

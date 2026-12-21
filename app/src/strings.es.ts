@@ -648,6 +648,8 @@ export const es: Strings = {
       `${n} evento${n === 1 ? '' : 's'} guardado${n === 1 ? '' : 's'}. Se subirán cuando vuelvas a estar en línea.`,
     uploadError: 'No se pudieron subir los eventos. Inténtalo de nuevo.',
     privacy: 'Los clips de eventos se quedan en este dispositivo y nunca se suben. Al subir eventos conservados no se incluyen los bytes del clip.',
+    missingTitle: 'Viaje no encontrado',
+    missingBody: 'No hay ningún viaje con esta dirección guardado en este teléfono.',
     emptyTitle: 'No hay eventos en este viaje',
     emptyBody: 'Vuelve al modo conducción para capturar otro viaje.',
     emptyAction: 'Abrir conducción',

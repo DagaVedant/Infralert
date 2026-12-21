@@ -644,6 +644,8 @@ export const en = {
     queued: (n: number) => `${n} event${n === 1 ? '' : 's'} saved. They upload when you are back online.`,
     uploadError: 'The events could not be uploaded. Try again.',
     privacy: 'Clips stay on this device and are never uploaded.',
+    missingTitle: 'Trip not found',
+    missingBody: 'No trip with this address is saved on this phone.',
     emptyTitle: 'No events in this trip',
     emptyBody: 'Return to drive mode to capture another trip.',
     emptyAction: 'Open drive',

@@ -88,8 +88,8 @@ export function TripReviewScreen() {
   }, [demoMode, id]);
 
   const trip = demoMode
-    ? getTrip(id) ?? getTrip('t1')
-    : localTrip ?? (!backendConfigured ? getTrip(id) ?? getTrip('t1') : simulatedData ? getTrip(id) : null);
+    ? getTrip(id)
+    : localTrip ?? (!backendConfigured || simulatedData ? getTrip(id) : null);
 
   const loading = isLoading(demo) || (!demoMode && localTripLoading);
   const empty = isEmpty(demo) || (!loading && !trip);
@@ -202,8 +202,8 @@ export function TripReviewScreen() {
         <div className="screen-scroll">
           <EmptyState
             icon="videocam_off"
-            title={strings.tripReview.emptyTitle}
-            body={strings.tripReview.emptyBody}
+            title={trip ? strings.tripReview.emptyTitle : strings.tripReview.missingTitle}
+            body={trip ? strings.tripReview.emptyBody : strings.tripReview.missingBody}
             actionLabel={strings.tripReview.emptyAction}
             onAction={() => navigate('/drive')}
           />
