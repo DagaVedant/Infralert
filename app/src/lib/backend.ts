@@ -295,10 +295,11 @@ export async function fetchMyReports(): Promise<
   }));
 }
 
-export async function deleteMyData(): Promise<void> {
+/** Throws only when the server kept the data. A failed sign-out is reported in the result. */
+export async function deleteMyData(): Promise<{ signedOut: boolean }> {
   await request('delete-me', { method: 'POST' }, true);
   const { error } = await getClient().auth.signOut({ scope: 'local' });
-  if (error) throw new Error(`Your data was deleted, but sign-out failed: ${error.message}`);
+  return { signedOut: !error };
 }
 
 function saveJsonFile(data: unknown, filename: string, type: string): void {

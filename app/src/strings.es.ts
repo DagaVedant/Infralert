@@ -383,7 +383,8 @@ export const es: Strings = {
     deleteConfirmBody:
       'Esto elimina tus eventos, ventanas IMU, los archivos asociados, pasadas, votos y reportes manuales del servidor, recalcula los peligros afectados y cierra tu sesión. También elimina los viajes con puntos de ubicación, los reportes de incidentes y los clips de video de eventos guardados en este dispositivo. No se puede deshacer.',
     deleteConfirmAction: 'Eliminar todo',
-    deleteCancel: 'Conservar mis datos',
+    deleteCancel: 'Conservar mis datos',
+    deleteSignOutFailed: 'Tus datos se borraron, pero no se pudo cerrar la sesión. Cierra la aplicación y vuelve a abrirla',
     deleteSuccess: 'Tus datos se eliminaron.',
     deleteError: 'No se pudieron eliminar tus datos. Inténtalo de nuevo.',
     crowdDemo: 'Demo de la comunidad',

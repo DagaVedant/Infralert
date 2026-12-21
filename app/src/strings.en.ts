@@ -378,7 +378,8 @@ export const en = {
     deleteConfirmBody:
       'This removes your events, IMU windows, any associated files, passes, votes and manual reports from the server, recomputes affected hazards, and signs you out. It also removes drive trips with location points, incident reports and event video clips stored on this device. It cannot be undone.',
     deleteConfirmAction: 'Delete everything',
-    deleteCancel: 'Keep my data',
+    deleteCancel: 'Keep my data',
+    deleteSignOutFailed: 'Your data was deleted, but sign-out failed. Close the app and open it again',
     deleteSuccess: 'Your data was deleted.',
     deleteError: 'Your data could not be deleted. Try again.',
     crowdDemo: 'Crowd demo',

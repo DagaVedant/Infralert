@@ -2,11 +2,20 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import * as backend from '../src/lib/backend';
 import { saveLocalTrip } from '../src/lib/localDriveTrips';
 import { saveTripClip } from '../src/lib/tripClips';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import { strings } from '../src/strings';
 import type { Trip } from '../src/data/types';
+
+const server = vi.hoisted(() => ({ configured: false }));
+vi.mock('../src/lib/backend', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/lib/backend')>()),
+  get backendConfigured() {
+    return server.configured;
+  },
+}));
 
 const trip: Trip = {
   id: 'trip-delete-1',
@@ -98,4 +107,21 @@ it('clears local drive trips and clips when Delete my data is confirmed', async 
     expect(localStorage.getItem('infralert.drive.trip.trip-delete-1')).toBeNull();
   });
   expect(await screen.findByText(strings.settings.deleteSuccess)).toBeTruthy();
+});
+
+it('clears local data and says so when sign-out fails after the server delete (#182)', async () => {
+  server.configured = true;
+  vi.spyOn(backend, 'deleteMyData').mockResolvedValue({ signedOut: false });
+  saveLocalTrip(trip);
+  render(
+    <MemoryRouter>
+      <SettingsScreen />
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(screen.getByText(strings.settings.deleteMyData));
+  fireEvent.click(screen.getByRole('button', { name: strings.settings.deleteConfirmAction }));
+
+  expect(await screen.findByText(strings.settings.deleteSignOutFailed)).toBeTruthy();
+  expect(localStorage.getItem('infralert.drive.trip.trip-delete-1')).toBeNull();
 });

@@ -641,10 +641,14 @@ export function SettingsScreen() {
                     }).finally(() => setDeleting(false));
                     return;
                   }
-                  deleteMyData().then(async () => {
+                  deleteMyData().then(async ({ signedOut }) => {
                     clearReportStorage();
                     await clearLocalDriveData();
                     setVehicle(getVehicleType());
+                    if (!signedOut) {
+                      setDeleteError(strings.settings.deleteSignOutFailed);
+                      return;
+                    }
                     setConfirmDelete(false);
                     setToast(strings.settings.deleteSuccess);
                   }).catch((error: unknown) => {
