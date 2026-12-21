@@ -5,7 +5,7 @@ import { Group } from '../components/Group';
 import { answer, CITY_URLS, modelMessages, type AssistantAnswer } from '../lib/assistant';
 import { loadHazardCache } from '../lib/hazardCache';
 import { getSettings } from '../lib/settings';
-import { chatReply, transcribe } from '../lib/voice/client';
+import { chatReply, loadModel, transcribe } from '../lib/voice/client';
 import { listen } from '../lib/voice/mic';
 import { strings } from '../strings';
 
@@ -89,7 +89,10 @@ export function AssistantScreen() {
             {t.speak}
           </Button>
           <label style={{ display: 'flex', gap: 'var(--s2)', alignItems: 'flex-start', minHeight: 44 }}>
-            <input type="checkbox" checked={useModel} onChange={(e) => setUseModel(e.target.checked)} />
+            <input type="checkbox" checked={useModel} onChange={(e) => {
+              setUseModel(e.target.checked);
+              if (e.target.checked) loadModel('chat');
+            }} />
             <span>{t.useModel}</span>
           </label>
         </form>

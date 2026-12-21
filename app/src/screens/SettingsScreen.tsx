@@ -13,6 +13,7 @@ import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
 import { VehiclePicker } from '../components/VehiclePicker';
 import { settingsSnapshot, type PermissionStatus } from '../data/mock';
+import { loadModel } from '../lib/voice/client';
 import {
   backendConfigured,
   deleteMyData,
@@ -258,7 +259,10 @@ export function SettingsScreen() {
               <Toggle
                 label={strings.settings.voiceMarking}
                 checked={settings.voiceMarking}
-                onChange={(voiceMarking) => updateSettings({ voiceMarking })}
+                onChange={(voiceMarking) => {
+                  updateSettings({ voiceMarking });
+                  if (voiceMarking) loadModel('transcribe');
+                }}
               />
             }
           />

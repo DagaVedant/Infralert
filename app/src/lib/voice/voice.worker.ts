@@ -25,7 +25,10 @@ const post = (message: VoiceResponse) => self.postMessage(message);
 
 self.onmessage = async ({ data }: MessageEvent<VoiceRequest>) => {
   try {
-    if (data.type === 'transcribe') {
+    if (data.type === 'load') {
+      await (data.model === 'transcribe' ? asr() : chat());
+      post({ id: data.id });
+    } else if (data.type === 'transcribe') {
       const run = await asr();
       const out = (await run(data.audio, {
         language: data.language === 'es' ? 'spanish' : 'english',
@@ -41,7 +44,7 @@ self.onmessage = async ({ data }: MessageEvent<VoiceRequest>) => {
     }
   } catch (error) {
     // a failed download is retried on the next request
-    if (data.type === 'transcribe') delete models.asr;
+    if (data.type === 'transcribe' || (data.type === 'load' && data.model === 'transcribe')) delete models.asr;
     else delete models.chat;
     post({ id: data.id, error: error instanceof Error ? error.message : String(error) });
   }

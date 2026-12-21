@@ -1,7 +1,7 @@
 // Shared helpers: renders the real app in a fake browser with the map library faked out.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi, expect } from 'vitest';
 
 vi.mock('maplibre-gl', () => {
   const fake = (): any => new Proxy(function () {}, {
@@ -53,6 +53,8 @@ export async function open(url: string, options: { live?: boolean; production?: 
       <Probe />
     </MemoryRouter>,
   );
+  // screens load on demand
+  await waitFor(() => expect(view.container.querySelector('.app-main')?.childElementCount).toBeGreaterThan(0), { timeout: 10_000 });
   return { ...view, strings };
 }
 

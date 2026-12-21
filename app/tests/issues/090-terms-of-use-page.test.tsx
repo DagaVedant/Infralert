@@ -11,7 +11,7 @@ describe('terms of use', () => {
     const entry = screen.getByText(/terms/i);
     fireEvent.click(entry);
     expect(pageText()).not.toContain(strings.notFound.body);
-    expect(screen.getByRole('heading', { name: /terms/i })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /terms/i }, { timeout: 10_000 })).toBeTruthy();
     expect(pageText().length).toBeGreaterThan(400);
   });
 });

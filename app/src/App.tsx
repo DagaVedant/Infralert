@@ -1,35 +1,42 @@
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
 import { startAccountSync } from './lib/accountSync';
-import { BenchScreen } from './screens/BenchScreen';
-import { DemoScreen } from './screens/DemoScreen';
-import { DriveScreen } from './screens/DriveScreen';
-import { HazardDetailScreen } from './screens/HazardDetailScreen';
-import { ListScreen } from './screens/ListScreen';
-import { MapScreen } from './screens/MapScreen';
-import { ModeratorScreen } from './screens/ModeratorScreen';
+
 import { NotFoundScreen } from './screens/NotFoundScreen';
-import { OnboardingScreen } from './screens/OnboardingScreen';
-import { RecorderScreen } from './screens/RecorderScreen';
-import { ReplayScreen } from './screens/ReplayScreen';
-import { ReportScreen } from './screens/ReportScreen';
-import { ReportsScreen } from './screens/ReportsScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
-import { TripReviewScreen } from './screens/TripReviewScreen';
-import { HowItWorksScreen } from './screens/HowItWorksScreen';
-import { AssistantScreen } from './screens/AssistantScreen';
-import { LicensesScreen } from './screens/legal/LicensesScreen';
-import { PrivacyPolicyScreen } from './screens/legal/PrivacyPolicyScreen';
-import { TermsOfUseScreen } from './screens/legal/TermsOfUseScreen';
-import { NeighborhoodReportScreen } from './screens/priority/NeighborhoodReportScreen';
-import { PriorityListScreen } from './screens/priority/PriorityListScreen';
-import { NavigateScreen } from './screens/navigate/NavigateScreen';
-import { IncidentReportScreen } from './screens/incidents/IncidentReportScreen';
-import { IncidentReportsScreen } from './screens/incidents/IncidentReportsScreen';
+
+// each screen's code is fetched the first time it opens; the service worker precaches it all
+function screen<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() => load().then((module) => ({ default: module[name] })));
+}
+
+const BenchScreen = screen(() => import('./screens/BenchScreen'), 'BenchScreen');
+const DemoScreen = screen(() => import('./screens/DemoScreen'), 'DemoScreen');
+const DriveScreen = screen(() => import('./screens/DriveScreen'), 'DriveScreen');
+const HazardDetailScreen = screen(() => import('./screens/HazardDetailScreen'), 'HazardDetailScreen');
+const ListScreen = screen(() => import('./screens/ListScreen'), 'ListScreen');
+const MapScreen = screen(() => import('./screens/MapScreen'), 'MapScreen');
+const ModeratorScreen = screen(() => import('./screens/ModeratorScreen'), 'ModeratorScreen');
+const OnboardingScreen = screen(() => import('./screens/OnboardingScreen'), 'OnboardingScreen');
+const RecorderScreen = screen(() => import('./screens/RecorderScreen'), 'RecorderScreen');
+const ReplayScreen = screen(() => import('./screens/ReplayScreen'), 'ReplayScreen');
+const ReportScreen = screen(() => import('./screens/ReportScreen'), 'ReportScreen');
+const ReportsScreen = screen(() => import('./screens/ReportsScreen'), 'ReportsScreen');
+const SettingsScreen = screen(() => import('./screens/SettingsScreen'), 'SettingsScreen');
+const TripReviewScreen = screen(() => import('./screens/TripReviewScreen'), 'TripReviewScreen');
+const HowItWorksScreen = screen(() => import('./screens/HowItWorksScreen'), 'HowItWorksScreen');
+const AssistantScreen = screen(() => import('./screens/AssistantScreen'), 'AssistantScreen');
+const LicensesScreen = screen(() => import('./screens/legal/LicensesScreen'), 'LicensesScreen');
+const PrivacyPolicyScreen = screen(() => import('./screens/legal/PrivacyPolicyScreen'), 'PrivacyPolicyScreen');
+const TermsOfUseScreen = screen(() => import('./screens/legal/TermsOfUseScreen'), 'TermsOfUseScreen');
+const NeighborhoodReportScreen = screen(() => import('./screens/priority/NeighborhoodReportScreen'), 'NeighborhoodReportScreen');
+const PriorityListScreen = screen(() => import('./screens/priority/PriorityListScreen'), 'PriorityListScreen');
+const NavigateScreen = screen(() => import('./screens/navigate/NavigateScreen'), 'NavigateScreen');
+const IncidentReportScreen = screen(() => import('./screens/incidents/IncidentReportScreen'), 'IncidentReportScreen');
+const IncidentReportsScreen = screen(() => import('./screens/incidents/IncidentReportsScreen'), 'IncidentReportsScreen');
 
 startReportQueueListener();
 startTripOutboxListener();
@@ -58,7 +65,9 @@ function AppLayout() {
     <div className="app-shell">
       <div className="app-column">
         <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
-          <Outlet />
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
         </main>
         {tabs ? <TabBar /> : null}
       </div>

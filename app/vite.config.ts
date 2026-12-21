@@ -33,7 +33,7 @@ export default defineConfig({
             options: {
               cacheName: 'inference-assets',
               expiration: {
-                maxEntries: 8,
+                maxEntries: 12,
                 maxAgeSeconds: 30 * 24 * 60 * 60,
               },
             },

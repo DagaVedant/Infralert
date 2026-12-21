@@ -5,6 +5,7 @@ import { App } from './App';
 import { PhoneFrame, shouldFrame } from './components/PhoneFrame';
 import { LANGUAGE_TAG, getSettings } from './lib/settings';
 import { pruneTripClips } from './lib/tripClips';
+import { prefetchModels } from './lib/prefetch';
 
 import '@fontsource/overpass/400.css';
 import '@fontsource/overpass/600.css';
@@ -20,6 +21,15 @@ document.documentElement.lang = LANGUAGE_TAG[getSettings().language];
 
 // old event clips go even when no new drive is recorded
 void pruneTripClips().catch(() => undefined);
+
+// a deploy removes the old screen files, so a tab left open reloads once to get the new ones
+window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem('infralert.reloadedAt')) < 60_000) return;
+  sessionStorage.setItem('infralert.reloadedAt', String(Date.now()));
+  window.location.reload();
+});
+
+if (!shouldFrame()) void prefetchModels().catch(() => undefined);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Root element missing');

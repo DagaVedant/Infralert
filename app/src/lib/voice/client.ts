@@ -4,6 +4,7 @@ export type ChatMessage = { role: 'system' | 'user'; content: string };
 export type VoiceRequest = { id: number } & (
   | { type: 'transcribe'; audio: Float32Array; language: Language }
   | { type: 'chat'; messages: ChatMessage[] }
+  | { type: 'load'; model: 'transcribe' | 'chat' }
 );
 export type VoiceResponse = { id: number; text?: string; error?: string };
 
@@ -37,5 +38,9 @@ function run(job: Job): Promise<string> {
 
 export const transcribe = (audio: Float32Array, language: Language) =>
   run({ type: 'transcribe', audio, language });
+
+/** Downloads a model ahead of its first use. A failure is retried on that use. */
+export const loadModel = (model: 'transcribe' | 'chat') =>
+  void run({ type: 'load', model }).catch(() => undefined);
 
 export const chatReply = (messages: ChatMessage[]) => run({ type: 'chat', messages });
