@@ -157,7 +157,11 @@ export const es: Strings = {
     speed: 'velocidad',
     traceTitle: 'aceleración vertical, en vivo',
     ahead: (category: string, distance: string) => `${category} adelante, ${distance}`,
-    aheadSpoken: (category: string, meters: number) => `${category} adelante, ${meters} metros`,
+    /** The lane is said only when the hazard has an agreed one (spec 30.1). */
+    aheadSpoken: (category: string, meters: number, lane?: 'left' | 'middle' | 'right' | null) =>
+      lane
+        ? `${category} en el carril ${{ left: 'izquierdo', middle: 'central', right: 'derecho' }[lane]}, ${meters} metros`
+        : `${category} adelante, ${meters} metros`,
     jolt: (shape: 'pothole' | 'bump' | 'spike') =>
       shape === 'pothole' ? 'Bache registrado' : shape === 'bump' ? 'Resalto registrado' : 'Golpe fuerte registrado',
     imuSlowTitle: 'Sensor de movimiento demasiado lento',
@@ -818,7 +822,6 @@ export const es: Strings = {
     simulatedNote: 'Viaje simulado para la demo. La posición avanza por la ruta a 40 km/h.',
     inDistance: (meters: number, instruction: string) =>
       `En ${meters} metros, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
-    hazardSpoken: (category: string, meters: number) => `${category} adelante, ${meters} metros`,
     resume: (name: string) => `Reanudar indicaciones a ${name}`,
     destinationLabel: (name: string) => `A ${name}`,
   },

@@ -85,7 +85,8 @@ serve(async (request: Request): Promise<Response> => {
       firstSeen: row.firstSeen,
       lastSeen: row.lastSeen,
       aiVerified: row.aiVerified,
-      mine: row.mine
+      mine: row.mine,
+      lane: row.lane
     }));
     return jsonResponse(summaries);
   } catch (error) {

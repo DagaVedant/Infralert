@@ -60,6 +60,8 @@ export interface Hazard {
   status_note: string | null;
   ai_verified: boolean;
   title: string;
+  /** The lane at least 2 devices agree on (spec 30.1). Null when they do not. */
+  lane?: 'left' | 'middle' | 'right' | null;
   distance_m?: number;
   mine?: boolean;
   merge_history?: string;

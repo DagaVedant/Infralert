@@ -304,7 +304,7 @@ export function DriveScreen() {
     if (getSettings().spokenAlerts) {
       speechRef.current ??= new SpeechQueue();
       speechRef.current.say(
-        strings.drive.aheadSpoken(strings.category[hazard.category], spokenMeters(distanceM)),
+        strings.drive.aheadSpoken(strings.category[hazard.category], spokenMeters(distanceM), hazard.lane),
         'hazard',
       );
     }
@@ -911,7 +911,7 @@ export function DriveScreen() {
                     severityLabel(hazardAlert.hazard.severity),
                   )}
                   distance={formatDistance(hazardAlert.distanceM)}
-                  lane={strings.drive.unknownValue}
+                  lane={hazardAlert.hazard.lane ? strings.incident.lanes[hazardAlert.hazard.lane] : strings.drive.unknownValue}
                   distanceLabel={strings.drive.distanceLabel}
                   laneLabel={strings.drive.laneLabel}
                   expandLabel={strings.drive.showAlertDetails}

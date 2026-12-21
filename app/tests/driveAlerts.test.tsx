@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+// Alerts on the Drive screen for confirmed hazards that are close together.
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DriveScreen } from '../src/screens/DriveScreen';
+import { strings } from '../src/strings';
+
+const backend = vi.hoisted(() => ({ fetchHazards: vi.fn() }));
+vi.mock('../src/lib/backend', async (original) => ({
+  ...(await original<typeof import('../src/lib/backend')>()), backendConfigured: true, simulatedData: false, ...backend,
+}));
+vi.mock('../src/lib/vision/driveCamera', () => ({
+  startDriveCamera: vi.fn(async () => ({ stream: { getTracks: () => [] }, stop: vi.fn() })),
+  requestMotionAccess: vi.fn(async () => false),
+}));
+
+const spoken: string[] = [];
+let watcher: PositionCallback | null = null;
+const hazard = (id: string, lat: number, extra: object = {}) => ({
+  id, lat, lon: -75, category: 'pothole', status: 'confirmed', severity: 'high', heading: null, title: id, ...extra,
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  spoken.length = 0;
+  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn() } });
+  Object.defineProperty(navigator, 'geolocation', {
+    configurable: true,
+    value: { watchPosition: (ok: PositionCallback) => { watcher = ok; return 1; }, clearWatch: vi.fn() },
+  });
+  vi.stubGlobal('fetch', vi.fn(async () => new Response('{}')));
+  vi.stubGlobal('SpeechSynthesisUtterance', class {
+    onend: null | (() => void) = null;
+    constructor(public text: string) {}
+  });
+  Object.defineProperty(window, 'speechSynthesis', {
+    configurable: true,
+    value: {
+      speak: (u: { text: string; onend?: () => void }) => { spoken.push(u.text); queueMicrotask(() => u.onend?.()); },
+      cancel: () => undefined,
+    },
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+async function driveNorth() {
+  render(<MemoryRouter initialEntries={['/drive']}><DriveScreen /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: strings.drive.start }));
+  await screen.findByRole('button', { name: strings.drive.holdToStop }, { timeout: 4000 });
+  await act(async () => {
+    watcher?.({ coords: { latitude: 40, longitude: -75, speed: 11, heading: 0, accuracy: 5 } } as GeolocationPosition);
+  });
+}
+
+describe('hazard alerts while driving', () => {
+  it('names the lane when devices agree on one', async () => {
+    backend.fetchHazards.mockResolvedValue([hazard('1', 40.0005, { lane: 'right' })]);
+    await driveNorth();
+    expect(spoken).toEqual(['Pothole in the right lane, 60 meters']);
+    expect(screen.getByText(strings.incident.lanes.right)).toBeTruthy();
+  });
+});

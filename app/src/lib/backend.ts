@@ -102,6 +102,8 @@ type HazardSummary = {
   lastSeen: string;
   aiVerified: boolean;
   mine: boolean;
+  /** Only set when at least 2 devices agree (spec 30.1). */
+  lane?: Hazard['lane'];
 };
 
 type HazardDetailResponse = HazardSummary & {
@@ -142,6 +144,7 @@ function toHazard(row: HazardSummary, detail?: HazardDetailResponse): Hazard {
     ai_verified: row.aiVerified,
     title: `${row.category[0]?.toUpperCase()}${row.category.slice(1)} #${row.id}`,
     mine: row.mine,
+    lane: row.lane ?? null,
     merge_history: detail?.merges.length
       ? `Merged from ${detail.merges.length} nearby report${detail.merges.length === 1 ? '' : 's'}`
       : undefined,

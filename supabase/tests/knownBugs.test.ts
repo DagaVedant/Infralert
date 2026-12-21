@@ -65,7 +65,7 @@ describe("hazard list", () => {
     expect((await get("?since=yesterday")).status).toBe(400);
   });
 
-  bug("B3: sends each hazard's lane", async () => {
+  it("B3: sends each hazard's lane", async () => {
     const id = await addHazard({ status: "confirmed", lastSeenDaysAgo: 1, lane: "right" });
     const listed = await (http.rpc as RpcCall)("list_hazards", {}) as { id: number; lane: string }[];
     if (listed.find((row) => Number(row.id) === id)?.lane !== "right") throw new Error("setup: no lane in the database");

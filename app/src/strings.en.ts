@@ -155,7 +155,9 @@ export const en = {
     speed: 'speed',
     traceTitle: 'vertical acceleration, live',
     ahead: (category: string, distance: string) => `${category} ahead, ${distance}`,
-    aheadSpoken: (category: string, meters: number) => `${category} ahead, ${meters} meters`,
+    /** The lane is said only when the hazard has an agreed one (spec 30.1). */
+    aheadSpoken: (category: string, meters: number, lane?: 'left' | 'middle' | 'right' | null) =>
+      lane ? `${category} in the ${lane} lane, ${meters} meters` : `${category} ahead, ${meters} meters`,
     jolt: (shape: 'pothole' | 'bump' | 'spike'): string =>
                   shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
     imuSlowTitle: 'Motion sensor too slow',
@@ -812,7 +814,6 @@ export const en = {
     simulatedNote: 'Simulated drive for the demo. The position moves along the route at 40 km/h.',
     inDistance: (meters: number, instruction: string) =>
       `In ${meters} meters, ${instruction.charAt(0).toLowerCase()}${instruction.slice(1)}`,
-    hazardSpoken: (category: string, meters: number) => `${category} ahead, ${meters} meters`,
     resume: (name: string) => `Resume directions to ${name}`,
     destinationLabel: (name: string) => `To ${name}`,
   },

@@ -397,7 +397,8 @@ export function NavigateScreen() {
         vehicle,
       );
       for (const alert of alerts) {
-        say(t.hazardSpoken(strings.category[alert.hazard.category], spokenMeters(alert.distanceM)), 'hazard');
+        const { category, lane } = alert.hazard;
+        say(strings.drive.aheadSpoken(strings.category[category], spokenMeters(alert.distanceM), lane), 'hazard');
       }
     },
     [reroute, say, stopTracking, vehicle],
