@@ -297,8 +297,6 @@ export function MapScreen() {
     <div className="screen map-screen">
       <div ref={mapRef} className="map-canvas" role="application" aria-label={strings.map.interactiveMap} />
 
-      {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
-
       <div className="map-overlay">
         {!mapFailed ? (
           <form className="map-search" role="search" onSubmit={(event) => void search(event)}>
@@ -428,6 +426,8 @@ export function MapScreen() {
             </div>
           </div>
         ) : null}
+
+        {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
       </div>
 
       <div className="map-sheet">
