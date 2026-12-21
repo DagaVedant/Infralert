@@ -69,7 +69,7 @@ function visibleRoads(map: maplibregl.Map): [number, number][][] {
     );
 }
 
-function crowdCenter(items: { lat: number; lon: number }[]): [number, number] {
+export function crowdCenter(items: { lat: number; lon: number }[]): [number, number] {
   if (items.length === 0) return [ORIGIN.lon, ORIGIN.lat];
   const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1]!;
   return [middle(items.map((h) => h.lon)), middle(items.map((h) => h.lat))];
