@@ -628,7 +628,9 @@ export function SettingsScreen() {
                   if (!backendConfigured) {
                     clearLocalDriveData().then(() => {
                       setVehicle(getVehicleType());
-                      setDeleteError(strings.common.backendUnavailableBody);
+                      // everything there is lives on this phone, so nothing is left to delete
+                      setConfirmDelete(false);
+                      setToast(strings.settings.deleteSuccess);
                     }).catch((error: unknown) => {
                       setDeleteError(error instanceof Error ? error.message : strings.settings.deleteError);
                     }).finally(() => setDeleting(false));
