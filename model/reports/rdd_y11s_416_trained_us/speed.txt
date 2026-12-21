@@ -1,0 +1,1 @@
+Speed: 0.5ms preprocess, 18.2ms inference, 0.0ms loss, 0.6ms postprocess per image
