@@ -1116,6 +1116,30 @@ button.row:hover {
   margin: var(--s2) 0 var(--s4);
 }
 
+/* sideways, the camera takes the left half and everything else the right half */
+@media (orientation: landscape) and (max-height: 480px) {
+  .app-column:has(:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused)) {
+    max-width: none;
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-body {
+    padding-left: calc(50% + 20px);
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-view {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    margin: 0;
+  }
+
+  :is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused) .drive-notices {
+    position: static;
+  }
+}
+
 .hazard-zone {
   position: absolute;
   top: var(--s3);
