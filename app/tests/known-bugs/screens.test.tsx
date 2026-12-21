@@ -31,7 +31,7 @@ describe('buttons that do nothing', () => {
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: /layers/i }))).toBe(true);
   });
 
-  bug('U3: Trip review: Share', async () => {
+  it('U3: Trip review: Share', async () => {
     const { strings } = await open('/trip/demo/review');
     expect(await pressingDoesSomething(await screen.findByRole('button', { name: strings.tripReview.share }))).toBe(true);
   });

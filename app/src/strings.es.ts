@@ -587,6 +587,8 @@ export const es: Strings = {
     roadShareError: 'No se pudo compartir la suavidad de la vía. Inténtalo cuando tengas conexión.',
     roadPrivacy: 'Solo sale de este teléfono una fila por celda del mapa, con distancia, número de eventos y número de golpes fuertes. Sin ruta, tiempos ni datos de movimiento.',
     share: 'Compartir viaje',
+    shareCopied: 'Resumen del viaje copiado. Pégalo para compartirlo.',
+    shareFailed: 'No se pudo compartir ni copiar el resumen del viaje.',
     subtitle: (events: number, minutes: number) => `${events} evento${events === 1 ? '' : 's'}, ${minutes} min`,
     playerLabel: 'Reproductor de clips de eventos',
     motionTrace: 'Traza de movimiento de este evento',

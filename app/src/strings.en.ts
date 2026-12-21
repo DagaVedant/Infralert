@@ -583,6 +583,8 @@ export const en = {
     roadShareError: 'Road smoothness could not be shared. Try again when you are online.',
     roadPrivacy: 'Only distance and hit counts per map cell leave this phone.',
     share: 'Share trip',
+    shareCopied: 'Trip summary copied. Paste it to share.',
+    shareFailed: 'The trip summary could not be shared or copied.',
     subtitle: (events: number, minutes: number) =>
       `${events} event${events === 1 ? '' : 's'}, ${minutes} min`,
     playerLabel: 'Event clip player',

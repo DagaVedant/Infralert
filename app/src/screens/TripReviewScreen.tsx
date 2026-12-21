@@ -15,6 +15,7 @@ import type { EventShape, Trip, TripEvent } from '../data/types';
 import { isEmpty, isError, isLoading, isOffline, isLive, useDemoState } from '../lib/demoState';
 import { getLocalTrip } from '../lib/localDriveTrips';
 import { backendConfigured, simulatedData } from '../lib/backend';
+import { shareSummary, type ShareResult } from '../lib/hazardShare';
 import { deletePhoto } from '../lib/hazardPhotos';
 import { buildIngestBody, uploadRoadSegments, uploadTrip } from '../lib/tripUpload';
 import { ingestPasses } from '../lib/passes';
@@ -105,6 +106,7 @@ export function TripReviewScreen() {
   const [queuedUpload, setQueuedUpload] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [roadState, setRoadState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [shareResult, setShareResult] = useState<ShareResult | null>(null);
   const [storedClip, setStoredClip] = useState<Blob | null>(null);
   const [clipError, setClipError] = useState<string | null>(null);
   const [deletingClip, setDeletingClip] = useState(false);
@@ -296,7 +298,15 @@ export function TripReviewScreen() {
       <AppBar
         showBack
         trailing={
-          <button type="button" className="icon-btn" aria-label={strings.tripReview.share}>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={strings.tripReview.share}
+            onClick={() => {
+              const text = `${strings.tripReview.title}. ${strings.tripReview.subtitle(events.length, minutes)}`;
+              void shareSummary(strings.tripReview.title, text).then(setShareResult);
+            }}
+          >
             <Icon name="share" />
           </button>
         }
@@ -306,6 +316,12 @@ export function TripReviewScreen() {
           <Banner variant="offline">
             <strong>{strings.tripReview.offlineTitle}</strong>
             <div>{strings.tripReview.offlineBody}</div>
+          </Banner>
+        ) : null}
+
+        {shareResult === 'copied' || shareResult === 'failed' ? (
+          <Banner variant={shareResult === 'copied' ? 'info' : 'error'}>
+            {shareResult === 'copied' ? strings.tripReview.shareCopied : strings.tripReview.shareFailed}
           </Banner>
         ) : null}
 
