@@ -90,7 +90,7 @@ describe("housekeeping", () => {
 
 describe("limits", () => {
   // a 301 to 500 event trip passes validation and then always gets "too many requests"
-  bug("B13: the largest allowed trip fits inside the hourly limit", () => {
+  it("B13: the largest allowed trip fits inside the hourly limit", () => {
     expect(PARAMS.eventBatchMax).toBeLessThanOrEqual(PARAMS.limits.eventsPerHour);
   });
 

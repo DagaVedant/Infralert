@@ -1,10 +1,11 @@
 import type { PhotoMeta } from '../../../packages/core/api.ts';
 import type { Trip, TripEvent, VehicleType } from '../data/types';
+import { PARAMS } from '../../../packages/core/params.ts';
 import { backendConfigured, submitRoadSegments, submitTrip, type IngestResult } from './backend';
 import { getPhoto, uploadPhotos } from './hazardPhotos';
 import { ingestPasses, type IngestPassBody } from './passes';
 import { isConnectionError } from './reportQueue';
-import { isRefused } from './requestError';
+import { isRefused, RequestError } from './requestError';
 import { tripSegmentCells } from './roadSegments';
 import { getSettings } from './settings';
 import { VEHICLE_PROFILES } from './vehicleProfile';
@@ -210,26 +211,40 @@ async function sendTrip(body: IngestBody): Promise<IngestResult> {
   return result;
 }
 
+/** Splits a long trip into requests the server accepts. The passes go with the first one. */
+export function splitBody(body: IngestBody): IngestBody[] {
+  const parts: IngestBody[] = [];
+  for (let i = 0; i === 0 || i < body.events.length; i += PARAMS.eventBatchMax) {
+    parts.push({ ...body, events: body.events.slice(i, i + PARAMS.eventBatchMax), passes: i === 0 ? body.passes : [] });
+  }
+  return parts;
+}
+
+/** Keeps these requests for later, in place of anything older from the same trip. */
+function queueTrip(parts: IngestBody[]): UploadOutcome {
+  writeOutbox([...readOutbox().filter((b) => b.trip.id !== parts[0]!.trip.id), ...parts]);
+  return { status: 'queued' };
+}
+
 export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
 
 /** Sends now when possible; otherwise keeps the body and sends it when back online. */
 export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {
   if (tripBody.events.length === 0 && tripBody.passes.length === 0) return { status: 'sent', accepted: 0 };
-  const body = await withPhotos(tripBody);
-  if (!backendConfigured || !navigator.onLine) {
-    writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
-    return { status: 'queued' };
-  }
-  try {
-    const result = await sendTrip(body);
-    return { status: 'sent', accepted: result.accepted };
-  } catch (error) {
-    if (isConnectionError(error)) {
-      writeOutbox([...readOutbox().filter((b) => b.trip.id !== body.trip.id), body]);
-      return { status: 'queued' };
+  const parts = splitBody(await withPhotos(tripBody));
+  if (!backendConfigured || !navigator.onLine) return queueTrip(parts);
+  let accepted = 0;
+  for (let i = 0; i < parts.length; i += 1) {
+    try {
+      accepted += (await sendTrip(parts[i]!)).accepted;
+    } catch (error) {
+      // a long trip can use up the hourly limit, and the rest goes later
+      const busy = error instanceof RequestError && error.status === 429;
+      if (isConnectionError(error) || busy) return queueTrip(parts.slice(i));
+      throw error;
     }
-    throw error;
   }
+  return { status: 'sent', accepted };
 }
 
 let flushing = false;

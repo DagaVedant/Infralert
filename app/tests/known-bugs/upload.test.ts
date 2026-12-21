@@ -99,6 +99,22 @@ describe('offline trips', () => {
   });
 });
 
+describe('long trips', () => {
+  it('sends 700 events in parts and keeps what the hourly limit refused', async () => {
+    const body = bodyFor('long');
+    body.events = Array.from({ length: 700 }, () => body.events[0]!);
+    backend.submitTrip
+      .mockResolvedValueOnce({ accepted: 300 })
+      .mockRejectedValueOnce(new RequestError('rate limit exceeded', 429));
+    expect(await uploadTrip(body)).toEqual({ status: 'queued' });
+    expect(backend.submitTrip.mock.calls[0]![0].events).toHaveLength(300);
+    expect(pendingTripUploads()).toBe(2);
+    await flushTripOutbox();
+    expect(pendingTripUploads()).toBe(0);
+    expect(backend.submitTrip.mock.calls.at(-1)![0].events).toHaveLength(100);
+  });
+});
+
 describe('offline reports', () => {
   it('B12: does not bring reports back when the data is deleted during a send', async () => {
     enqueueReport(report('private note'));
