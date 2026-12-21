@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { hazardBadgeSvg } from '../components/hazardIcons';
 import { hazards } from '../data/mock';
 import { strings } from '../strings';
-import { activeFilterCount, filterHazards, getHazardFilters, NO_FILTERS, saveHazardFilters, TYPE_CHIPS } from './hazardFilters';
+import { activeFilterCount, filterHazards, getHazardFilters, NO_FILTERS, RECENCY_CHIPS, saveHazardFilters, SEVERITY_CHIPS, STATUS_CHIPS, TYPE_CHIPS } from './hazardFilters';
 import { byDistance, minutesAgo, withDistances } from './useHazards';
 
 describe('hazard filters', () => {
@@ -16,6 +16,12 @@ describe('hazard filters', () => {
 
   it('has a chip for every hazard type', () => {
     expect(TYPE_CHIPS.map(([, value]) => value).sort()).toEqual(['all', ...Object.keys(strings.category)].sort());
+  });
+
+  it('names the choice that shows everything after what it does', () => {
+    const all = [TYPE_CHIPS, SEVERITY_CHIPS, STATUS_CHIPS, RECENCY_CHIPS].map(([first]) => first![2]);
+    const headings = [strings.list.filterCategory, strings.list.filterSeverity, strings.list.filterStatus, strings.list.filterRecency];
+    expect(all.filter((text) => headings.includes(text))).toEqual([]);
   });
 
   it('drops hazards not seen within the recency window', () => {

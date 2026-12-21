@@ -22,7 +22,7 @@ const DAY_MS = 86_400_000;
 type FilterChip = readonly [keyof HazardFilters, string, string];
 
 export const TYPE_CHIPS: readonly FilterChip[] = [
-  ['category', 'all', strings.list.filterCategory],
+  ['category', 'all', strings.list.allTypes],
   ['category', 'pothole', strings.category.pothole],
   ['category', 'crack', strings.category.crack],
   ['category', 'debris', strings.category.debris],
@@ -32,21 +32,21 @@ export const TYPE_CHIPS: readonly FilterChip[] = [
 ];
 
 export const SEVERITY_CHIPS: readonly FilterChip[] = [
-  ['severity', 'all', strings.list.filterSeverity],
+  ['severity', 'all', strings.list.allSeverities],
   ['severity', 'high', strings.severity.high],
   ['severity', 'medium', strings.severity.medium],
   ['severity', 'low', strings.severity.low],
 ];
 
 export const STATUS_CHIPS: readonly FilterChip[] = [
-  ['status', 'all', strings.list.filterStatus],
+  ['status', 'all', strings.list.allStatuses],
   ['status', 'confirmed', strings.status.confirmed],
   ['status', 'possibly_fixed', strings.status.possibly_fixed],
   ['status', 'candidate', strings.status.candidate],
 ];
 
 export const RECENCY_CHIPS: readonly FilterChip[] = [
-  ['recency', 'all', strings.list.filterRecency],
+  ['recency', 'all', strings.list.allDates],
   ['recency', '7d', strings.list.days(7)],
   ['recency', '30d', strings.list.days(30)],
 ];
