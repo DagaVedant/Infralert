@@ -8,8 +8,13 @@ beforeEach(() => localStorage.clear());
 describe('settings', () => {
   it('starts from the defaults and keeps changes', () => {
     expect(getSettings()).toEqual(DEFAULT_SETTINGS);
-    saveSettings({ spokenAlerts: false, distanceUnit: 'imperial' });
-    expect(getSettings()).toMatchObject({ spokenAlerts: false, distanceUnit: 'imperial' });
+    saveSettings({ spokenAlerts: false, distanceUnit: 'imperial', pocketMode: true });
+    expect(getSettings()).toMatchObject({ spokenAlerts: false, distanceUnit: 'imperial', pocketMode: true });
+  });
+
+  it('ignores malformed pocket mode values when loading settings', () => {
+    localStorage.setItem('infralert.settings', JSON.stringify({ pocketMode: 'yes' }));
+    expect(getSettings().pocketMode).toBe(false);
   });
 
   it('clamps numbers and ignores bad values', () => {

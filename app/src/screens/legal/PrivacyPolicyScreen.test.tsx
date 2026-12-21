@@ -26,6 +26,8 @@ describe('privacy policy disclosures', () => {
     expect(text).toMatch(/not a face or license-plate detector/);
     expect(text).toMatch(/No photo is saved when the sharp area would cover more than half the frame/);
     expect(text).toMatch(/Share hazard photos in Settings is off unless you turn it on/);
+    expect(text).toMatch(/Pocket mode does not request the camera during a drive/);
+    expect(text).toMatch(/Pocket mode events have no camera model guess/);
     expect(text).toMatch(/The report screen does not collect photos/);
     expect(text).toMatch(/does not upload report photos/);
     expect(text).toMatch(/Event clips stay on this phone and are not uploaded/);

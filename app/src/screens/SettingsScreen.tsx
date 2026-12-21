@@ -249,6 +249,17 @@ export function SettingsScreen() {
             }
           />
           <Row
+            title={strings.settings.pocketMode}
+            subtitle={strings.settings.pocketModeDescription}
+            trailing={
+              <Toggle
+                label={strings.settings.pocketMode}
+                checked={settings.pocketMode}
+                onChange={(pocketMode) => updateSettings({ pocketMode })}
+              />
+            }
+          />
+          <Row
             title={strings.settings.distanceUnit}
             trailing={
               <Segmented

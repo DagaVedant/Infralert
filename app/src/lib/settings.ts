@@ -19,6 +19,8 @@ export type AppSettings = {
   replayCapMb: number;
   /** send a photo with each camera detection, blurred outside the hazard on this phone (issue #6) */
   sharePhotos: boolean;
+  /** Skip requesting the camera during a drive; motion and location still operate independently. */
+  pocketMode: boolean;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   cameraFovDeg: 60,
   replayCapMb: 200,
   sharePhotos: false,
+  pocketMode: false,
 };
 
 export const SETTING_LIMITS = {
@@ -47,6 +50,7 @@ function sanitize(raw: Partial<AppSettings>): AppSettings {
   const s = { ...DEFAULT_SETTINGS };
   if (typeof raw.spokenAlerts === 'boolean') s.spokenAlerts = raw.spokenAlerts;
   if (typeof raw.sharePhotos === 'boolean') s.sharePhotos = raw.sharePhotos;
+  if (typeof raw.pocketMode === 'boolean') s.pocketMode = raw.pocketMode;
   if (raw.distanceUnit === 'metric' || raw.distanceUnit === 'imperial') s.distanceUnit = raw.distanceUnit;
   if (raw.language === 'en' || raw.language === 'es') s.language = raw.language;
   if (typeof raw.mountHeightCm === 'number' && Number.isFinite(raw.mountHeightCm)) {

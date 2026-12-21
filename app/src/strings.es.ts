@@ -132,6 +132,9 @@ export const es: Strings = {
     readyBody: 'Empieza solo con el vehículo detenido.',
     start: 'Iniciar viaje',
     camera: 'Cámara',
+    cameraOffPocket: 'Desactivada — modo bolsillo',
+    pocketModeNotice:
+      'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor; las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',
     motionSensors: 'Sensores de movimiento',
     location: 'Ubicación',
     mountCheck: 'Revisión del soporte',
@@ -165,6 +168,7 @@ export const es: Strings = {
       shape === 'pothole' ? 'Bache registrado' : shape === 'bump' ? 'Resalto registrado' : 'Golpe fuerte registrado',
     imuSlowTitle: 'Sensor de movimiento demasiado lento',
     imuSlowBody: 'Solo cámara en este viaje. El sensor de movimiento envía menos de 30 lecturas por segundo.',
+    imuSlowPocketBody: 'La detección de impactos no está disponible. Las lecturas de movimiento son demasiado lentas y la cámara está apagada en el modo bolsillo.',
     aheadConfirmedBy: (trips: number) =>
       `, confirmado por ${trips} viaje${trips === 1 ? '' : 's'}`,
     holdToStop: 'Mantén para detener',
@@ -180,7 +184,8 @@ export const es: Strings = {
     errorTitle: 'La cámara no pudo iniciarse',
     errorBody: 'Revisa el permiso de la cámara o inténtalo de nuevo si falló el modelo o la grabación.',
     sensorNoticeTitle: 'Sensores opcionales no disponibles',
-    sensorNoticeBody: (names: string) => `${names} no disponible. El modo conducción sigue funcionando sin ellos.`,
+    sensorNoticeBody: (names: string) =>
+      `${names} no disponibles. El viaje puede continuar, pero algunas funciones podrían no estar disponibles.`,
     sensorMotion: 'Sensores de movimiento',
     sensorLocation: 'Ubicación',
     sensorMotionAndLocation: 'Sensores de movimiento y ubicación',
@@ -289,6 +294,9 @@ export const es: Strings = {
     groupDeveloper: 'Desarrollo',
     groupAbout: 'Acerca de',
     camera: 'Cámara',
+    pocketMode: 'Modo bolsillo (cámara apagada)',
+    pocketModeDescription:
+      'Omite el acceso a la cámara durante el viaje. El movimiento y la ubicación podrían no estar disponibles; el consumo de batería varía según el teléfono.',
     motion: 'Movimiento',
     location: 'Ubicación',
     wakeLock: 'Bloqueo de pantalla',

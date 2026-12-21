@@ -130,6 +130,9 @@ export const en = {
     readyBody: 'Start only while the vehicle is stopped.',
     start: 'Start drive',
     camera: 'Camera',
+    cameraOffPocket: 'Off — Pocket mode',
+    pocketModeNotice:
+      'Pocket mode does not request the camera. Motion-based hits require motion sensor access; alerts are road-level and the lane is unknown. This drive does not record camera photos or clips.',
     motionSensors: 'Motion sensors',
     location: 'Location',
     mountCheck: 'Mount check',
@@ -163,6 +166,7 @@ export const en = {
                   shape === 'pothole' ? 'Pothole logged' : shape === 'bump' ? 'Bump logged' : 'Sharp hit logged',
     imuSlowTitle: 'Motion sensor too slow',
     imuSlowBody: 'Camera only for this trip. The motion sensor sends fewer than 30 readings a second.',
+    imuSlowPocketBody: 'Hit detection is unavailable. Motion readings are too slow and the camera is off in Pocket mode.',
     aheadConfirmedBy: (trips: number) =>
       `, confirmed by ${trips} trip${trips === 1 ? '' : 's'}`,
     holdToStop: 'Hold to stop',
@@ -179,7 +183,7 @@ export const en = {
     errorBody: 'Check camera permission, or try again if the model or recording failed.',
     sensorNoticeTitle: 'Optional sensors unavailable',
     sensorNoticeBody: (names: string) =>
-      `${names} unavailable. Drive mode still works without them.`,
+      `${names} unavailable. The drive can continue, but features that need them may be unavailable.`,
     sensorMotion: 'Motion sensors',
     sensorLocation: 'Location',
     sensorMotionAndLocation: 'Motion sensors and location',
@@ -288,6 +292,9 @@ export const en = {
     groupDeveloper: 'Developer',
     groupAbout: 'About',
     camera: 'Camera',
+    pocketMode: 'Pocket mode (camera off)',
+    pocketModeDescription:
+      'Skips camera access during a drive. Motion and location may be unavailable; battery use varies by phone.',
     motion: 'Motion',
     location: 'Location',
     wakeLock: 'Wake lock',
