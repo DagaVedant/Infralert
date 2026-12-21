@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { Dialog } from '../components/Dialog';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { HazardGlyph } from '../components/HazardGlyph';
@@ -424,7 +425,7 @@ export function ModeratorScreen() {
       </div>
 
       {confirm ? (
-        <div className="moderator-sheet" role="dialog" aria-modal="true" aria-labelledby="moderator-confirm-title">
+        <Dialog className="moderator-sheet" labelledBy="moderator-confirm-title" onClose={() => { if (!pendingAction) setConfirm(null); }}>
           <div className="moderator-sheet__panel">
             <h2 id="moderator-confirm-title" className="moderator-sheet__title">
               {confirm.type === 'delete_zone'
@@ -474,7 +475,7 @@ export function ModeratorScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

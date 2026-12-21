@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { Banner } from '../components/Banner';
 import { Button } from '../components/Button';
+import { Dialog } from '../components/Dialog';
 import { EmptyState } from '../components/EmptyState';
 import { Group } from '../components/Group';
 import { Icon } from '../components/Icon';
@@ -503,11 +504,10 @@ export function SettingsScreen() {
       </div>
 
       {vehicleOpen ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-vehicle-title"
+          labelledBy="settings-vehicle-title"
+          onClose={() => setVehicleOpen(false)}
         >
           <div className="settings-sheet__panel">
             <h2 id="settings-vehicle-title" className="settings-sheet__title">
@@ -534,15 +534,14 @@ export function SettingsScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
 
       {signInOpen ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-signin-title"
+          labelledBy="settings-signin-title"
+          onClose={() => setSignInOpen(false)}
         >
           <form
             className="settings-sheet__panel"
@@ -604,15 +603,14 @@ export function SettingsScreen() {
               </Button>
             </div>
           </form>
-        </div>
+        </Dialog>
       ) : null}
 
       {confirmDelete ? (
-        <div
+        <Dialog
           className="settings-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-delete-title"
+          labelledBy="settings-delete-title"
+          onClose={() => setConfirmDelete(false)}
         >
           <div className="settings-sheet__panel">
             <h2 id="settings-delete-title" className="settings-sheet__title">
@@ -654,7 +652,7 @@ export function SettingsScreen() {
               </Button>
             </div>
           </div>
-        </div>
+        </Dialog>
       ) : null}
     </div>
   );

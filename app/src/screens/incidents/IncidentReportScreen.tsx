@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { AppBar } from '../../components/AppBar';
 import { Banner } from '../../components/Banner';
 import { Button } from '../../components/Button';
+import { Dialog } from '../../components/Dialog';
 import { EmptyState } from '../../components/EmptyState';
 import { Group } from '../../components/Group';
 import { Row } from '../../components/Row';
@@ -128,7 +129,12 @@ export function IncidentReportScreen() {
             {s.print}
           </Button>
           {confirmDelete ? (
-            <div className="incident-confirm" role="alertdialog" aria-label={s.deleteConfirm}>
+            <Dialog
+              className="incident-confirm"
+              role="alertdialog"
+              label={s.deleteConfirm}
+              onClose={() => setConfirmDelete(false)}
+            >
               <p>{s.deleteConfirm}</p>
               <Button
                 variant="destructive"
@@ -142,7 +148,7 @@ export function IncidentReportScreen() {
               <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
                 {s.deleteNo}
               </Button>
-            </div>
+            </Dialog>
           ) : (
             <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
               {s.delete}

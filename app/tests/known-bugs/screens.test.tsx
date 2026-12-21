@@ -89,13 +89,13 @@ describe('Settings dialogs', () => {
     return { dialog: await screen.findByRole('dialog'), strings };
   }
 
-  bug('U20: Escape closes the delete dialog', async () => {
+  it('U20: Escape closes the delete dialog', async () => {
     const { dialog } = await openDeleteDialog();
     fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), { timeout: 300 });
   });
 
-  bug('U20: focus moves into the delete dialog', async () => {
+  it('U20: focus moves into the delete dialog', async () => {
     const { dialog } = await openDeleteDialog();
     await act(() => wait(50));
     expect(dialog.contains(document.activeElement)).toBe(true);
