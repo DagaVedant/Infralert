@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe('hazard alerts', () => {
   // debris, signals and animals never have a severity, so the phone never warns about them
-  bug('B5: warns about a confirmed hazard of unknown severity, as the shared rule says', () => {
+  it('B5: warns about a confirmed hazard of unknown severity, as the shared rule says', () => {
     expect(alertsVehicle(null, 'sedan')).toBe(true);
     expect(shouldAlert(null, 'sedan')).toBe(true);
   });

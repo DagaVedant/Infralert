@@ -1,3 +1,4 @@
+import { alertsVehicle } from '../../../packages/core/severity.ts';
 import type { Severity, VehicleType } from '../data/types';
 
 export type { VehicleType };
@@ -34,8 +35,6 @@ export const DEFAULT_VEHICLE: VehicleType = 'sedan';
 /** Same thresholds as the detector (spec 8.1): >= 0.8 medium, >= 1.5 high. */
 export const SEVERITY_MEDIUM = 0.8;
 export const SEVERITY_HIGH = 1.5;
-
-const SEVERITY_RANK: Record<Severity, number> = { low: 0, medium: 1, high: 2 };
 
 const STORAGE_KEY = 'infralert.vehicle.type';
 /** Fired after the vehicle type changes, so a signed-in account can sync it (issue #9). */
@@ -88,8 +87,7 @@ export function severityForScore(score: number): Severity {
 
 /** Whether a hazard of this common severity should alert this driver. */
 export function shouldAlert(hazardSeverity: Severity | null, viewer: VehicleType): boolean {
-  if (hazardSeverity === null) return false;
-  return SEVERITY_RANK[hazardSeverity] >= SEVERITY_RANK[VEHICLE_PROFILES[viewer].alertsFrom];
+  return alertsVehicle(hazardSeverity, viewer);
 }
 
 /** Whether a hit of this peak (g over 1 g) is hard enough for an incident report. */

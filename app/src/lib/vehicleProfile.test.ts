@@ -38,7 +38,8 @@ describe('vehicle profile', () => {
     expect(shouldAlert('medium', 'truck')).toBe(false);
     expect(shouldAlert('high', 'truck')).toBe(true);
     expect(shouldAlert('low', 'sedan')).toBe(false);
-    expect(shouldAlert(null, 'motorcycle')).toBe(false);
+    // debris, signals and animals have no severity, but they are confirmed
+    expect(shouldAlert(null, 'truck')).toBe(true);
   });
 
   it('uses each vehicle report threshold', () => {
