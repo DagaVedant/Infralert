@@ -1,0 +1,42 @@
+{
+  "data": "simulated",
+  "simulated": true,
+  "horizon_days": 180,
+  "n_total": 2000,
+  "seed": 1,
+  "n_train": 1400,
+  "n_test": 600,
+  "positive_rate_test": 0.435,
+  "coef_standardized": {
+    "age_days": 1.019778346228551,
+    "log_daily_traffic": 0.5481440227541582,
+    "freeze_thaw_cycles": 0.8769824819362281
+  },
+  "bias": -0.31853843098624557,
+  "auc_model": 0.8152329931396151,
+  "auc_age_only": 0.7357904135444568,
+  "top20_precision": 0.8166666666666667,
+  "top20_base_rate": 0.435,
+  "top5": [
+    {
+      "id": "sim-01532",
+      "p_worsen": 0.9595
+    },
+    {
+      "id": "sim-01525",
+      "p_worsen": 0.9458
+    },
+    {
+      "id": "sim-01695",
+      "p_worsen": 0.9443
+    },
+    {
+      "id": "sim-01681",
+      "p_worsen": 0.9419
+    },
+    {
+      "id": "sim-01913",
+      "p_worsen": 0.9406
+    }
+  ]
+}
