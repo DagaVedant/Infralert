@@ -82,12 +82,12 @@ describe("hazard list", () => {
 });
 
 describe("housekeeping", () => {
-  // It counts from the last hit, so a hazard with no hit for 14 days skips the possibly-fixed stage.
-  bug("B14: a hazard marked possibly fixed just now is not archived straight away", async () => {
+  // Decided in issue #126 (spec 11.6): the 14 days count from the last hit, not from the status change.
+  it("B14: a possibly fixed hazard with no hit for 14 days is archived at the next run", async () => {
     const id = await addHazard({ status: "possibly_fixed", lastSeenDaysAgo: 20 });
     await (http.rpc as RpcCall)("housekeeping", {});
     const row = await db.query<{ status: string }>("select status from public.hazards where id = $1", [id]);
-    expect(row.rows[0].status).toBe("possibly_fixed");
+    expect(row.rows[0].status).toBe("archived");
   });
 });
 
