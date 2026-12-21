@@ -5,7 +5,8 @@ import {
   nearestAttachableHazard,
   type ClusterHazard,
 } from '../../../../packages/core/cluster.ts';
-import { dtwSimilarity } from '../../../../packages/core/dtw.ts';
+import { distanceWindow, dtwSimilarity } from '../../../../packages/core/dtw.ts';
+import { cameraAgrees } from '../../../../packages/core/hazard.ts';
 import { PARAMS } from '../../../../packages/core/params.ts';
 import { calculateScore } from '../../../../packages/core/score.ts';
 
@@ -31,8 +32,8 @@ export type SimEvent = {
   shape: SimShape | null;
   severityScore: number | null;
   window: number[] | null;
-  modelClass: SimCategory | null;
   speedKmh: number;
+  modelClass: SimCategory | null;
   modelConf: number | null;
 };
 
@@ -141,13 +142,18 @@ export class CrowdStore {
       shape = cameraPasses.length ? seen.length / cameraPasses.length : 0;
     }
 
-    const model = Math.max(0, ...events.map((e) => (e.modelClass === hazard.category ? e.modelConf ?? 0 : 0)));
+    // every simulated car has its camera on
+    const detections = events.filter((e) => e.modelClass === hazard.category && (e.modelConf ?? 0) >= MODEL_GATE);
+    const agrees = hazard.category === 'pothole'
+      ? cameraAgrees(detections, [...events, ...this.passes.filter((p) => p.hazardId === hazard.id)])
+      : detections.length > 0;
+    const model = agrees ? Math.max(...detections.map((e) => e.modelConf!)) : 0;
     const result = calculateScore({
       model,
       weightedTrips,
       shape,
       newestHitAgeMs: nowMs - hazard.lastSeenMs,
-      hasClassDetection: events.some((e) => e.modelClass === hazard.category && (e.modelConf ?? 0) >= MODEL_GATE),
+      hasClassDetection: agrees,
       distinctDevices: hazard.devices,
       potholeShapeDevices,
       category: hazard.category,

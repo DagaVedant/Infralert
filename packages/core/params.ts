@@ -32,6 +32,9 @@ export const PARAMS = {
   youngDeviceAgeMs: 24 * 60 * 60 * 1000,
   confirmationScore: 0.7,
   modelConfidenceGate: 0.4,
+  // with these, a camera fooled on 5% of passes confirms under 5% of spots in 20 trips
+  cameraMinDevices: 3,
+  cameraMinShare: 0.2,
   scoreWeights: {
     model: 0.4,
     crowd: 0.25,

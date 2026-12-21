@@ -75,6 +75,20 @@ export function isQualifyingHit(event: EvidenceEvent, category: HazardCategory):
   return false;
 }
 
+type TripRef = { deviceId: string | number; tripId: string };
+
+/**
+ * Issue #179: one detection must not pass the camera gate for good. The camera has to
+ * agree on enough devices, and on a minimum share of the trips that had it on.
+ */
+export function cameraAgrees(detections: readonly TripRef[], cameraTrips: readonly TripRef[]): boolean {
+  const key = (trip: TripRef) => `${trip.deviceId}\u0000${trip.tripId}`;
+  const agreed = new Set(detections.map(key));
+  const all = new Set([...cameraTrips, ...detections].map(key));
+  return new Set(detections.map((d) => d.deviceId)).size >= PARAMS.cameraMinDevices &&
+    agreed.size / all.size >= PARAMS.cameraMinShare;
+}
+
 /** Half weight in T: camera-only, manual, low GPS accuracy, or a device under 24 h old. */
 function hitWeight(event: EvidenceEvent, nowMs: number): number {
   const young = nowMs - event.deviceCreatedAtMs < PARAMS.youngDeviceAgeMs;
@@ -141,11 +155,18 @@ export function summarizeHazard(
     (event.kind === "paired" || event.kind === "imu") && event.shape === "pothole");
   const potholeShapeDevices = new Set(potholeShaped.map((event) => event.deviceId)).size;
 
-  // Model term: highest detection confidence of this hazard's class, any age.
-  const classDetections = evidence.events.filter((event) => event.modelClass === category);
-  const model = Math.max(0, ...classDetections.map((event) => event.modelConf ?? 0));
-  const hasClassDetection = classDetections.some((event) =>
-    (event.modelConf ?? 0) >= PARAMS.modelConfidenceGate);
+  // Model term: highest recent detection confidence of this hazard's class. A pothole
+  // also needs the camera to agree often enough; a crack's shape term already measures that.
+  const detections = recent.filter((event) =>
+    event.modelClass === category && (event.modelConf ?? 0) >= PARAMS.modelConfidenceGate);
+  const cameraTrips = [
+    ...recent.filter((event) => event.cameraActive),
+    ...evidence.passes.filter((pass) => pass.cameraActive && pass.passedAtMs >= windowStart)
+  ];
+  const hasClassDetection = category === "pothole"
+    ? cameraAgrees(detections, cameraTrips)
+    : detections.length > 0;
+  const model = hasClassDetection ? Math.max(...detections.map((event) => event.modelConf!)) : 0;
 
   let shape = 0;
   if (category === "pothole") {

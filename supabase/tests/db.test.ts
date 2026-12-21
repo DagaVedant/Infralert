@@ -113,12 +113,13 @@ function pass(hazardId: number, hit: boolean) {
   return { hazardId, passedAt: new Date().toISOString(), hit, imuActive: true, cameraActive: true };
 }
 
-// Two phones each hit the same pothole with camera and IMU: the usual way a
-// hazard gets confirmed.
+// Three phones each hit the same pothole with camera and IMU: the usual way a
+// hazard gets confirmed (the camera must agree on three devices, #179).
 async function confirmedPothole(a: string, b: string) {
   const first = await upload(a, [event({ lane: "right" })]);
   const id = first.results[0].hazardId!;
   await upload(b, [event({ northM: 3, lane: "right" })]);
+  await upload(await createDevice(db, randomUUID()), [event({ northM: 1 })]);
   expect((await hazard(id)).status).toBe("confirmed");
   return id;
 }
@@ -194,7 +195,7 @@ beforeEach(async () => {
 }, 60_000);
 
 describe("ingest and clustering (#25)", () => {
-  it("creates a candidate, then a second device's hit joins it and confirms it", async () => {
+  it("creates a candidate, joins later hits to it and confirms on the third device", async () => {
     const first = await upload(A, [event()]);
     expect(first.newCandidates).toBe(1);
     const id = first.results[0].hazardId!;
@@ -203,10 +204,13 @@ describe("ingest and clustering (#25)", () => {
     const second = await upload(B, [event({ northM: 4 })]);
     expect(second.results[0].hazardId).toBe(id);
     expect(second.newCandidates).toBe(0);
-    expect(second.newlyConfirmed).toBe(1);
+    expect(second.newlyConfirmed).toBe(0);
+
+    const third = await upload(C, [event({ northM: 2 })]);
+    expect(third.newlyConfirmed).toBe(1);
     const row = await hazard(id);
     expect(row.status).toBe("confirmed");
-    expect(row.devices).toBe(2);
+    expect(row.devices).toBe(3);
     expect(row.ai_verified).toBe(true);
     expect(row.confirmed_at).not.toBeNull();
   }, 30_000);
@@ -514,7 +518,7 @@ describe("moderators and abuse limits (#28)", () => {
     const farId = far.results[0].hazardId!;
     await rpc("moderator_merge_hazards", { p_moderator_id: D, p_kept: id, p_gone: farId });
     expect(await hazard(farId)).toBeUndefined();
-    expect((await hazard(id)).hits).toBe(3);
+    expect((await hazard(id)).hits).toBe(4);
   }, 60_000);
 
   it("demotes a confirmed hazard when a device is blocked", async () => {
@@ -586,6 +590,9 @@ describe("my data and settings (#7, #9)", () => {
       expect(rows.rows).toHaveLength(0);
     }
     // Deleting the last device's data removes the hazard entirely.
+    const others = await db.query<{ device_id: string }>(
+      "select distinct device_id from public.events where device_id <> $1", [B]);
+    for (const { device_id } of others.rows) await rpc("delete_device_data", { p_device_id: device_id });
     const last = await rpc("delete_device_data", { p_device_id: B }) as { hazardIds: number[] };
     expect(last.hazardIds).toEqual([]);
     expect(await hazard(id)).toBeUndefined();

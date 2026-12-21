@@ -14,7 +14,9 @@ function hit(device: string, overrides: Partial<EvidenceEvent> = {}): EvidenceEv
     deviceId: device, tripId: `${device}-trip`, kind: "paired", shape: "pothole",
     modelClass: "pothole", modelConf: 0.82, lowAccuracy: false,
     recordedAtMs: now - day, receivedAtMs: now - day, deviceCreatedAtMs: now - 30 * day,
-    severityScore: 1.0, vehicleType: null, imuWindow: window, lane: null, ...overrides
+    severityScore: 1.0, vehicleType: null, imuWindow: window, lane: null,
+    // 3 m/s for 2 s is exactly the 6 m grid the window is drawn on
+    speedKmh: 10.8, cameraActive: true, ...overrides
   };
 }
 
@@ -68,11 +70,11 @@ describe("summarizeHazard: confirmation", () => {
     expect(summary.weightedTrips).toBe(1.5);
   });
 
-  it("ignores hits older than 30 days for trips but keeps the model term", () => {
+  it("ignores hits and camera detections older than 30 days", () => {
     const old = [hit("a"), hit("b"), hit("c")].map((e) => ({ ...e, recordedAtMs: now - 40 * day }));
     const summary = summarizeHazard(hazard(old), now);
     expect(summary.trips).toBe(0);
-    expect(summary.score.parts.model).toBeCloseTo(0.82, 6);
+    expect(summary.score.parts.model).toBe(0);
     expect(summary.status).toBe("candidate");
   });
 });
@@ -177,5 +179,38 @@ describe("summarizeHazard: cracks", () => {
     const summary = summarizeHazard(hazard([crack("a"), crack("b")], { category: "crack", passes }), now);
     expect(summary.score.parts.shape).toBeCloseTo(0.5, 6);
     expect(summary.trips).toBe(2);
+  });
+});
+
+describe("summarizeHazard: speed and camera share", () => {
+  // the same hole, 2 s of samples around it, at the given speed
+  const jolt = (speedKmh: number) => Array.from({ length: 128 }, (_, i) => {
+    const x = (speedKmh / 3.6) * (2 * i / 127 - 1);
+    return -1.2 * Math.exp(-(((x + 0.35) / 0.3) ** 2)) + Math.exp(-(((x - 0.35) / 0.3) ** 2));
+  });
+
+  it("matches one hole driven at 25 and 50 km/h (#178)", () => {
+    const events = [25, 50].map((speedKmh, i) => hit(`d${i}`, { speedKmh, imuWindow: jolt(speedKmh) }));
+    // 0.6 x similarity + 0.4 x pothole share, which is 1 here
+    expect(summarizeHazard(hazard(events), now).score.parts.shape).toBeGreaterThan(0.85);
+  });
+
+  // a sunken manhole: every trip feels it, the camera is fooled only on some
+  const manhole = (trips: number, fooled: number) => hazard(Array.from({ length: trips }, (_, i) =>
+    hit(`m${i}`, i < fooled ? {} : { kind: "imu", modelClass: null, modelConf: null })));
+
+  it("needs the camera to agree on several trips and a share of them (#179)", () => {
+    expect(summarizeHazard(manhole(5, 1), now).status).toBe("candidate");
+    expect(summarizeHazard(manhole(20, 3), now).status).toBe("candidate");
+    expect(summarizeHazard(manhole(20, 4), now).status).toBe("confirmed");
+    expect(summarizeHazard(manhole(5, 3), now).status).toBe("confirmed");
+  });
+
+  it("does not count trips with the camera off against the share", () => {
+    const evidence = manhole(3, 3);
+    for (let i = 0; i < 30; i++) {
+      evidence.events.push(hit(`off${i}`, { kind: "imu", modelClass: null, modelConf: null, cameraActive: false }));
+    }
+    expect(summarizeHazard(evidence, now).status).toBe("confirmed");
   });
 });
