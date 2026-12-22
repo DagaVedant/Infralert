@@ -1,8 +1,8 @@
 /** Decoding for the face and licence plate detectors (issue #64). Boxes are in source pixels. */
 export type Box = { x: number; y: number; w: number; h: number };
 
-export const PLATE_CONF = 0.25;
-export const FACE_CONF = 0.5;
+const PLATE_CONF = 0.25;
+const FACE_CONF = 0.5;
 
 /**
  * Our YOLO face and plate model, output [1, 4 + 2, n] as cx, cy, w, h and two scores.

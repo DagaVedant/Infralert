@@ -68,7 +68,7 @@ export function cumulativeDistances(points: LatLon[]): number[] {
   return out;
 }
 
-export function routeFromTrip(trip: ValhallaTrip, id: string): Route | null {
+function routeFromTrip(trip: ValhallaTrip, id: string): Route | null {
   const points: LatLon[] = [];
   const maneuvers: Maneuver[] = [];
   // the lengths come in the unit the spoken instructions use

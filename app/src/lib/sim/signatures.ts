@@ -7,7 +7,7 @@ import type { Severity } from '../../data/types';
  */
 export type JoltKind = 'pothole' | 'bump' | 'rock';
 
-export type Jolt = {
+type Jolt = {
   /** extra vertical g at s seconds after the jolt starts */
   at: (s: number) => number;
   durationS: number;

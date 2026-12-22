@@ -18,7 +18,7 @@ export type SavedRoute = {
   seenHazardIds: string[];
 };
 
-export class SavedRouteError extends Error {
+class SavedRouteError extends Error {
   constructor(cause?: unknown) {
     super('Could not save this route on this device.');
     this.name = 'SavedRouteError';

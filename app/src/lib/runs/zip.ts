@@ -3,7 +3,7 @@
  * entries; reads stored and deflated entries, so a run zipped again on a laptop
  * still opens.
  */
-export type ZipEntry = { name: string; data: Uint8Array };
+type ZipEntry = { name: string; data: Uint8Array };
 
 let crcTable: Uint32Array | null = null;
 

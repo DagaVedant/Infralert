@@ -4,7 +4,7 @@
  */
 import { getSettings, LANGUAGE_TAG } from '../settings';
 
-export type SpeechKind = 'turn' | 'hazard' | 'info';
+type SpeechKind = 'turn' | 'hazard' | 'info';
 
 type Synth = Pick<SpeechSynthesis, 'speak' | 'cancel'>;
 type UtteranceFactory = (text: string) => SpeechSynthesisUtterance;

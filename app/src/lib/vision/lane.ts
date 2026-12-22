@@ -6,8 +6,8 @@ import type { CameraDetection } from './modelPostprocess';
 /** Normalized detection box (x, y, width, height, top left origin, 0..1). */
 export type NormalizedBox = CameraDetection['box'];
 
-export type LaneSide = 'left' | 'ours' | 'right' | 'unknown';
-export type EventLane = 'left' | 'middle' | 'right' | 'unknown';
+type LaneSide = 'left' | 'ours' | 'right' | 'unknown';
+type EventLane = 'left' | 'middle' | 'right' | 'unknown';
 
 /** The road is only usable below this share of the frame height. */
 const ROAD_TOP_SHARE = 0.5;

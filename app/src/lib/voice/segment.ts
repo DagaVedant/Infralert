@@ -2,7 +2,7 @@
 const THRESHOLD = 0.015;
 const END_SILENCE_S = 0.6;
 const MIN_VOICED_S = 0.25;
-export const MAX_UTTERANCE_S = 8;
+const MAX_UTTERANCE_S = 8;
 
 export class Segmenter {
   private chunks: Float32Array[] = [];

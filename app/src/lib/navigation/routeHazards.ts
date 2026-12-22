@@ -4,7 +4,7 @@ import { hazardWeight, VEHICLE_PROFILES } from '../vehicleProfile';
 import type { Route } from './valhalla';
 
 /** A hazard this close to the route line counts as on the route. */
-export const ON_ROUTE_M = 20;
+const ON_ROUTE_M = 20;
 /** Opposite-direction hazards (spec 10) are left out when the heading is known. */
 const HEADING_TOLERANCE_DEG = 45;
 

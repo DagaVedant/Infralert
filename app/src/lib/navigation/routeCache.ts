@@ -4,7 +4,7 @@ import type { Route } from './valhalla';
 /** The chosen route is kept so guidance survives a lost connection or a reload. */
 const KEY = 'infralert.nav.route';
 
-export type CachedRoute = { destination: PhotonPlace; route: Route; savedAt: string };
+type CachedRoute = { destination: PhotonPlace; route: Route; savedAt: string };
 
 export function saveRoute(destination: PhotonPlace, route: Route): void {
   try {

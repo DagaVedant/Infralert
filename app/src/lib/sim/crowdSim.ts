@@ -23,7 +23,7 @@ export type SimLogEntry = { t: number; text: string };
 
 export type SimTally = { rocks: number; bumps: number; newSpots: number; confirmed: number; merged: number; possiblyFixed: number };
 
-export type CrowdSimOptions = { seed: number; vehiclesPerRoute: number; route: LatLon[]; startMs?: number; repairAfterS?: number };
+type CrowdSimOptions = { seed: number; vehiclesPerRoute: number; route: LatLon[]; startMs?: number; repairAfterS?: number };
 
 const STEP_S = 0.1;
 const SIGNAL_HZ = 100;

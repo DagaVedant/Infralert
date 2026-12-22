@@ -1,4 +1,4 @@
-export type VoiceCommand = { kind: 'mark' } | { kind: 'ask'; question: string };
+type VoiceCommand = { kind: 'mark' } | { kind: 'ask'; question: string };
 
 /** A longer sentence that mentions a pothole is conversation, not a command. */
 const MAX_MARK_WORDS = 3;

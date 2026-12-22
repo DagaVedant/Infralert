@@ -1,8 +1,8 @@
 import type { RouteSummary } from './routeHazards';
 
 /** A pothole-light route goes first only if it costs at most this much extra time. */
-export const MAX_EXTRA_S = 5 * 60;
-export const MAX_EXTRA_SHARE = 0.15;
+const MAX_EXTRA_S = 5 * 60;
+const MAX_EXTRA_SHARE = 0.15;
 
 export type RouteReason =
   | { kind: 'fastest' }

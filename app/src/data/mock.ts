@@ -379,7 +379,7 @@ type SettingsSnapshot = {
   is_team_account: boolean;
 };
 
-export type DismissedHazard = {
+type DismissedHazard = {
   id: string;
   title: string;
   category: Hazard['category'];
@@ -388,7 +388,7 @@ export type DismissedHazard = {
   reason: string;
 };
 
-export type ZoneUnderReview = {
+type ZoneUnderReview = {
   id: string;
   name: string;
   kind: string;
@@ -396,7 +396,7 @@ export type ZoneUnderReview = {
   last_seen: string;
 };
 
-export type ActiveDevice = {
+type ActiveDevice = {
   id: string;
   label: string;
   uploads: number;
@@ -513,7 +513,7 @@ export type RecorderMark = {
 
 export type BenchInjectKind = 'pothole' | 'bump' | 'spike';
 
-export type DemoRoutePoint = { lat: number; lon: number };
+type DemoRoutePoint = { lat: number; lon: number };
 
 function buildReplaySeries(seed: number, count: number, hz: number): {
   samples: number[];

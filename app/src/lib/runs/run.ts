@@ -25,9 +25,9 @@ export type RecordedRun = {
   marks: RunMark[];
 };
 
-export const IMU_HEADER = 't,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps';
-export const GPS_HEADER = 't,lat,lon,accuracy_m,speed_kmh,heading';
-export const MARKS_HEADER = 't,label';
+const IMU_HEADER = 't,ax_g,ay_g,az_g,gx_dps,gy_dps,gz_dps';
+const GPS_HEADER = 't,lat,lon,accuracy_m,speed_kmh,heading';
+const MARKS_HEADER = 't,label';
 
 const cell = (value: number | null, digits: number) => (value === null ? '' : String(Number(value.toFixed(digits))));
 
@@ -56,7 +56,7 @@ const num = (value: string | undefined): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-export function isMarkLabel(value: string): value is MarkLabel {
+function isMarkLabel(value: string): value is MarkLabel {
   return (MARK_LABELS as string[]).includes(value);
 }
 

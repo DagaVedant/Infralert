@@ -1,6 +1,6 @@
 import type { Language } from '../settings';
 
-export type ChatMessage = { role: 'system' | 'user'; content: string };
+type ChatMessage = { role: 'system' | 'user'; content: string };
 export type VoiceRequest = { id: number } & (
   | { type: 'transcribe'; audio: Float32Array; language: Language }
   | { type: 'chat'; messages: ChatMessage[] }

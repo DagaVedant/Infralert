@@ -11,7 +11,7 @@ const MAX_DISTANCE_M = 25;
 const SMALL_MAX_M = 0.3;
 const MEDIUM_MAX_M = 0.6;
 
-export type PotholeSizeInputs = {
+type PotholeSizeInputs = {
   box: CameraDetection['box'] | undefined;
   mountHeightCm: number;
   cameraFovDeg: number;
@@ -19,7 +19,7 @@ export type PotholeSizeInputs = {
   tiltDownDeg?: number;
 };
 
-export type PotholeSize = { band: PotholeSizeBand; widthM: number | null };
+type PotholeSize = { band: PotholeSizeBand; widthM: number | null };
 
 const UNKNOWN: PotholeSize = { band: 'unknown', widthM: null };
 

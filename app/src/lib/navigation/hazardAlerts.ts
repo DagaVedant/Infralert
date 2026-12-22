@@ -3,13 +3,13 @@ import { bearingDeg, haversineM, headingDiffDeg, type LatLon } from '../geo';
 import { shouldAlert } from '../vehicleProfile';
 
 /** Section 14: 100 m range, +-30 deg cone, same side of the road, re-arm after 200 m, 5 km/h minimum. */
-export const ALERT_RANGE_M = 100;
-export const ALERT_CONE_DEG = 30;
-export const SAME_SIDE_DEG = 45;
-export const REARM_M = 200;
-export const MIN_ALERT_SPEED_KMH = 5;
+const ALERT_RANGE_M = 100;
+const ALERT_CONE_DEG = 30;
+const SAME_SIDE_DEG = 45;
+const REARM_M = 200;
+const MIN_ALERT_SPEED_KMH = 5;
 
-export type HazardAlert = { hazard: Hazard; distanceM: number };
+type HazardAlert = { hazard: Hazard; distanceM: number };
 
 export class HazardAlerter {
   private alerted = new Set<string>();

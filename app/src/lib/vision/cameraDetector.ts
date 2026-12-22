@@ -9,7 +9,7 @@ type WorkerResponse =
 /** Detection stops only after this many frames in a row fail. */
 export const MAX_FRAME_FAILURES = 5;
 
-export type CameraDetector = {
+type CameraDetector = {
   ready: Promise<void>;
   sendFrame(bitmap: ImageBitmap): boolean;
   frameFailed(message: string): void;

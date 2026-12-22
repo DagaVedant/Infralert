@@ -1,6 +1,6 @@
 import { DEFAULT_CONFIDENCE_THRESHOLDS, type CameraHazardCategory } from './modelPostprocess';
 
-export type DetectionVerdict = {
+type DetectionVerdict = {
   category: CameraHazardCategory;
   confidence: number;
   threshold: number;

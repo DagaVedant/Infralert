@@ -2,7 +2,7 @@ import { BENCH_PARAMS, ImuDetector, thresholdFor, type DetectorParams, type Shap
 import type { MarkLabel, RecordedRun, RunMark } from './run';
 
 /** Replays a recorded run through the phone's own detector (spec 17.2 and 17.3) and scores it against the marks. */
-export type ReplayDetection = {
+type ReplayDetection = {
   t: number;
   shape: Shape;
   p2pG: number;
@@ -10,7 +10,7 @@ export type ReplayDetection = {
   severityScore: number;
 };
 
-export type ReplayResult = {
+type ReplayResult = {
   detections: ReplayDetection[];
   /** vertical deviation in g, evenly thinned for the graph */
   trace: number[];
@@ -20,7 +20,7 @@ export type ReplayResult = {
   speedGate: boolean;
 };
 
-export type ReplayOptions = {
+type ReplayOptions = {
   baseThresholdG?: number;
   /** false for bench runs or runs without GPS (replay CLI --no-speed-gate) */
   speedGate?: boolean;
@@ -29,7 +29,7 @@ export type ReplayOptions = {
 const TRACE_POINTS = 1200;
 
 /** Speed at time t from the GPS rows, holding the last fix. Null before the first fix. */
-export function speedAt(run: RecordedRun, t: number, from = { index: 0 }): number | null {
+function speedAt(run: RecordedRun, t: number, from = { index: 0 }): number | null {
   const gps = run.gps;
   while (from.index + 1 < gps.length && gps[from.index + 1]![0] <= t) from.index += 1;
   const row = gps[from.index];
@@ -85,11 +85,11 @@ export function replayRun(run: RecordedRun, options: ReplayOptions = {}): Replay
 }
 
 /** How far before a mark a detection may be and still count for it (spec 17.2). */
-export const MATCH_WINDOW_S = 3;
+const MATCH_WINDOW_S = 3;
 
-export type MarkResult = { mark: RunMark; detection: ReplayDetection | null };
+type MarkResult = { mark: RunMark; detection: ReplayDetection | null };
 
-export type ReplayScore = {
+type ReplayScore = {
   marks: MarkResult[];
   /** detections that no mark claimed; not always wrong, check them on the graph */
   unmarked: ReplayDetection[];

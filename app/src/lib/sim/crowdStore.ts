@@ -16,9 +16,9 @@ import { calculateScore } from '../../../../packages/core/score.ts';
  * clustering, DTW and scoring code, so the demo shows what the real server
  * would do. It never touches real data.
  */
-export type SimCategory = 'pothole' | 'crack';
-export type SimShape = 'pothole' | 'bump' | 'spike';
-export type SimStatus = 'candidate' | 'confirmed' | 'possibly_fixed';
+type SimCategory = 'pothole' | 'crack';
+type SimShape = 'pothole' | 'bump' | 'spike';
+type SimStatus = 'candidate' | 'confirmed' | 'possibly_fixed';
 
 export type SimEvent = {
   deviceId: number;

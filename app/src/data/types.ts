@@ -33,7 +33,7 @@ interface ScoreParts {
 }
 
 /** One stored status change. Only changes after the status log was added are known. */
-export interface StatusChange {
+interface StatusChange {
   from: HazardStatus | null;
   to: HazardStatus;
   note: string | null;

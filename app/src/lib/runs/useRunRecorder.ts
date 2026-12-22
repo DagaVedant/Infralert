@@ -6,7 +6,7 @@ import type { GpsRow, ImuRow, MarkLabel, RecordedRun, RunMark } from './run';
 
 const G = 9.80665;
 
-export type RecorderStatus = 'idle' | 'starting' | 'recording' | 'stopped' | 'motion_off';
+type RecorderStatus = 'idle' | 'starting' | 'recording' | 'stopped' | 'motion_off';
 
 /**
  * Records the raw phone streams for recorder mode (spec 17.1): motion at the

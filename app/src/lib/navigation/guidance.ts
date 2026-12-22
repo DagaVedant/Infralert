@@ -48,7 +48,7 @@ export function nextManeuver(route: Route, alongM: number): NextManeuver | null 
 }
 
 /** Spoken prompts at these distances before each turn. */
-export const TURN_PROMPTS_M = [800, 200, 40] as const;
+const TURN_PROMPTS_M = [800, 200, 40] as const;
 
 /**
  * Decides when to speak a turn: once at each prompt distance, never twice.
@@ -74,8 +74,8 @@ export class TurnPrompter {
 }
 
 /** A wrong turn: off the route by more than this for a few fixes in a row. */
-export const OFF_ROUTE_M = 40;
-export const OFF_ROUTE_FIXES = 3;
+const OFF_ROUTE_M = 40;
+const OFF_ROUTE_FIXES = 3;
 
 /** GPS that is off by a lot is allowed to stray further before it counts as leaving the route. */
 const onRoute = (offRouteM: number, accuracyM: number | null) =>
@@ -96,7 +96,7 @@ export class OffRouteDetector {
 }
 
 /** The driver has arrived when this close to the end of the route. */
-export const ARRIVED_M = 30;
+const ARRIVED_M = 30;
 
 /** Near the end and still on the road there. A point past the end also measures as 0 m remaining. */
 export function hasArrived(progress: RouteProgress, accuracyM: number | null): boolean {

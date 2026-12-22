@@ -2,7 +2,7 @@ import type { HazardCategory, HazardStatus, Severity } from '../data/types';
 
 // One pictogram per hazard category, drawn on a 24x24 grid as round 2px strokes.
 // Static markup only (no user data), so it is safe to inject as innerHTML.
-export const categoryPaths: Record<HazardCategory, string> = {
+const categoryPaths: Record<HazardCategory, string> = {
   // road in perspective with a dark hole in the lane
   pothole:
     '<path d="M1.5 20L8 6M22.5 20L16 6"/><ellipse cx="12" cy="14.5" rx="4.6" ry="2.6" fill="currentColor" stroke="none"/>',
