@@ -201,6 +201,7 @@ describe('page titles', () => {
     await open('/settings');
     const settings = document.title;
     await open('/list');
-    expect(document.title).not.toBe(settings);
+    // the title is set just after the screen shows
+    await waitFor(() => expect(document.title).not.toBe(settings));
   });
 });
