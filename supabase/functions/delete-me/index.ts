@@ -35,8 +35,6 @@ serve(async (request: Request): Promise<Response> => {
     const context = await authenticate(request);
     if (isResponse(context)) return context;
 
-    const photos = await removePhotoFolder(context.db, context.userId);
-
     const { data, error } = await context.db.rpc("delete_device_data", {
       p_device_id: context.userId
     });
@@ -44,6 +42,8 @@ serve(async (request: Request): Promise<Response> => {
     const counts = data as Record<string, unknown>;
     await rescore(context.db, hazardIdList(counts.hazardIds), { allowDemotion: true });
     delete counts.hazardIds;
+    // after the rows, so a failed deletion keeps the photos they point to
+    const photos = await removePhotoFolder(context.db, context.userId);
 
     const { error: authError } = await context.db.auth.admin.deleteUser(context.userId);
     if (authError) throw new Error("account deletion failed after data cleanup");
