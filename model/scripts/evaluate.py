@@ -1,4 +1,4 @@
-"""Evaluate a Infralert YOLO detector on random-test and Czech held-out splits."""
+"""Evaluate an Infralert YOLO detector on random-test and Czech held-out splits."""
 
 from __future__ import annotations
 
