@@ -8,7 +8,7 @@ import type { PhotoMeta } from '../../../packages/core/api.ts';
 const DATABASE_NAME = 'infralert-hazard-photos';
 const STORE_NAME = 'photos';
 
-export type StoredPhoto = { eventId: string; blob: Blob; meta: PhotoMeta };
+type StoredPhoto = { eventId: string; blob: Blob; meta: PhotoMeta };
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {

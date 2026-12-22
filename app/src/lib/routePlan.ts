@@ -5,7 +5,7 @@ import { haversineM, type LatLon } from './geo';
  * passes until no swap shortens the open path. A local heuristic, no service.
  * Without a start point the route begins at the first stop.
  */
-export type RoutePlan = {
+type RoutePlan = {
   /** indices into stops, in visiting order */
   order: number[];
   lengthM: number;

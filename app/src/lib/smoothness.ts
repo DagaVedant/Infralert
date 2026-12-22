@@ -37,13 +37,13 @@ export function distanceBetweenM(a: { lat: number; lon: number }, b: { lat: numb
   return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-export type SmoothnessInput = {
+type SmoothnessInput = {
   distanceM?: unknown;
   hazardsPassed?: unknown;
   hardHits?: unknown;
 };
 
-export type SmoothnessTrip = {
+type SmoothnessTrip = {
   passes?: unknown;
   events?: unknown;
   distance_m?: unknown;

@@ -40,7 +40,7 @@ export type AssistantDoc = {
   fromCache: boolean;
 };
 
-export type AssistantHit = AssistantDoc & { score: number };
+type AssistantHit = AssistantDoc & { score: number };
 
 export type AssistantAnswer = {
   hits: AssistantHit[];
@@ -55,7 +55,7 @@ export function tokens(text: string): string[] {
     .filter((t) => t.length > 1 && !STOP_WORDS.has(t));
 }
 
-export function isSimulatedHazard(h: Hazard): boolean {
+function isSimulatedHazard(h: Hazard): boolean {
   return /^Simulated\b/.test(h.title);
 }
 

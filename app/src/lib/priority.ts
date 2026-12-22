@@ -11,7 +11,7 @@ export type PlaceKind = 'school' | 'bike_lane';
 /** A school point or a bike lane line from OpenStreetMap. */
 export type Place = { kind: PlaceKind; line: LatLon[] };
 
-export type PlaceReason = { kind: PlaceKind; distanceM: number };
+type PlaceReason = { kind: PlaceKind; distanceM: number };
 
 export type PriorityRow = {
   rank: number;
@@ -20,23 +20,23 @@ export type PriorityRow = {
   reasons: PlaceReason[];
 };
 
-export const SCHOOL_RADIUS_M = 300;
-export const BIKE_LANE_RADIUS_M = 50;
+const SCHOOL_RADIUS_M = 300;
+const BIKE_LANE_RADIUS_M = 50;
 
-export type PriorityFilters = {
+type PriorityFilters = {
   severity: Severity | 'all';
   /** only hazards within radiusKm of center; null means every area */
   area: { center: LatLon; radiusKm: number } | null;
 };
 
-export const PRIORITY_NOTICE =
+const PRIORITY_NOTICE =
   'Community-reported data. It may be incomplete and is not a filed service request.';
 
 export function priorityScore(hazard: Pick<Hazard, 'severity_score' | 'trips'>): number {
   return (hazard.severity_score ?? 0) * Math.log2(1 + Math.max(0, hazard.trips));
 }
 
-export type CrewStats = { open: number; fixed: number; medianDaysToFix: number | null };
+type CrewStats = { open: number; fixed: number; medianDaysToFix: number | null };
 
 export function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -60,7 +60,7 @@ function distanceToPlaceM(point: LatLon, line: LatLon[]): number {
 }
 
 /** The nearest school and the nearest bike lane, when each is inside its radius. */
-export function nearbyReasons(point: LatLon, places: Place[]): PlaceReason[] {
+function nearbyReasons(point: LatLon, places: Place[]): PlaceReason[] {
   const reasons: PlaceReason[] = [];
   for (const kind of ['school', 'bike_lane'] as const) {
     const radius = kind === 'school' ? SCHOOL_RADIUS_M : BIKE_LANE_RADIUS_M;
@@ -73,7 +73,7 @@ export function nearbyReasons(point: LatLon, places: Place[]): PlaceReason[] {
   return reasons;
 }
 
-export function safetyBoost(reasons: PlaceReason[]): number {
+function safetyBoost(reasons: PlaceReason[]): number {
   return reasons.reduce((boost, reason) => boost + (reason.kind === 'school' ? 0.5 : 0.25), 1);
 }
 
@@ -126,7 +126,7 @@ export function rankStreets(rows: PriorityRow[], roads: Record<string, string | 
     .map((street, i) => ({ ...street, rank: i + 1 }));
 }
 
-export type NeighborhoodSummary = {
+type NeighborhoodSummary = {
   total: number;
   bySeverity: Record<Severity, number>;
   /** worst hazards in the area, most urgent first */

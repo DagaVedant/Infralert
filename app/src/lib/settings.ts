@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /** Settings kept on this phone. Every screen reads them through here. */
-export type DistanceUnit = 'metric' | 'imperial';
+type DistanceUnit = 'metric' | 'imperial';
 export type Language = 'en' | 'es';
 
 /** BCP 47 tags for speech, directions and the document language. */

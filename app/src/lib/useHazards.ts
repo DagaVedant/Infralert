@@ -4,7 +4,7 @@ import { backendConfigured } from './backend';
 import { haversineM, type LatLon } from './geo';
 import { fetchHazardsCached } from './hazardCache';
 
-export type HazardsResult = {
+type HazardsResult = {
   hazards: Hazard[] | null;
   error: boolean;
   /** When the list came from this phone's cache because the server could not be reached. */

@@ -2,11 +2,11 @@ import type { Hazard, HazardPass, Trip, TripEvent } from '../data/types';
 import { bearingDeg, distanceToSegmentM, headingDiffDeg, type LatLon } from './geo';
 
 /** Spec 11.7: a pass is within 15 m of a known hazard, on its side of the road, at 8 km/h or more. */
-export const PASS_RADIUS_M = 15;
-export const PASS_HEADING_DEG = 45;
-export const PASS_MIN_SPEED_KMH = 8;
+const PASS_RADIUS_M = 15;
+const PASS_HEADING_DEG = 45;
+const PASS_MIN_SPEED_KMH = 8;
 /** An event this close in time to the pass is a hit on that hazard. */
-export const PASS_HIT_WINDOW_MS = 4_000;
+const PASS_HIT_WINDOW_MS = 4_000;
 /** Fixes further apart than this say nothing about the road between them. */
 const MAX_FIX_GAP_MS = 5_000;
 

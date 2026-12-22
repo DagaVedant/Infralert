@@ -5,7 +5,7 @@ import type { EventShape } from '../data/types';
  * Works on the total acceleration in g, so it does not depend on how the
  * phone is mounted. A hit is measured as peak g over 1 g.
  */
-export type HardHit = {
+type HardHit = {
   /** seconds, same clock as the samples */
   t: number;
   /** highest total acceleration minus 1 g */
@@ -15,7 +15,7 @@ export type HardHit = {
   shape: EventShape;
 };
 
-export type HardHitOptions = {
+type HardHitOptions = {
   /** a sample at or above this (g over 1 g) starts a capture */
   thresholdG: number;
   /** seconds kept before and after the trigger */

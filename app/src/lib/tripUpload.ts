@@ -17,7 +17,7 @@ import { VEHICLE_PROFILES } from './vehicleProfile';
  * turned on photo sharing, and only after it was blurred on the phone (issue #6).
  */
 const OUTBOX_KEY = 'infralert.trip.outbox';
-export const TRIP_OUTBOX_CHANGED = 'infralert:trip-outbox';
+const TRIP_OUTBOX_CHANGED = 'infralert:trip-outbox';
 
 const WINDOW_MIN = 64;
 const WINDOW_MAX = 256;
@@ -25,7 +25,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 type Kind = 'paired' | 'camera' | 'imu' | 'manual';
 
-export type IngestEventBody = {
+type IngestEventBody = {
   clientId: string;
   kind: Kind;
   category: 'pothole' | 'crack';
@@ -51,7 +51,7 @@ export type IngestEventBody = {
   lane?: TripEvent['lane'];
 };
 
-export type IngestBody = {
+type IngestBody = {
   trip: {
     id: string;
     startedAt: string;
@@ -212,7 +212,7 @@ async function sendTrip(body: IngestBody): Promise<IngestResult> {
 }
 
 /** Splits a long trip into requests the server accepts. The passes go with the first one. */
-export function splitBody(body: IngestBody): IngestBody[] {
+function splitBody(body: IngestBody): IngestBody[] {
   const parts: IngestBody[] = [];
   for (let i = 0; i === 0 || i < body.events.length; i += PARAMS.eventBatchMax) {
     parts.push({ ...body, events: body.events.slice(i, i + PARAMS.eventBatchMax), passes: i === 0 ? body.passes : [] });
@@ -226,7 +226,7 @@ function queueTrip(parts: IngestBody[]): UploadOutcome {
   return { status: 'queued' };
 }
 
-export type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
+type UploadOutcome = { status: 'sent'; accepted: number } | { status: 'queued' };
 
 /** Sends now when possible; otherwise keeps the body and sends it when back online. */
 export async function uploadTrip(tripBody: IngestBody): Promise<UploadOutcome> {

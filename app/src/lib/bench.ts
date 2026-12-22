@@ -8,7 +8,7 @@ import { makeJolt, type JoltKind } from './sim/signatures';
  * threshold and a fixed venue location. Results stay in this page and are
  * never uploaded.
  */
-export type BenchSource = 'phone' | 'pothole' | 'bump' | 'spike';
+type BenchSource = 'phone' | 'pothole' | 'bump' | 'spike';
 
 export type BenchResult = {
   id: string;

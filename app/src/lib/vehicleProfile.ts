@@ -7,7 +7,7 @@ export type { VehicleType };
  * Vehicle profile (spec 30.2). The numbers below are starting guesses and are
  * untuned: there are no real drive recordings to fit them to yet.
  */
-export type VehicleProfile = {
+type VehicleProfile = {
   type: VehicleType;
   /** common severity = measured severity x forceFactor */
   forceFactor: number;
@@ -30,11 +30,11 @@ export const VEHICLE_PROFILES: Record<VehicleType, VehicleProfile> = {
   bike: { type: 'bike', forceFactor: 0.8, alertsFrom: 'low', reportFromG: 1.4, potholeWeight: 2 },
 };
 
-export const DEFAULT_VEHICLE: VehicleType = 'sedan';
+const DEFAULT_VEHICLE: VehicleType = 'sedan';
 
 /** Same thresholds as the detector (spec 8.1): >= 0.8 medium, >= 1.5 high. */
-export const SEVERITY_MEDIUM = 0.8;
-export const SEVERITY_HIGH = 1.5;
+const SEVERITY_MEDIUM = 0.8;
+const SEVERITY_HIGH = 1.5;
 
 const STORAGE_KEY = 'infralert.vehicle.type';
 /** Fired after the vehicle type changes, so a signed-in account can sync it (issue #9). */

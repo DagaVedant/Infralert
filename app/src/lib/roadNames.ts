@@ -5,7 +5,7 @@ import { reverseRoadName } from './photon';
 const KEY = 'infralert.roadnames';
 const GAP_MS = 1100;
 /** Looked up in one visit, to stay polite to a free service. The next visit names 30 more. */
-export const MAX_LOOKUPS = 30;
+const MAX_LOOKUPS = 30;
 
 function readCache(): Record<string, string | null> {
   try {

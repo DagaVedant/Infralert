@@ -65,7 +65,7 @@ export async function reverseRoadName(lat: number, lon: number, signal?: AbortSi
   return roadNameFrom(first?.properties);
 }
 
-export function placeFrom(feature: PhotonFeature): PhotonPlace | null {
+function placeFrom(feature: PhotonFeature): PhotonPlace | null {
   const coordinates = feature.geometry?.coordinates;
   const props = feature.properties ?? {};
   if (!coordinates || !Number.isFinite(coordinates[0]) || !Number.isFinite(coordinates[1])) return null;

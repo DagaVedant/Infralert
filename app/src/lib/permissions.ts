@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 /** Real permission states shown in Settings. */
-export type PermissionState = 'allowed' | 'off' | 'not_asked';
+type PermissionState = 'allowed' | 'off' | 'not_asked';
 
-export type PermissionStates = {
+type PermissionStates = {
   camera: PermissionState;
   motion: PermissionState;
   location: PermissionState;
@@ -33,7 +33,7 @@ function motionState(): PermissionState {
   return needsAsk ? 'not_asked' : 'allowed';
 }
 
-export async function readPermissionStates(): Promise<PermissionStates> {
+async function readPermissionStates(): Promise<PermissionStates> {
   const [camera, location] = await Promise.all([query('camera'), query('geolocation')]);
   return {
     camera,

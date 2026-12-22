@@ -12,9 +12,9 @@ import { findPrivateBoxes } from './privacy/client';
  */
 
 /** Normalized detection box, top left origin, 0..1 (TripEvent.detection_box). */
-export type PhotoBox = { x: number; y: number; w: number; h: number };
+type PhotoBox = { x: number; y: number; w: number; h: number };
 
-export type PhotoLayout = {
+type PhotoLayout = {
   width: number;
   height: number;
   /** the part that stays sharp, in output pixels */
@@ -85,7 +85,7 @@ function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
  * size limit. The blur scales the frame down and back up, which works in every
  * browser (canvas `filter` does not work in Safari). Null when it cannot be made.
  */
-export async function blurOutsideBox(
+async function blurOutsideBox(
   source: CanvasImageSource,
   sourceWidth: number,
   sourceHeight: number,

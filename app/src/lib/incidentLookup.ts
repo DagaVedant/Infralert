@@ -25,7 +25,7 @@ export function nearestHazardHistory(
     : null;
 }
 
-export type IncidentLookupConsent = {
+type IncidentLookupConsent = {
   sendLocationToLookupServices: true;
 };
 

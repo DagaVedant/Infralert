@@ -68,7 +68,7 @@ export function applySynced(row: Pick<SyncedSettings, 'vehicleType' | 'settings'
  * that already has settings (from another phone) wins; otherwise this phone's
  * settings are saved to it. Later changes are pushed as they happen.
  */
-export async function syncAccount(): Promise<void> {
+async function syncAccount(): Promise<void> {
   const account = await getAccount();
   if (!account.email || !account.userId) return;
   if (read(SYNCED_USER_KEY) !== account.userId) {

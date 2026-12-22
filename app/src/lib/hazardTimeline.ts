@@ -3,7 +3,7 @@ import type { Hazard } from '../data/types';
 
 export type TimelineKind = 'first_seen' | 'confirmed' | 'fixed' | 'reopened';
 
-export interface TimelineEntry {
+interface TimelineEntry {
   kind: TimelineKind;
   at: string;
 }

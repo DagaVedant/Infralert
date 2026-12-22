@@ -20,7 +20,7 @@ export type ReportPayload = {
   clientId?: string;
 };
 
-export type ReportDraft = {
+type ReportDraft = {
   category: HazardCategory | null;
   lat: number;
   lon: number;
@@ -56,7 +56,7 @@ export function clearReportStorage(): void {
   localStorage.removeItem(SENT_KEY);
 }
 
-export type QueuedReport = ReportPayload & {
+type QueuedReport = ReportPayload & {
   queuedAt: string;
   /** Why the server refused it. It is not sent again until the person asks. */
   error?: string;
@@ -72,7 +72,7 @@ export function enqueueReport(payload: ReportPayload): void {
 }
 
 /** Reports the server took, kept on this phone so My reports lists them even offline. */
-export type SentReport = {
+type SentReport = {
   reportId: string;
   category: HazardCategory;
   notes: string;

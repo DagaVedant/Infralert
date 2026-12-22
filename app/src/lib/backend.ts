@@ -437,7 +437,7 @@ export async function downloadCommunityExport(): Promise<void> {
   saveJsonFile(data, 'infralert-hazards.geojson', 'application/geo+json');
 }
 
-export type ModeratorHazard = {
+type ModeratorHazard = {
   id: number;
   category: HazardCategory;
   status: HazardStatus;
@@ -446,7 +446,7 @@ export type ModeratorHazard = {
   statusChangedAt: string;
 };
 
-export type ModeratorZone = {
+type ModeratorZone = {
   id: number;
   reason: string;
   underReview: boolean;
@@ -454,7 +454,7 @@ export type ModeratorZone = {
   createdAt: string;
 };
 
-export type ModeratorDevice = {
+type ModeratorDevice = {
   id: string;
   blocked: boolean;
 };

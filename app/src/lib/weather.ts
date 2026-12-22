@@ -45,7 +45,7 @@ const WEATHER_CODES: Record<number, string> = {
   99: 'Thunderstorm with heavy hail',
 };
 
-export function weatherCodeText(code: number | null | undefined): string {
+function weatherCodeText(code: number | null | undefined): string {
   if (code === null || code === undefined) return 'unknown';
   return WEATHER_CODES[code] ?? 'unknown';
 }

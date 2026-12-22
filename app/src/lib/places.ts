@@ -50,7 +50,7 @@ function union(a: Box | null, b: Box): Box {
 }
 
 /** Groups missing tiles into requests of nearby tiles, so one request covers many hazards. */
-export function planBatches(keys: string[], cache: Cache, now: number): string[][] {
+function planBatches(keys: string[], cache: Cache, now: number): string[][] {
   const missing = keys.filter((key) => !isFresh(cache[key], now));
   const batches: string[][] = [];
   let batch: string[] = [];
@@ -74,7 +74,7 @@ export function planBatches(keys: string[], cache: Cache, now: number): string[]
   return batches;
 }
 
-export function overpassQuery(box: Box): string {
+function overpassQuery(box: Box): string {
   const bbox = [box.south, box.west, box.north, box.east].map((value) => value.toFixed(5)).join(',');
   return (
     '[out:json][timeout:25];(' +
@@ -93,7 +93,7 @@ const isPoint = (value: unknown): value is LatLon => {
 };
 
 /** Turns an Overpass JSON body into places. Anything unexpected is skipped. */
-export function parseOverpass(body: unknown): Place[] {
+function parseOverpass(body: unknown): Place[] {
   if (typeof body !== 'object' || body === null) return [];
   const elements = (body as { elements?: unknown }).elements;
   if (!Array.isArray(elements)) return [];

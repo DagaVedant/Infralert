@@ -3,7 +3,7 @@ import type { TripEvent } from '../data/types';
 import { commonSeverityScore, severityForScore, type VehicleType } from './vehicleProfile';
 
 /** A camera detection and a jolt this close in time are the same hazard (spec 9.4). */
-export const PAIR_WINDOW_S = 4;
+const PAIR_WINDOW_S = 4;
 
 /** Turns a detector event into a trip event, with severity on the shared scale (spec 30.2). */
 export function tripEventFromImu(event: ImuEvent, id: string, vehicle: VehicleType): TripEvent {

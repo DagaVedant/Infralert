@@ -5,7 +5,7 @@ import { strings } from '../strings';
  * Incident reports (spec 30.3). Made automatically after a hard hit and kept
  * only on this phone. They are a personal record, not proof and not a claim.
  */
-export type IncidentLane = 'left' | 'middle' | 'right';
+type IncidentLane = 'left' | 'middle' | 'right';
 
 export type IncidentWeather = {
   summary: string;

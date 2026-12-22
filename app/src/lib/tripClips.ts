@@ -4,13 +4,13 @@ const STORE_NAME = 'clips';
 
 /** Spec 16.3: event clips are kept 14 days and take at most 200 MB together. */
 export const CLIP_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
-export const CLIP_CAP_BYTES = 200 * 1024 * 1024;
+const CLIP_CAP_BYTES = 200 * 1024 * 1024;
 
 /** Clips saved before sizes and times were recorded are a bare Blob. */
 type ClipRecord = { clip: Blob; savedAt: number; size: number };
 const record = (clip: Blob, savedAt = Date.now()): ClipRecord => ({ clip, savedAt, size: clip.size });
 
-export type TripClipOperation = 'save' | 'get' | 'delete' | 'clear';
+type TripClipOperation = 'save' | 'get' | 'delete' | 'clear';
 
 export class TripClipStorageError extends Error {
   readonly operation: TripClipOperation;

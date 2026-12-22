@@ -16,9 +16,9 @@ export const MIN_DEVICES = 5;
 export const MIN_SEGMENT_M = 500;
 
 /** The server accepts at most this many cells in one upload. */
-export const MAX_CELLS_PER_UPLOAD = 500;
+const MAX_CELLS_PER_UPLOAD = 500;
 
-export type SegmentCell = {
+type SegmentCell = {
   latIdx: number;
   lonIdx: number;
   distanceM: number;
@@ -29,11 +29,11 @@ export type SegmentCell = {
 /** A cell total from the server, summed over devices. */
 export type RoadCell = SegmentCell & { devices: number };
 
-export function cellIndex(lat: number, lon: number): { latIdx: number; lonIdx: number } {
+function cellIndex(lat: number, lon: number): { latIdx: number; lonIdx: number } {
   return { latIdx: Math.floor(lat / CELL_DEG), lonIdx: Math.floor(lon / CELL_DEG) };
 }
 
-export function cellKey(latIdx: number, lonIdx: number): string {
+function cellKey(latIdx: number, lonIdx: number): string {
   return `${latIdx}:${lonIdx}`;
 }
 
@@ -97,14 +97,14 @@ export function roadScore(cell: Pick<RoadCell, 'devices' | 'distanceM' | 'hazard
 }
 
 /** Map color for a score. Gray for null. Colors come from the app palette tokens. */
-export function roadColor(score: number | null): string {
+function roadColor(score: number | null): string {
   if (score === null) return '#8a8f98';
   if (score >= 70) return '#2f7a57';
   if (score >= 40) return '#9a6200';
   return '#b4373f';
 }
 
-export type RoadLineFeature = {
+type RoadLineFeature = {
   type: 'Feature';
   properties: { color: string };
   geometry: { type: 'LineString'; coordinates: [number, number][] };
