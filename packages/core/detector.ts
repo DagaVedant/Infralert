@@ -45,7 +45,7 @@ export const DETECTOR_PARAMS: DetectorParams = {
 /** Bench mode (spec 17.4): lower threshold and no speed gate. */
 export const BENCH_PARAMS: Partial<DetectorParams> = { speedGate: false, baseThresholdG: 0.2, thresholdPerKmh: 0 };
 
-export type MotionSample = {
+type MotionSample = {
   /** monotonic seconds since trip start */
   t: number;
   /** accelerationIncludingGravity in g */

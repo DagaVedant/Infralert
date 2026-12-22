@@ -13,7 +13,7 @@ export interface ClusterHazard extends Point {
   lastSeenMs: number;
 }
 
-export interface ClusterEvent extends Point {
+interface ClusterEvent extends Point {
   category: string;
   heading: number | null;
   recordedAtMs: number;
@@ -32,7 +32,7 @@ export function distanceMeters(a: Point, b: Point): number {
   return 6_371_000 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 }
 
-export function headingDifference(a: number | null, b: number | null): number {
+function headingDifference(a: number | null, b: number | null): number {
   if (a === null || b === null) return 0;
   const difference = Math.abs(((a - b) % 360 + 360) % 360);
   return Math.min(difference, 360 - difference);

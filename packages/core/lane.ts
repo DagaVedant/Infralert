@@ -1,6 +1,6 @@
 import { PARAMS, type Lane } from "./params.ts";
 
-export interface LaneReport {
+interface LaneReport {
   deviceId: string;
   lane: Lane | null;
 }

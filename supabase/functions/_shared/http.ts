@@ -14,7 +14,7 @@ function allowedOrigins(): string[] {
   return [...new Set([...DEFAULT_ALLOWED_ORIGINS, ...fromEnv])];
 }
 
-export function corsHeadersFor(requestOrigin: string | null): Record<string, string> {
+function corsHeadersFor(requestOrigin: string | null): Record<string, string> {
   const headers: Record<string, string> = {
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-housekeeping-secret",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS"
@@ -26,7 +26,7 @@ export function corsHeadersFor(requestOrigin: string | null): Record<string, str
   return headers;
 }
 
-export interface RequestContext {
+interface RequestContext {
   userId: string;
   db: SupabaseClient;
 }

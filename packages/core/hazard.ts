@@ -63,7 +63,7 @@ export interface HazardSummary {
 }
 
 /** A hit that counts as a confirming trip (spec 11.2). */
-export function isQualifyingHit(event: EvidenceEvent, category: HazardCategory): boolean {
+function isQualifyingHit(event: EvidenceEvent, category: HazardCategory): boolean {
   if (event.kind === "manual") return true;
   if (category === "pothole") {
     return event.kind === "paired" || (event.kind === "imu" && event.shape === "pothole");
@@ -115,7 +115,7 @@ export function hasCleanPasses(passes: readonly EvidencePass[], category: Hazard
 }
 
 /** The newest eligible pass felt the hazard: a later drive says it is still there. */
-export function newestPassHit(passes: readonly EvidencePass[], category: HazardCategory): boolean {
+function newestPassHit(passes: readonly EvidencePass[], category: HazardCategory): boolean {
   return eligiblePasses(passes, category)[0]?.hit ?? false;
 }
 

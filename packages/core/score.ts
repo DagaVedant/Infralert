@@ -1,6 +1,6 @@
 import { PARAMS } from "./params.ts";
 
-export interface ScoreInput {
+interface ScoreInput {
   model: number;
   weightedTrips: number;
   shape: number;

@@ -4,7 +4,7 @@
  */
 export type Vec3 = [number, number, number];
 
-export type GravityParams = {
+type GravityParams = {
   /** low-pass time constant while driving */
   tauS: number;
   /** seconds averaged for a calibration */
@@ -22,7 +22,7 @@ export type GravityParams = {
   mountShiftQuietS: number;
 };
 
-export const GRAVITY_PARAMS: GravityParams = {
+const GRAVITY_PARAMS: GravityParams = {
   tauS: 2.0,
   calibrateS: 2.0,
   calibrateMaxKmh: 3,
@@ -34,7 +34,7 @@ export const GRAVITY_PARAMS: GravityParams = {
 };
 
 export const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-export const norm = (a: Vec3): number => Math.sqrt(dot(a, a));
+const norm = (a: Vec3): number => Math.sqrt(dot(a, a));
 
 function angleDeg(a: Vec3, b: Vec3): number {
   const n = norm(a) * norm(b);
@@ -53,7 +53,7 @@ function mean(samples: { a: Vec3 }[]): Vec3 {
   return [sum[0] / n, sum[1] / n, sum[2] / n];
 }
 
-export type GravityUpdate = {
+type GravityUpdate = {
   /** gravity vector, or null until the first calibration finishes */
   gravity: Vec3 | null;
   /** true for the sample where a mount shift was found */

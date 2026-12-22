@@ -8,7 +8,7 @@ import { summarizeHazard, type HazardEvidence } from "./hazard.ts";
  */
 export type RpcCall = (name: string, args: Record<string, unknown>) => Promise<unknown>;
 
-export interface RescoreResult {
+interface RescoreResult {
   hazardId: number;
   before: HazardStatus;
   after: HazardStatus;
@@ -19,7 +19,7 @@ export interface RescoreResult {
  * packages/core (score, DTW, severity, lane, status), then store the summary.
  * Returns null when the hazard no longer exists.
  */
-export async function rescoreHazard(
+async function rescoreHazard(
   rpc: RpcCall,
   hazardId: number,
   nowMs: number,

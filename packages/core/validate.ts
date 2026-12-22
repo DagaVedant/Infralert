@@ -10,7 +10,7 @@ import type {
   VoteType
 } from "./api.ts";
 
-export interface ValidationResult<T> {
+interface ValidationResult<T> {
   value?: T;
   error?: string;
 }
