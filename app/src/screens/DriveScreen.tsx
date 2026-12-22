@@ -161,6 +161,9 @@ export function DriveScreen() {
   const [motionSamples, setMotionSamples] = useState<number[]>([]);
   const [liveEventCount, setLiveEventCount] = useState(0);
   const [motionAvailable, setMotionAvailable] = useState(false);
+  // read through a ref, so allowing motion does not rebuild stopCamera and end the drive
+  const motionAvailableRef = useRef(false);
+  motionAvailableRef.current = motionAvailable;
   const [incidentCount, setIncidentCount] = useState(0);
   const [imuTooSlow, setImuTooSlow] = useState(false);
   const [hazardAlerts, setHazardAlerts] = useState<{ hazard: Hazard; distanceM: number; seq: number }[]>([]);
@@ -259,7 +262,7 @@ export function DriveScreen() {
           liveTripIdRef.current,
           startedAtRef.current,
           liveEventsRef.current,
-          motionAvailable && !imuOffRef.current,
+          motionAvailableRef.current && !imuOffRef.current,
           cameraUsedRef.current,
           distanceRef.current,
           detectorRef.current?.gravity.mountShifts ?? 0,
@@ -270,7 +273,7 @@ export function DriveScreen() {
     } catch {
       setCameraError(true);
     }
-  }, [motionAvailable]);
+  }, []);
 
   const recordIncident = useCallback((peakG: number, troughG: number, shape: TripEvent['shape']) => {
     const location = currentLocationRef.current;

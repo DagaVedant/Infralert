@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { saveSettings } from '../lib/settings';
 import { DriveScreen } from './DriveScreen';
-import { startDriveCamera } from '../lib/vision/driveCamera';
+import { requestMotionAccess, startDriveCamera } from '../lib/vision/driveCamera';
 
+// a real wake lock takes a moment, long enough for React to render the motion answer first
+vi.mock('../lib/wakeLock', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  keepScreenOn: () => new Promise((resolve) => setTimeout(() => resolve(() => undefined), 20)),
+}));
 vi.mock('../lib/weather', () => ({ useRainWarning: () => false }));
 vi.mock('../lib/vision/driveCamera', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../lib/vision/driveCamera')>();
@@ -15,6 +20,8 @@ vi.mock('../lib/vision/driveCamera', async (importOriginal) => {
     startDriveCamera: vi.fn(),
   };
 });
+
+afterEach(cleanup);
 
 beforeEach(() => {
   localStorage.clear();
@@ -42,5 +49,20 @@ describe('DriveScreen pocket mode', () => {
     await screen.findByRole('heading', { name: 'Hold still' });
     expect(startDriveCamera).not.toHaveBeenCalled();
     expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('keeps driving when the phone allows motion sensors', async () => {
+    vi.mocked(requestMotionAccess).mockResolvedValueOnce(true);
+    render(
+      <MemoryRouter>
+        <DriveScreen />
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start drive' }));
+
+    await screen.findByRole('heading', { name: 'Hold still' });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.getByRole('heading', { name: 'Hold still' })).toBeTruthy();
   });
 });
