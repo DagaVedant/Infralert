@@ -404,11 +404,12 @@ export const es: Strings = {
 
   install: {
     title: 'Instala Infralert',
-    ready: 'Añádelo a tu pantalla de inicio para usarlo como una app.',
-    ios: 'Toca el botón Compartir y luego Añadir a pantalla de inicio.',
-    android: 'Abre el menú del navegador y toca Instalar app o Añadir a pantalla de inicio.',
+    ready: 'Infralert funciona desde la pantalla de inicio. Instálalo para continuar.',
+    ios: 'Infralert funciona desde la pantalla de inicio. Toca el botón Compartir, luego Añadir a pantalla de inicio y ábrelo desde allí.',
+    android: 'Infralert funciona desde la pantalla de inicio. Abre el menú del navegador, toca Instalar aplicación o Añadir a pantalla de inicio y ábrelo desde allí.',
     install: 'Instalar',
-    later: 'Ahora no',
+    done: 'Instalado. Abre Infralert desde la pantalla de inicio.',
+    inApp: '¿No ves esa opción? Abre esta página en Safari o Chrome.',
   },
   onboarding: {
     skip: 'Omitir',

@@ -998,7 +998,7 @@ button.row:hover {
 
 /* Drive */
 .drive-screen {
-  background: var(--drive-bg);
+  background: linear-gradient(var(--drive-top), var(--drive-bg) 320px);
   color: var(--on-sign);
 }
 
@@ -1506,14 +1506,8 @@ html:has(.drive-screen) body {
   to { opacity: 0; visibility: hidden; }
 }
 
-.install-prompt {
-  flex: none;
-  padding: calc(env(safe-area-inset-top) + var(--s2)) var(--s2) 0;
-}
-
-/* on the map and above the screen, notices stay slim so the content keeps the room */
-.map-overlay .banner,
-.install-prompt .banner {
+/* on the map, notices stay slim so the content keeps the room */
+.map-overlay .banner {
   gap: var(--s1);
   padding: var(--s2) var(--s3);
   font: var(--t-foot);

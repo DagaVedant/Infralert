@@ -14,3 +14,9 @@ export function isInstalled(): boolean {
       window.matchMedia?.('(display-mode: standalone)').matches,
   );
 }
+
+/** The install steps to show in place of the app. Legal pages stay readable in any browser. */
+export function installGate(pathname: string): 'ios' | 'android' | null {
+  if (/^\/settings\/(privacy|terms|licenses)/.test(pathname)) return null;
+  return installHint(navigator.userAgent, isInstalled());
+}

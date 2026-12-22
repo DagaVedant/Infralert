@@ -1,7 +1,8 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { InstallPrompt } from './components/InstallPrompt';
 import { TabBar } from './components/TabBar';
+import { InstallGate } from './components/InstallGate';
+import { installGate } from './lib/installHint';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
@@ -60,11 +61,12 @@ function showsTabBar(pathname: string): boolean {
 function AppLayout() {
   const { pathname } = useLocation();
   const tabs = showsTabBar(pathname);
+  const gate = installGate(pathname);
+  if (gate) return <InstallGate platform={gate} />;
 
   return (
     <div className="app-shell">
       <div className="app-column">
-        {tabs || pathname.startsWith('/onboarding') ? <InstallPrompt /> : null}
         <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
           <Suspense fallback={null}>
             <Outlet />

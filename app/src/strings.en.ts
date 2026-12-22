@@ -399,11 +399,12 @@ export const en = {
 
   install: {
     title: 'Install Infralert',
-    ready: 'Add it to your home screen to use it like an app.',
-    ios: 'Tap the Share button, then Add to Home Screen.',
-    android: 'Open the browser menu, then tap Install app or Add to Home screen.',
+    ready: 'Infralert runs from your home screen. Install it to continue.',
+    ios: 'Infralert runs from your home screen. Tap the Share button, then Add to Home Screen, then open it from there.',
+    android: 'Infralert runs from your home screen. Open the browser menu, tap Install app or Add to Home screen, then open it from there.',
     install: 'Install',
-    later: 'Not now',
+    done: 'Installed. Open Infralert from your home screen.',
+    inApp: 'No such option? Open this page in Safari or Chrome first.',
   },
   onboarding: {
     skip: 'Skip',
