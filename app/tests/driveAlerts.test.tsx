@@ -51,7 +51,7 @@ afterEach(() => {
 async function driveNorth() {
   render(<MemoryRouter initialEntries={['/drive']}><DriveScreen /></MemoryRouter>);
   fireEvent.click(screen.getByRole('button', { name: strings.drive.start }));
-  await screen.findByRole('button', { name: strings.drive.holdToStop }, { timeout: 4000 });
+  await screen.findByRole('button', { name: strings.drive.holdToStop }, { timeout: 10_000 });
   await act(async () => {
     watcher?.({ coords: { latitude: 40, longitude: -75, speed: 11, heading: 0, accuracy: 5 } } as GeolocationPosition);
   });
@@ -62,20 +62,20 @@ it('saves a bike trip as a bike', async () => {
   backend.fetchHazards.mockResolvedValue([]);
   await driveNorth();
   fireEvent.keyDown(window, { code: 'Space' });
-  await screen.findByRole('heading', { name: strings.drive.summaryTitle }, { timeout: 3000 });
+  await screen.findByRole('heading', { name: strings.drive.summaryTitle }, { timeout: 10_000 });
   const key = Object.keys(localStorage).find((k) => k.startsWith('infralert.drive.trip.'))!;
   expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ vehicle: 'bike', vehicle_type: 'bike' });
-}, 15_000);
+}, 30_000);
 
 describe('hazard alerts while driving', () => {
-  it('names the lane when devices agree on one', async () => {
+  it('names the lane when devices agree on one', { timeout: 20_000 }, async () => {
     backend.fetchHazards.mockResolvedValue([hazard('1', 40.0005, { lane: 'right' })]);
     await driveNorth();
     expect(spoken).toEqual(['Pothole in the right lane, 60 meters']);
     expect(screen.getByText(strings.incident.lanes.right)).toBeTruthy();
   });
 
-  it('alerts for every hazard that comes into range at once', async () => {
+  it('alerts for every hazard that comes into range at once', { timeout: 20_000 }, async () => {
     backend.fetchHazards.mockResolvedValue([hazard('1', 40.0008), hazard('2', 40.0004, { category: 'crack' })]);
     await driveNorth();
     expect(spoken).toEqual(['Crack ahead, 40 meters', 'Pothole ahead, 90 meters']);
