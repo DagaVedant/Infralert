@@ -3,7 +3,7 @@ name: Android
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['app/android/**', 'capacitor.config.ts', 'package-lock.json', '.github/workflows/android.yml']
+    paths: ['android/**', 'capacitor.config.ts', 'package-lock.json', '.github/workflows/android.yml']
   push:
     tags: ['v*']
 
@@ -43,10 +43,10 @@ jobs:
             exit 1
           fi
       - run: ./gradlew assembleRelease
-        working-directory: app/android
+        working-directory: android
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      - run: mv app/android/app/build/outputs/apk/release/app-release.apk infralert.apk
+      - run: mv android/app/build/outputs/apk/release/app-release.apk infralert.apk
       - uses: actions/upload-artifact@v4
         with:
           name: infralert-apk
