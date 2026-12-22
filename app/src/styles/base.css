@@ -15,6 +15,18 @@ body,
   min-height: 100%;
 }
 
+/* text is sized in rem from a 17px base, so it follows the text size the reader picked */
+html {
+  font-size: 106.25%;
+}
+
+/* iPhone gives a web page its text size setting only through this font */
+@supports (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
 body {
   font: var(--t-body);
   color: var(--ink);

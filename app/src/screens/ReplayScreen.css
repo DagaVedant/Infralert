@@ -135,7 +135,7 @@
 
 .replay-imu__marker-label {
   font: var(--t-cap);
-  font-size: 12px;
+  font-size: calc(12 * 1rem / 17);
   fill: var(--muted);
 }
 

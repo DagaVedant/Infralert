@@ -362,6 +362,6 @@
 }
 
 .demo-guided__progress {
-  font-size: 13px;
+  font-size: calc(13 * 1rem / 17);
   opacity: 0.8;
 }

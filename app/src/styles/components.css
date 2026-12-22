@@ -3,7 +3,7 @@
   font-family: 'Material Symbols Rounded', sans-serif;
   font-weight: 400;
   font-style: normal;
-  font-size: 24px;
+  font-size: calc(24 * 1rem / 17);
   line-height: 1;
   display: inline-block;
   vertical-align: middle;
@@ -78,6 +78,8 @@
   justify-content: center;
   gap: var(--s1);
   font: var(--t-cap);
+  /* as on iOS, tab labels stop growing so five still fit */
+  font-size: min(calc(12 * 1rem / 17), 14px);
   color: var(--muted);
   padding: 0;
 }
@@ -111,12 +113,12 @@
 
 .sign-panel__title {
   font: var(--t-headline);
-  font-size: 18px;
+  font-size: calc(18 * 1rem / 17);
 }
 
 .sign-panel__sub {
   font: var(--t-sub);
-  font-size: 14px;
+  font-size: calc(14 * 1rem / 17);
   margin-top: 2px;
   color: color-mix(in srgb, var(--on-sign) 92%, transparent);
 }
@@ -151,14 +153,14 @@
 
 .btn--lg {
   min-height: 52px;
-  font-size: 16px;
+  font-size: calc(16 * 1rem / 17);
   font-weight: 800;
   width: 100%;
 }
 
 .btn--sm {
   min-height: 44px;
-  font-size: 14px;
+  font-size: calc(14 * 1rem / 17);
   border-radius: var(--r-sm);
   padding: 0 var(--s3);
 }
@@ -273,7 +275,8 @@
 
 .row__body {
   flex: 1;
-  min-width: 0;
+  /* at large text sizes the value wraps instead of covering the title */
+  min-width: min-content;
 }
 
 .row__title {
@@ -288,13 +291,14 @@
   margin-top: 2px;
 }
 
-.row__date,
-.row__trailing {
+.row__date {
   white-space: nowrap;
 }
 
 .row__trailing {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 4em;
+  text-align: right;
   font: var(--t-sub);
   color: var(--muted);
 }
@@ -337,7 +341,7 @@ button.row:hover {
 
 .arc-gauge__name {
   font: var(--t-sub);
-  font-size: 14px;
+  font-size: calc(14 * 1rem / 17);
   font-weight: 600;
   display: block;
   line-height: 1.3;
@@ -610,7 +614,7 @@ button.row:hover {
   border-radius: 8px;
   background: var(--surface);
   color: var(--muted);
-  font-size: 13px;
+  font-size: calc(13 * 1rem / 17);
 }
 
 .map-filters {
@@ -1082,7 +1086,7 @@ button.row:hover {
 
 .drive-status {
   font: var(--t-large);
-  font-size: 28px;
+  font-size: calc(28 * 1rem / 17);
   line-height: 1.15;
 }
 
@@ -1187,7 +1191,7 @@ button.row:hover {
   background: var(--on-sign);
   color: var(--drive-bg);
   font-weight: 800;
-  font-size: 18px;
+  font-size: calc(18 * 1rem / 17);
   border-radius: var(--r-btn);
   position: relative;
   overflow: hidden;
@@ -1293,7 +1297,7 @@ button.row:hover {
   padding: 1px 6px;
   background: var(--warn);
   color: var(--ink);
-  font: 600 12px/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font: 600 calc(12 * 1rem / 17)/1.4 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   white-space: nowrap;
 }
 
