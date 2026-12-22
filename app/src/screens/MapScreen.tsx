@@ -471,7 +471,9 @@ export function MapScreen() {
             key={h.id}
             to={`/hazard/${h.id}`}
             leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
-            title={`${strings.category[h.category]}, ${severityLabel(h.severity)}, ${statusLabel(h)}${h.distance_m === undefined ? '' : `, ${formatDistance(h.distance_m)}`}`}
+            title={`${strings.category[h.category]}, ${severityLabel(h.severity)}`}
+            subtitle={statusLabel(h)}
+            trailing={h.distance_m === undefined ? undefined : formatDistance(h.distance_m)}
           />
         ))}
         {offline ? (
