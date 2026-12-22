@@ -1,3 +1,5 @@
+import { haversineM } from './geo';
+
 /**
  * Road smoothness score for one saved trip.
  *
@@ -28,14 +30,7 @@ export type SmoothnessScore = {
   hardHits: number;
 };
 
-export function distanceBetweenM(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const rad = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * rad;
-  const dLon = (b.lon - a.lon) * rad;
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
+export const distanceBetweenM = haversineM;
 
 type SmoothnessInput = {
   distanceM?: unknown;
