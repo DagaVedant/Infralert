@@ -53,6 +53,6 @@ jobs:
           name: infralert-apk
           path: infralert.apk
       - if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$GITHUB_REF_NAME" infralert.apk --title "Infralert $GITHUB_REF_NAME" --notes "Android APK for sideloading. Uninstall 0.1.0 first, it was signed with a different key."
+        run: gh release create "$GITHUB_REF_NAME" infralert.apk --title "Infralert $GITHUB_REF_NAME" --notes "Android APK for sideloading. Installs over 1.0.0. Uninstall 0.1.0 first."
         env:
           GH_TOKEN: ${{ github.token }}
