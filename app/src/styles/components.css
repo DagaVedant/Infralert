@@ -1474,3 +1474,8 @@ button.row:hover {
 @keyframes notice-away {
   to { opacity: 0; visibility: hidden; }
 }
+
+.install-prompt {
+  flex: none;
+  padding: calc(env(safe-area-inset-top) + var(--s2)) var(--s2) 0;
+}

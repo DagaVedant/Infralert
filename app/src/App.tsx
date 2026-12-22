@@ -1,5 +1,6 @@
 import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { InstallPrompt } from './components/InstallPrompt';
 import { TabBar } from './components/TabBar';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
@@ -64,6 +65,7 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <div className="app-column">
+        {tabs || pathname.startsWith('/onboarding') ? <InstallPrompt /> : null}
         <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
           <Suspense fallback={null}>
             <Outlet />

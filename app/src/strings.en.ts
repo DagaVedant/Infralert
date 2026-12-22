@@ -397,6 +397,14 @@ export const en = {
     offlineBody: 'Changes will apply on this phone until you reconnect.',
   },
 
+  install: {
+    title: 'Install Infralert',
+    ready: 'Add it to your home screen to use it like an app.',
+    ios: 'Tap the Share button, then Add to Home Screen.',
+    android: 'Open the browser menu, then tap Install app or Add to Home screen.',
+    install: 'Install',
+    later: 'Not now',
+  },
   onboarding: {
     skip: 'Skip',
     next: 'Next',

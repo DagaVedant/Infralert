@@ -402,6 +402,14 @@ export const es: Strings = {
     offlineBody: 'Los cambios se aplican en este teléfono hasta que vuelvas a conectarte.',
   },
 
+  install: {
+    title: 'Instala Infralert',
+    ready: 'Añádelo a tu pantalla de inicio para usarlo como una app.',
+    ios: 'Toca el botón Compartir y luego Añadir a pantalla de inicio.',
+    android: 'Abre el menú del navegador y toca Instalar app o Añadir a pantalla de inicio.',
+    install: 'Instalar',
+    later: 'Ahora no',
+  },
   onboarding: {
     skip: 'Omitir',
     next: 'Siguiente',

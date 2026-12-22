@@ -1,0 +1,16 @@
+/** Which install steps this browser needs, or null when there is nothing to offer. */
+export function installHint(userAgent: string, installed: boolean): 'ios' | 'android' | null {
+  if (installed) return null;
+  if (/iPhone|iPad|iPod/.test(userAgent)) return 'ios';
+  return /Android/.test(userAgent) ? 'android' : null;
+}
+
+/** Opened from the home screen, or inside the Android app. */
+export function isInstalled(): boolean {
+  const native = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return Boolean(
+    native?.isNativePlatform?.() ||
+      (navigator as { standalone?: boolean }).standalone ||
+      window.matchMedia?.('(display-mode: standalone)').matches,
+  );
+}
