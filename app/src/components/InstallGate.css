@@ -17,3 +17,11 @@
   color: var(--muted);
   font: var(--t-foot);
 }
+
+.install-gate > * {
+  animation: rise var(--d-slow) 80ms var(--ease) backwards;
+}
+
+.install-gate > img {
+  animation: pop-in var(--d-slow) var(--ease);
+}

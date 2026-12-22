@@ -494,8 +494,8 @@ button.row:hover {
 }
 
 .segmented__btn[aria-selected='true'] {
-  background: var(--surface);
   color: var(--accent);
+  font-weight: 800;
 }
 
 /* the marker behind the chosen option */
@@ -507,7 +507,6 @@ button.row:hover {
   width: 100%;
   border-radius: 6px;
   background: var(--surface);
-  font-weight: 800;
   box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
@@ -1450,19 +1449,85 @@ html:has(.drive-screen) body {
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; translate: var(--from, 0 10px); }
 }
 
 @keyframes lock-on {
   from { opacity: 0; scale: 1.15; }
 }
 
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.8; }
+}
+
+@keyframes dim {
+  from { background-color: transparent; }
+}
+
+@keyframes sheet-up {
+  from { translate: 0 100%; }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.5; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 100; }
+}
+
 @keyframes pop {
   50% { scale: 1.18; }
 }
 
-.app-column > .screen {
-  animation: fade var(--d-slow) var(--ease);
+/* deeper screens come in from the right and earlier ones from the left */
+[data-move='tab'] { --from: 0 10px; }
+[data-move='forward'] { --from: 28px 0; }
+[data-move='back'] { --from: -28px 0; }
+
+.app-bar__title {
+  animation: fade var(--d-mid) var(--ease);
+}
+
+.app-main[data-move='none'] :is(.app-bar__title, .screen-scroll > *) {
+  animation: none;
+}
+
+[aria-modal='true'] {
+  animation: dim var(--d-mid) var(--ease);
+}
+
+[aria-modal='true'] > * {
+  animation: sheet-up var(--d-slow) var(--ease);
+}
+
+.map-filters {
+  transform-origin: 100% 0;
+  animation: panel-in var(--d-mid) var(--ease);
+}
+
+@keyframes panel-in {
+  from { opacity: 0; scale: 0.96; }
+}
+
+.map-sheet {
+  animation: sheet-up var(--d-slow) var(--ease);
+}
+
+.map-overlay > .banner {
+  animation: rise var(--d-mid) var(--ease);
+}
+
+.map-marker--new > svg {
+  animation: pop-in var(--d-slow) var(--ease) backwards;
+}
+
+.skeleton__block {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.arc-gauge path:last-child {
+  animation: draw 500ms var(--ease);
 }
 
 .screen-scroll > *,
@@ -1479,6 +1544,9 @@ html:has(.drive-screen) body {
 .drive-ready__actions { animation-delay: 80ms; }
 .screen-scroll > :nth-child(n + 4) { animation-delay: 120ms; }
 
+/* a screen gone back to is already read, so it returns in one piece */
+.app-main[data-move='back'] > .screen > .screen-scroll > * { animation-delay: 0ms; }
+
 .tab-bar__ind {
   transition: transform var(--d-fast) var(--ease);
 }
@@ -1490,16 +1558,29 @@ html:has(.drive-screen) body {
 .tab-bar__link:active .tab-bar__ind,
 .chip:active,
 .hold-stop:active,
+.fab:active,
 .passenger-hold:active,
 .icon-btn:active {
   transform: scale(0.96);
 }
 
+.btn,
 .chip,
 .hold-stop,
+.fab,
 .passenger-hold,
 .icon-btn {
-  transition: transform var(--d-fast) var(--ease);
+  transition: transform var(--d-fast) var(--ease), background-color var(--d-fast) var(--ease), color var(--d-fast) var(--ease);
+}
+
+/* a pressed row darkens at once and clears slowly */
+.row:is(a, button) {
+  transition: background-color var(--d-mid) var(--ease);
+}
+
+.row:is(a, button):active:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  transition-duration: 0ms;
 }
 
 .chip {

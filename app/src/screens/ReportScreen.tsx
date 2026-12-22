@@ -26,6 +26,7 @@ import {
   saveReportDraft,
   type ReportPayload,
 } from '../lib/reportQueue';
+import type { Move } from '../lib/motion';
 import { strings } from '../strings';
 import { LocationPicker } from './report/LocationPicker';
 import './ReportScreen.css';
@@ -78,6 +79,11 @@ export function ReportScreen() {
   const offline = isOffline(state);
 
   const [step, setStep] = useState(1);
+  const [move, setMove] = useState<Move>('tab');
+  const goTo = (next: number) => {
+    setMove(next > step ? 'forward' : 'back');
+    setStep(next);
+  };
   const [draft] = useState(loadReportDraft);
   const [category, setCategory] = useState<HazardCategory | null>(draft?.category ?? null);
   const [lat, setLat] = useState(draft?.lat ?? REPORT_DEMO_PIN.lat);
@@ -188,6 +194,7 @@ export function ReportScreen() {
         <AppBar title={strings.report.title} centerTitle />
         <div className="screen-scroll">
           <div className="report-success">
+            {!queued ? <Icon name="check_circle" filled size={56} className="report-success__check" /> : null}
             <h2 className="report-success__id">
               {queued ? strings.report.queuedTitle : strings.report.successTitle}
             </h2>
@@ -309,7 +316,7 @@ export function ReportScreen() {
           ) : undefined
         }
       />
-      <div className="screen-scroll">
+      <div className="screen-scroll" data-move={move}>
         {offline ? <Banner variant="offline">{strings.report.offlineBanner}</Banner> : null}
 
         <p className="report-step">{strings.report.stepOf(step, STEPS)}</p>
@@ -461,7 +468,7 @@ export function ReportScreen() {
           {submitError ? <Banner variant="error">{submitError}</Banner> : null}
           <div className="report-actions__row">
             {step > 1 ? (
-              <Button variant="secondary" onClick={() => setStep((s) => s - 1)}>
+              <Button variant="secondary" onClick={() => goTo(step - 1)}>
                 {strings.report.back}
               </Button>
             ) : null}
@@ -469,7 +476,7 @@ export function ReportScreen() {
               <Button
                 variant="primary"
                 disabled={!canNext}
-                onClick={() => setStep((s) => s + 1)}
+                onClick={() => goTo(step + 1)}
               >
                 {strings.report.next}
               </Button>

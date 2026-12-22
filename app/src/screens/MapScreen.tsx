@@ -83,6 +83,7 @@ export function MapScreen() {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const seenMarkers = useRef(new Set<string>());
   const [mapFailed, setMapFailed] = useState(false);
   const [mapReady, setMapReady] = useState(false);
   // a failed search or location, shown until the next try
@@ -260,6 +261,7 @@ export function MapScreen() {
       el.type = 'button';
       el.className = `map-marker map-marker--${h.severity ?? 'unrated'}`;
       el.dataset.status = h.status;
+      if (!seenMarkers.current.has(h.id)) el.classList.add('map-marker--new');
       el.addEventListener('click', () => navigate(`/hazard/${h.id}`));
 
       el.innerHTML = hazardBadgeSvg(h.category, h.status, h.severity);
@@ -274,6 +276,7 @@ export function MapScreen() {
       el.setAttribute('aria-label', markerLabel(h));
       return marker;
     });
+    seenMarkers.current = new Set(showMarkers ? visible.map((h) => h.id) : []);
     return () => {
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];

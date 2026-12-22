@@ -101,6 +101,11 @@
   padding-top: var(--s3);
 }
 
+.report-success__check {
+  color: var(--green);
+  animation: pop-in var(--d-slow) 120ms var(--ease) backwards;
+}
+
 .report-success__id {
   font: var(--t-title);
   color: var(--ink);

@@ -1,8 +1,9 @@
-import { Suspense, lazy, type ComponentType, type ReactNode } from 'react';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Suspense, lazy, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { Navigate, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { TabBar } from './components/TabBar';
 import { InstallGate } from './components/InstallGate';
 import { installGate } from './lib/installHint';
+import { moveBetween, type Move } from './lib/motion';
 import { hasFinishedOnboarding } from './lib/onboarding';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
@@ -58,8 +59,22 @@ function showsTabBar(pathname: string): boolean {
   return TAB_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+let swiped = false;
+window.addEventListener('popstate', (event) => {
+  swiped = event.hasUAVisualTransition;
+});
+
 function AppLayout() {
   const { pathname } = useLocation();
+  const popped = useNavigationType() === 'POP';
+  const [last, setLast] = useState<{ pathname: string; move: Move }>({ pathname, move: 'tab' });
+  if (last.pathname !== pathname) {
+    setLast({ pathname, move: moveBetween(last.pathname, pathname, popped, swiped) });
+  }
+  // a new screen starts at its top; going back returns to the old place
+  useLayoutEffect(() => {
+    if (!popped) document.documentElement.scrollTop = 0;
+  }, [pathname, popped]);
   const tabs = showsTabBar(pathname);
   const gate = installGate(pathname);
   if (gate) return <InstallGate platform={gate} />;
@@ -67,7 +82,7 @@ function AppLayout() {
   return (
     <div className="app-shell">
       <div className="app-column">
-        <main className={`app-main${tabs ? ' with-tabs' : ''}`}>
+        <main className={`app-main${tabs ? ' with-tabs' : ''}`} data-move={last.move}>
           <Suspense fallback={null}>
             <Outlet />
           </Suspense>

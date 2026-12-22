@@ -139,7 +139,7 @@ ol {
 .screen-scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
   padding: var(--s2) var(--s4) var(--s5);
   display: flex;
   flex-direction: column;
