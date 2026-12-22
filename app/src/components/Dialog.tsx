@@ -1,4 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { play } from '../lib/motion';
 
 type DialogProps = {
   className: string;
@@ -27,6 +28,24 @@ export function Dialog({ className, onClose, children, labelledBy, label, role =
       if (before instanceof HTMLElement && before.isConnected) before.focus();
     };
   }, []);
+
+  // a closed sheet goes back on the page, out of reach, for as long as it takes to slide away
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (!node || role !== 'dialog') return;
+    return () =>
+      queueMicrotask(() => {
+        if (node.isConnected) return;
+        const panel = node.firstElementChild;
+        const slide = panel && play(panel, { translate: ['0 0', '0 100%'] }, { duration: 200, fill: 'forwards' });
+        if (!slide) return;
+        node.inert = true;
+        node.style.pointerEvents = 'none';
+        document.body.append(node);
+        play(node, { backgroundColor: [getComputedStyle(node).backgroundColor, 'transparent'] }, { duration: 200, fill: 'forwards' });
+        slide.onfinish = () => node.remove();
+      });
+  }, [role]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
