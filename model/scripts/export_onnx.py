@@ -19,7 +19,8 @@ import onnx
 import onnxruntime as ort
 from ultralytics import YOLO
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+from evaluate import _resolve
+
 MODEL_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_WEIGHTS = MODEL_DIR / "runs" / "rdd_y11n" / "weights" / "best.pt"
 DEFAULT_OUT = MODEL_DIR / "artifacts"
@@ -46,13 +47,6 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--device", default="")
     p.add_argument("--batch", type=int, default=8)
     return p.parse_args()
-
-
-def _resolve(path: str | Path) -> Path:
-    path = Path(path)
-    if path.is_absolute():
-        return path
-    return (REPO_ROOT / path).resolve()
 
 
 def export_fp32(weights: Path, out_dir: Path, imgsz: int, opset: int) -> Path:
@@ -133,7 +127,6 @@ def benchmark_variant(path: Path, imgsz: int, runs: int = 20) -> dict[str, Any]:
 
     x = np.random.randn(*feed_shape).astype(np.float32)
     feed = {in_meta.name: x}
-    # Warmup
     session.run(None, feed)
     times: list[float] = []
     for _ in range(runs):
