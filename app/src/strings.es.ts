@@ -167,7 +167,7 @@ export const es: Strings = {
       `${category} detectado, ${confidence} % de confianza`,
     speedKmh: (speed: number) => `${speed} km/h`,
     calibrating: 'Mantén el teléfono quieto',
-    calibratingBody: 'Calibrando la gravedad durante 2 segundos.',
+    calibratingBody: 'Calibrando la gravedad durante 5 segundos.',
     watching: 'Vigilando la vía',
     paused: 'En pausa, la pantalla se bloqueó',
     summaryTitle: 'Resumen del viaje',

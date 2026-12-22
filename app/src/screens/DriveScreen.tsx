@@ -56,7 +56,7 @@ import { severityLabel, strings } from '../strings';
 
 const HOLD_MS = 1000;
 const PASSENGER_HOLD_MS = 3000;
-const CALIBRATE_MS = 2000;
+const CALIBRATE_MS = 5000;
 const AHEAD_M = 80;
 const DIM_AFTER_MS = 20_000;
 

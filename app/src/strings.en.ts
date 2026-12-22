@@ -164,7 +164,7 @@ export const en = {
       `${category} detected, ${confidence}% confidence`,
     speedKmh: (speed: number) => `${speed} km/h`,
     calibrating: 'Hold still',
-    calibratingBody: 'Calibrating gravity for 2 seconds.',
+    calibratingBody: 'Calibrating gravity for 5 seconds.',
     watching: 'Watching the road',
     paused: 'Paused: screen was locked',
     summaryTitle: 'Trip summary',

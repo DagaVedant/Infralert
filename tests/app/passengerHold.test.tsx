@@ -58,7 +58,7 @@ it('unlocks the screen only after a 3 s passenger hold', async () => {
     </MemoryRouter>,
   );
   fireEvent.click(screen.getByRole('button', { name: strings.drive.start }));
-  for (let i = 0; i < 5; i++) await act(() => vi.advanceTimersByTimeAsync(1000));
+  for (let i = 0; i < 6; i++) await act(() => vi.advanceTimersByTimeAsync(1000));
 
   expect(screen.queryByRole('button', { name: strings.drive.closeDrive })).toBeNull();
   const hold = screen.getByRole('button', { name: strings.drive.passengerHold });
