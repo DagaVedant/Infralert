@@ -43,11 +43,10 @@ startReportQueueListener();
 startTripOutboxListener();
 startAccountSync();
 
-const TAB_PREFIXES = ['/map', '/list', '/hazard', '/report', '/reports', '/settings'];
+const TAB_PREFIXES = ['/map', '/list', '/drive', '/hazard', '/report', '/reports', '/settings'];
 const showDeveloperTools = import.meta.env.DEV;
 
 function showsTabBar(pathname: string): boolean {
-  if (pathname.startsWith('/drive')) return false;
   if (pathname.startsWith('/onboarding')) return false;
   if (pathname.startsWith('/trip/')) return false;
   if (pathname.startsWith('/replay/')) return false;

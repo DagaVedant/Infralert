@@ -1002,6 +1002,33 @@ button.row:hover {
   color: var(--on-sign);
 }
 
+/* iPhone colors its status bar from the page, so the page starts where the gradient does */
+html:has(.drive-screen),
+html:has(.drive-screen) body {
+  background: var(--drive-top);
+}
+
+.app-column:has(.drive-screen) {
+  background: var(--drive-bg);
+}
+
+/* the tab bar turns dark with the screen */
+.app-column:has(.drive-screen) .tab-bar {
+  --surface: #171b20;
+  --line: #2a3038;
+  --muted: #9aa7b6;
+  --accent: #8fb6ee;
+}
+
+/* a stray tab tap must not end a drive, so there is no tab bar while one runs */
+.app-column:has(:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused)) .tab-bar {
+  display: none;
+}
+
+.app-column:has(:is(.drive-screen--calibrating, .drive-screen--watching, .drive-screen--paused)) .app-main {
+  padding-bottom: 0;
+}
+
 .app-column:has(.drive-screen) {
   height: 100dvh;
 }
