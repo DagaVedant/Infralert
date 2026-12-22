@@ -1,7 +1,5 @@
 import { LANES, PARAMS, VEHICLE_TYPES } from "./params.ts";
 import type {
-  EventKind,
-  EventShape,
   HazardCategory,
   IngestEvent,
   IngestPass,
@@ -330,14 +328,6 @@ export function validateSegmentRequest(input: unknown): ValidationResult<Segment
 
 export function isHazardCategory(value: unknown): value is HazardCategory {
   return ["pothole", "crack", "debris", "signal", "animal", "other"].includes(value as string);
-}
-
-export function isEventKind(value: unknown): value is EventKind {
-  return ["paired", "camera", "imu"].includes(value as string);
-}
-
-export function isEventShape(value: unknown): value is EventShape {
-  return ["pothole", "bump", "spike"].includes(value as string);
 }
 
 export function isVehicle(value: unknown): value is Vehicle {
