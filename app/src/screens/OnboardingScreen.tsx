@@ -66,7 +66,7 @@ function OnboardingArt({ step }: { step: number }) {
         >
           {ART.tagline}
         </text>
-        <image href="/signs/pothole.svg" x="180" y="34" width="112" height="99" />
+        <image href="/images/signs/pothole.svg" x="180" y="34" width="112" height="99" />
       </svg>
     );
   }
@@ -156,7 +156,7 @@ function PermissionCard({ onNext }: { onNext: () => void }) {
   return (
     <>
       <section className="perm-card" aria-labelledby="perm-card-title">
-        <img className="perm-card__icon" src="/icon-192.png" alt="" width="56" height="56" />
+        <img className="perm-card__icon" src="/images/icons/icon-192.png" alt="" width="56" height="56" />
         <PageTitle id="perm-card-title" className="perm-card__title">{card.title}</PageTitle>
         <p className="perm-card__note">{card.note}</p>
         <dl className="perm-card__list">

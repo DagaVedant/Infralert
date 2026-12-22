@@ -26,7 +26,7 @@ const ICON_ATTRS =
 
 // Ukraine road sign 1.12 (dip or pothole), public domain, "UA road sign 1.12.svg" on Wikimedia Commons.
 const POTHOLE_SIGN =
-  '<image class="pothole-sign" href="/signs/pothole.svg" x="1" y="2.5" width="26" height="23"/>';
+  '<image class="pothole-sign" href="/images/signs/pothole.svg" x="1" y="2.5" width="26" height="23"/>';
 
 /** Bare pictogram, for pickers and lists that do not show severity. */
 export function categoryIconSvg(category: HazardCategory): string {
