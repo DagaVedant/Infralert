@@ -8,6 +8,7 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
+  rateLimited,
   serve,
   readJson
 } from "../_shared/http.ts";
@@ -26,9 +27,7 @@ serve(async (request: Request): Promise<Response> => {
       context.db, context.userId, "votes", PARAMS.limits.votesPerDay,
       PARAMS.rateWindowsSeconds.day
     );
-    if (!allowed) return errorResponse("rate limit exceeded", 429, {
-      "Retry-After": String(PARAMS.rateWindowsSeconds.day)
-    });
+    if (!allowed) return rateLimited(PARAMS.rateWindowsSeconds.day);
 
     const { data: voteResult, error } = await context.db.rpc("apply_vote", {
       p_device_id: context.userId,

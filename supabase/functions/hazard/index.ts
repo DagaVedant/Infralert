@@ -1,6 +1,5 @@
 import {
-  authenticate,
-  createServiceClient,
+  authenticateOptional,
   errorResponse,
   failureResponse,
   isResponse,
@@ -18,14 +17,9 @@ serve(async (request: Request): Promise<Response> => {
     const id = Number(url.searchParams.get("id"));
     if (!Number.isSafeInteger(id) || id < 1) return errorResponse("id must be a positive integer", 400);
 
-    let userId: string | null = null;
-    let db = createServiceClient();
-    if (request.headers.has("authorization")) {
-      const context = await authenticate(request);
-      if (isResponse(context)) return context;
-      userId = context.userId;
-      db = context.db;
-    }
+    const auth = await authenticateOptional(request);
+    if (isResponse(auth)) return auth;
+    const { userId, db } = auth;
     const { data, error } = await db.rpc("hazard_details", {
       p_hazard_id: id,
       p_device_id: userId
@@ -36,7 +30,7 @@ serve(async (request: Request): Promise<Response> => {
     const detail = data as Record<string, unknown>;
     delete detail.photoPath;
     detail.photoUrl = null;
-    const { data: log, error: logError } = await createServiceClient()
+    const { data: log, error: logError } = await db
       .from("hazard_status_log")
       .select("from_status, to_status, note, changed_at")
       .eq("hazard_id", id)

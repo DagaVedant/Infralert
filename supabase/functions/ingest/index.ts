@@ -8,6 +8,8 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
+  photoUploadUrl,
+  rateLimited,
   serve,
   readJson
 } from "../_shared/http.ts";
@@ -33,9 +35,7 @@ serve(async (request: Request): Promise<Response> => {
       PARAMS.rateWindowsSeconds.hour, validated.value.passes.length
     );
     if (!eventsAllowed || !passesAllowed) {
-      return errorResponse("rate limit exceeded", 429, {
-        "Retry-After": String(PARAMS.rateWindowsSeconds.hour)
-      });
+      return rateLimited(PARAMS.rateWindowsSeconds.hour);
     }
 
     const { data, error } = await context.db.rpc("ingest_batch", {
@@ -62,11 +62,7 @@ serve(async (request: Request): Promise<Response> => {
       if (typeof item !== "object" || item === null) continue;
       const photo = item as Record<string, unknown>;
       if (typeof photo.clientId !== "string" || typeof photo.path !== "string") continue;
-      const { data: signed, error: signingError } = await context.db.storage
-        .from("photos")
-        .createSignedUploadUrl(photo.path, { upsert: true });
-      if (signingError || !signed) throw new Error("photo upload URL creation failed");
-      photoUploads.push({ clientId: photo.clientId, uploadUrl: signed.signedUrl });
+      photoUploads.push({ clientId: photo.clientId, uploadUrl: await photoUploadUrl(context.db, photo.path) });
     }
     return jsonResponse({ ...result, photoUploads });
   } catch (error) {

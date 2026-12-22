@@ -1,7 +1,6 @@
 import { isCalendarDay, isHazardCategory } from "../../../packages/core/validate.ts";
 import {
-  authenticate,
-  createServiceClient,
+  authenticateOptional,
   errorResponse,
   failureResponse,
   isResponse,
@@ -27,14 +26,9 @@ serve(async (request: Request): Promise<Response> => {
       if (!allowed.has(key)) return errorResponse(`${key} is not allowed`, 400);
     }
 
-    let userId: string | null = null;
-    let db = createServiceClient();
-    if (request.headers.has("authorization")) {
-      const context = await authenticate(request);
-      if (isResponse(context)) return context;
-      userId = context.userId;
-      db = context.db;
-    }
+    const auth = await authenticateOptional(request);
+    if (isResponse(auth)) return auth;
+    const { userId, db } = auth;
 
     let west: number | null = null;
     let south: number | null = null;

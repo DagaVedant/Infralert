@@ -8,6 +8,7 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
+  rateLimited,
   serve,
   readJson
 } from "../_shared/http.ts";
@@ -28,9 +29,7 @@ serve(async (request: Request): Promise<Response> => {
       PARAMS.rateWindowsSeconds.hour
     );
     if (!allowed) {
-      return errorResponse("rate limit exceeded", 429, {
-        "Retry-After": String(PARAMS.rateWindowsSeconds.hour)
-      });
+      return rateLimited(PARAMS.rateWindowsSeconds.hour);
     }
 
     const { data, error } = await context.db.rpc("submit_road_segments", {

@@ -8,13 +8,14 @@ import {
   isResponse,
   jsonResponse,
   methodNotAllowed,
+  isRecord,
+  photoUploadUrl,
+  rateLimited,
   serve,
-  readJson
+  readJson,
+  uuidPattern
 } from "../_shared/http.ts";
 import { rescore } from "../_shared/rescore.ts";
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
 
 serve(async (request: Request): Promise<Response> => {
   if (request.method !== "POST") return methodNotAllowed("POST, OPTIONS");
@@ -30,7 +31,7 @@ serve(async (request: Request): Promise<Response> => {
     const unknown = Object.keys(body).find((key) => !allowed.includes(key));
     if (unknown) return errorResponse(`${unknown} is not allowed`, 400);
     if (typeof body.clientId !== "string" ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.clientId)) {
+        !uuidPattern.test(body.clientId)) {
       return errorResponse("clientId must be a UUID", 400);
     }
     if (!isHazardCategory(body.category)) return errorResponse("category is invalid", 400);
@@ -65,9 +66,7 @@ serve(async (request: Request): Promise<Response> => {
       context.db, context.userId, "reports", PARAMS.limits.reportsPerDay,
       PARAMS.rateWindowsSeconds.day
     );
-    if (!allowedByRate) return errorResponse("rate limit exceeded", 429, {
-      "Retry-After": String(PARAMS.rateWindowsSeconds.day)
-    });
+    if (!allowedByRate) return rateLimited(PARAMS.rateWindowsSeconds.day);
 
     const { data, error } = await context.db.rpc("submit_manual_report", {
       p_device_id: context.userId,
@@ -99,11 +98,7 @@ serve(async (request: Request): Promise<Response> => {
     };
     if (typeof result.duplicateOf === "number") response.duplicateOf = result.duplicateOf;
     if (typeof result.uploadPath === "string") {
-      const { data: signed, error: signingError } = await context.db.storage
-        .from("photos")
-        .createSignedUploadUrl(result.uploadPath, { upsert: true });
-      if (signingError || !signed) throw new Error("photo upload URL creation failed");
-      response.uploadUrl = signed.signedUrl;
+      response.uploadUrl = await photoUploadUrl(context.db, result.uploadPath);
     }
     return jsonResponse(response);
   } catch (error) {

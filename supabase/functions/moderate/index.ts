@@ -7,14 +7,13 @@ import {
   jsonResponse,
   methodNotAllowed,
   serve,
-  readJson
+  isRecord,
+  readJson,
+  uuidPattern
 } from "../_shared/http.ts";
 import { allRows } from "../_shared/pages.ts";
 import { hazardIdList, rescore, supabaseRpc } from "../_shared/rescore.ts";
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const zoneReasons = ["speed bump", "rail crossing", "manhole or drain", "other"] as const;
 
 serve(async (request: Request): Promise<Response> => {

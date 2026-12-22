@@ -125,11 +125,37 @@ export async function consumeLimit(
   return data === true;
 }
 
+/** Like authenticate, but a request with no Authorization header goes through with no device. */
+export async function authenticateOptional(
+  request: Request
+): Promise<{ userId: string | null; db: SupabaseClient } | Response> {
+  if (!request.headers.has("authorization")) return { userId: null, db: createServiceClient() };
+  const context = await authenticate(request);
+  if (isResponse(context)) return context;
+  return { userId: context.userId, db: context.db };
+}
+
+export function rateLimited(windowSeconds: number): Response {
+  return errorResponse("rate limit exceeded", 429, { "Retry-After": String(windowSeconds) });
+}
+
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** A signed URL the phone uploads one photo to. The bucket checks the size and type. */
+export async function photoUploadUrl(db: SupabaseClient, path: string): Promise<string> {
+  const { data, error } = await db.storage.from("photos").createSignedUploadUrl(path, { upsert: true });
+  if (error || !data) throw new Error("photo upload URL creation failed");
+  return data.signedUrl;
+}
+
 export function failureResponse(error: unknown): Response {
   console.error("Edge Function request failed", error);
   return errorResponse("server error", 500);
 }
 
-export function isResponse(value: RequestContext | Response): value is Response {
+export function isResponse(value: unknown): value is Response {
   return value instanceof Response;
 }
