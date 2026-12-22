@@ -7,5 +7,4 @@ export const driveQualityEs: DriveQualityStrings = {
   mountTitle: 'Revisa el soporte del teléfono',
   mountSky: 'La vista es casi todo cielo. Inclina el teléfono hacia abajo para que la vía ocupe la mitad inferior.',
   mountDashboard: 'La vista es casi todo tablero. Sube el teléfono o inclínalo para que la vía ocupe la vista.',
-  mountGuide: 'Mantén la línea del horizonte cerca del centro y la vía entre las dos líneas.',
 };
