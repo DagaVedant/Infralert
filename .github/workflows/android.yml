@@ -25,16 +25,34 @@ jobs:
           java-version: 21
       - run: npm ci --prefix app
       - run: npm --prefix app run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          # the hosted database holds seeded sample hazards
+          VITE_SIMULATED: 'true'
       - run: npx cap sync android
         working-directory: app
+      - name: Unpack the signing key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            echo "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "A release needs the signing key"
+            exit 1
+          fi
       - run: ./gradlew assembleRelease
         working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       - run: mv app/android/app/build/outputs/apk/release/app-release.apk infralert.apk
       - uses: actions/upload-artifact@v4
         with:
           name: infralert-apk
           path: infralert.apk
       - if: startsWith(github.ref, 'refs/tags/v')
-        run: gh release create "$GITHUB_REF_NAME" infralert.apk --title "Infralert $GITHUB_REF_NAME" --notes "Android APK. Signed with a debug key, for sideloading."
+        run: gh release create "$GITHUB_REF_NAME" infralert.apk --title "Infralert $GITHUB_REF_NAME" --notes "Android APK for sideloading. Uninstall 0.1.0 first, it was signed with a different key."
         env:
           GH_TOKEN: ${{ github.token }}

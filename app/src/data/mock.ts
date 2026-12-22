@@ -415,7 +415,7 @@ export const settingsSnapshot: SettingsSnapshot = {
   mount_height_cm: 120,
   camera_fov_deg: 70,
   replay_cap_mb: 200,
-  version: '0.1.0',
+  version: '1.0.0',
   is_team_account: true,
 };
 
