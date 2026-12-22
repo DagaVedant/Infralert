@@ -82,3 +82,10 @@ describe('offline assistant retrieval', () => {
     expect(strings.assistant.noCache).toBeTruthy();
   });
 });
+
+describe('Spanish questions', () => {
+  it('ignores how long and can I words', () => {
+    const doc = { text: 'En Nueva York, el reclamo se debe presentar en los 90 días.', sourceLabel: 'x', simulated: false, fromCache: false };
+    expect(search('¿Cuánto tiempo tengo para reclamar en Nueva York?', [doc])).toHaveLength(1);
+  });
+});

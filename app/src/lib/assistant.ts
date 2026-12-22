@@ -30,7 +30,7 @@ const STOP_WORDS = new Set([
   // Spanish, the app's other language
   'el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', 'unas', 'es', 'son', 'está', 'están', 'hay', 'qué', 'que',
   'cuál', 'dónde', 'donde', 'cuándo', 'cuando', 'cómo', 'como', 'de', 'del', 'al', 'en', 'por', 'para', 'con', 'se',
-  'mi', 'mis', 'sobre',
+  'mi', 'mis', 'sobre', 'cuánto', 'cuanto', 'cuánta', 'cuanta', 'tiempo', 'tengo', 'puedo', 'puede',
 ]);
 
 export type AssistantDoc = {
