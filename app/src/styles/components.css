@@ -1479,3 +1479,11 @@ button.row:hover {
   flex: none;
   padding: calc(env(safe-area-inset-top) + var(--s2)) var(--s2) 0;
 }
+
+/* on the map and above the screen, notices stay slim so the content keeps the room */
+.map-overlay .banner,
+.install-prompt .banner {
+  gap: var(--s1);
+  padding: var(--s2) var(--s3);
+  font: var(--t-foot);
+}
