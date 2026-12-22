@@ -1,6 +1,6 @@
 import type { Map as StreetMap, StyleSpecification } from 'maplibre-gl';
 
-const STREETS_URL = 'https://tiles.openfreemap.org/styles/liberty';
+const STREETS_URL = 'https://tiles.openfreemap.org/styles/';
 
 /**
  * The street style compares numbers such as the rank of a place that many map features do not have,
@@ -25,7 +25,9 @@ export function loadStreets(map: StreetMap): void {
   map.on('styleimagemissing', ({ id }) => {
     if (!map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
   });
-  map.setStyle(STREETS_URL, {
+  // shortcut: picked when the map is made, so switching the phone to dark shows on the next map
+  const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  map.setStyle(STREETS_URL + (dark ? 'dark' : 'liberty'), {
     transformStyle: (_previous, next): StyleSpecification => ({ ...next, layers: withNumbers(next.layers) }),
   });
 }

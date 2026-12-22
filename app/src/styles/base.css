@@ -69,7 +69,7 @@ ol {
 
 ::selection {
   background: var(--warn);
-  color: var(--ink);
+  color: var(--drive-bg);
 }
 
 :focus-visible {

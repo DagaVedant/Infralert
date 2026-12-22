@@ -1,8 +1,8 @@
-﻿/* Light only. Palette: soft flag red, white and blue, with guide-sign green.
+﻿/* Light and dark, following the phone. Palette: soft flag red, white and blue, with guide-sign green.
    Contrast (WCAG): ink/bg 15.2, muted/bg 5.5, white on blue 6.9, white on green 5.2,
    white on red 5.9, blue on blue-soft 6.0, red on red-soft 5.2, green on green-soft 4.6. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg: #f5f7fa;
   --surface: #ffffff;
   --ink: #16212e;
@@ -51,6 +51,30 @@
   --app-max: 480px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tabbar-h: calc(64px + var(--safe-bottom));
+}
+
+/* night colors, for screens only so printed reports stay black on white.
+   Contrast: ink/bg 15.7, muted/surface 6.6, blue on its text 8.4, red on red-soft 7.1 */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e141b;
+    --surface: #18212b;
+    --ink: #e8edf3;
+    --muted: #9aa7b6;
+    --line: #2a3542;
+
+    --blue: #8fb6ee;
+    --blue-soft: #1c2d45;
+    --green: #6cc39a;
+    --green-soft: #16302a;
+    --red: #ff9298;
+    --red-soft: #3a1e22;
+    --amber: #f0b44c;
+    --amber-soft: #352a12;
+
+    --sign: #256243;
+    --on-accent: #0b1a30;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
