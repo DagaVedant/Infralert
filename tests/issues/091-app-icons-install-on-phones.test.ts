@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const app = new URL("../../app/", import.meta.url);
-const config = readFileSync(new URL("vite.config.ts", app), "utf8");
+const config = readFileSync(new URL("../vite.config.ts", app), "utf8");
 const html = readFileSync(new URL("index.html", app), "utf8");
 const icons = [...config.matchAll(/\{[^{}]*\bsrc:\s*['"]([^'"]+)['"][^{}]*\}/g)].map((m) => ({
   src: m[1], text: m[0]

@@ -1,13 +1,18 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "lib": ["ES2022", "DOM"]
+    "types": ["node", "vite/client", "vite-plugin-pwa/client"]
   },
-  "include": ["packages/core/**/*.ts", "supabase/tests/**/*.ts"]
+  "include": ["app/src", "packages/core", "tests/core", "tests/supabase", "tests/app/unit", "vite.config.ts", "capacitor.config.ts"]
 }

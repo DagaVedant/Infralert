@@ -3,7 +3,7 @@ name: Android
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['app/android/**', 'app/capacitor.config.ts', '.github/workflows/android.yml']
+    paths: ['app/android/**', 'capacitor.config.ts', 'package-lock.json', '.github/workflows/android.yml']
   push:
     tags: ['v*']
 
@@ -18,20 +18,19 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - run: npm ci --prefix app
-      - run: npm --prefix app run build
+      - run: npm ci
+      - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           # the hosted database holds seeded sample hazards
           VITE_SIMULATED: 'true'
       - run: npx cap sync android
-        working-directory: app
       - name: Unpack the signing key
         env:
           ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
