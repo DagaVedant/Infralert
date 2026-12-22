@@ -320,7 +320,7 @@ export const en = {
     wakeLock: 'Wake lock',
     statusAllowed: 'Allowed',
     statusOff: 'Off',
-    actionAskInContext: 'Asked in context',
+    actionAskInContext: 'Asks when needed',
     spokenAlerts: 'Spoken alerts',
     distanceUnit: 'Distance unit',
     unitMetric: 'Metric',
