@@ -29,9 +29,21 @@ const MAX_SHARP_AREA_RATIO = 0.5;
 const BLUR_FACTOR = 24;
 /** Added around each face or plate, as a share of its size. */
 const PRIVATE_PADDING = 0.2;
+/** Most blocks left across a face or plate, however large it is in the photo. */
+const PRIVATE_CELLS = 5;
 const JPEG_QUALITIES = [0.75, 0.6, 0.45, 0.3];
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+/** How coarse to make one face or plate of this size in the photo. */
+export function privateCells(width: number, height: number): { w: number; h: number } {
+  const long = Math.max(width, height);
+  const cells = Math.min(PRIVATE_CELLS, Math.max(1, Math.round(long / BLUR_FACTOR)));
+  return {
+    w: Math.max(1, Math.round((cells * width) / long)),
+    h: Math.max(1, Math.round((cells * height) / long)),
+  };
+}
 
 /** Output size (longest side at most maxPx) and sharp rectangle. Null for unsafe or empty input. */
 export function photoLayout(
@@ -107,6 +119,9 @@ export async function blurOutsideBox(
     sharp.x * scaleX, sharp.y * scaleY, sharp.w * scaleX, sharp.h * scaleY,
     sharp.x, sharp.y, sharp.w, sharp.h,
   );
+  const tiny = document.createElement('canvas');
+  const tinyContext = tiny.getContext('2d');
+  if (!tinyContext) return null;
   for (const found of hide) {
     const x = (found.x - found.w * PRIVATE_PADDING) / scaleX;
     const y = (found.y - found.h * PRIVATE_PADDING) / scaleY;
@@ -114,7 +129,11 @@ export async function blurOutsideBox(
     const h = (found.h * (1 + 2 * PRIVATE_PADDING)) / scaleY;
     const toSmallX = small.width / width;
     const toSmallY = small.height / height;
-    context.drawImage(small, x * toSmallX, y * toSmallY, w * toSmallX, h * toSmallY, x, y, w, h);
+    const cells = privateCells(w, h);
+    tiny.width = cells.w;
+    tiny.height = cells.h;
+    tinyContext.drawImage(small, x * toSmallX, y * toSmallY, w * toSmallX, h * toSmallY, 0, 0, cells.w, cells.h);
+    context.drawImage(tiny, 0, 0, cells.w, cells.h, x, y, w, h);
   }
 
   for (const quality of JPEG_QUALITIES) {
