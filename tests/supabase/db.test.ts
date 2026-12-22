@@ -534,6 +534,24 @@ describe("moderators and abuse limits (#28)", () => {
     });
     expect([await allow(), await allow(), await allow(), await allow()]).toEqual([true, true, true, false]);
   }, 30_000);
+
+  it("uses no upload allowance when the upload is refused or fails", async () => {
+    const send = (tripValue: object, passLimit: number) => rpc("ingest_batch_limited", {
+      p_device_id: A, p_trip: tripValue, p_events: [event()], p_passes: [pass(999_999, false)],
+      p_events_limit: 5, p_passes_limit: passLimit, p_window_seconds: 3600
+    });
+    const used = async () => (await db.query<{ n: number }>(
+      "select count(*)::int as n from public.rate_limit_events where device_id = $1", [A])).rows[0].n;
+    await rpc("consume_rate_limit", {
+      p_device_id: A, p_action: "passes", p_limit: 1, p_window_seconds: 3600, p_amount: 1
+    });
+    expect(await send(trip(), 1)).toBeNull();
+    expect(await used()).toBe(1);
+    await expect(send({}, 5)).rejects.toThrow();
+    expect(await used()).toBe(1);
+    expect(await send(trip(), 5)).not.toBeNull();
+    expect(await used()).toBe(3);
+  }, 30_000);
 });
 
 describe("road totals (#180, #181)", () => {

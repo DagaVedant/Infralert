@@ -2,7 +2,6 @@ import { PARAMS } from "../../../packages/core/params.ts";
 import { validateIngestRequest } from "../../../packages/core/validate.ts";
 import {
   authenticate,
-  consumeLimit,
   errorResponse,
   failureResponse,
   isResponse,
@@ -26,24 +25,16 @@ serve(async (request: Request): Promise<Response> => {
     const validated = validateIngestRequest(parsed.value);
     if (validated.error || !validated.value) return errorResponse(validated.error ?? "invalid request", 400);
 
-    const eventsAllowed = await consumeLimit(
-      context.db, context.userId, "events", PARAMS.limits.eventsPerHour,
-      PARAMS.rateWindowsSeconds.hour, validated.value.events.length
-    );
-    const passesAllowed = await consumeLimit(
-      context.db, context.userId, "passes", PARAMS.limits.passesPerHour,
-      PARAMS.rateWindowsSeconds.hour, validated.value.passes.length
-    );
-    if (!eventsAllowed || !passesAllowed) {
-      return rateLimited(PARAMS.rateWindowsSeconds.hour);
-    }
-
-    const { data, error } = await context.db.rpc("ingest_batch", {
+    const { data, error } = await context.db.rpc("ingest_batch_limited", {
       p_device_id: context.userId,
       p_trip: validated.value.trip,
       p_events: validated.value.events,
-      p_passes: validated.value.passes
+      p_passes: validated.value.passes,
+      p_events_limit: PARAMS.limits.eventsPerHour,
+      p_passes_limit: PARAMS.limits.passesPerHour,
+      p_window_seconds: PARAMS.rateWindowsSeconds.hour
     });
+    if (!error && data === null) return rateLimited(PARAMS.rateWindowsSeconds.hour);
     if (error || !data || typeof data !== "object") throw new Error("ingest transaction failed");
 
     const result = data as Record<string, unknown>;

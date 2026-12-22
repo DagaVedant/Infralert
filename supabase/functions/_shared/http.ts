@@ -103,7 +103,7 @@ export async function readJson(request: Request): Promise<{ value?: unknown; res
 export async function consumeLimit(
   db: SupabaseClient,
   userId: string,
-  action: "events" | "passes" | "reports" | "votes" | "segments",
+  action: "reports" | "votes" | "segments",
   limit: number,
   windowSeconds: number,
   amount = 1
