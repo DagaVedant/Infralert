@@ -27,11 +27,11 @@ export function TabBar() {
             to={tab.to}
             className={`tab-bar__link${active ? ' active' : ''}`}
             aria-current={active ? 'page' : undefined}
-            aria-label={tab.label}
           >
             <span className="tab-bar__ind">
               <Icon name={tab.icon} filled={active} size={26} />
             </span>
+            <span>{tab.label}</span>
           </NavLink>
         );
       })}
