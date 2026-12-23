@@ -96,6 +96,11 @@ export function MapScreen() {
   const [showRoads, setShowRoads] = useState(true);
   const remote = useLiveHazards(live);
   const here = useMyLocation(live);
+  // a swipe on the handle ends in a click that must not toggle it back
+  // closed at first, so the map has the whole screen
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const dragFrom = useRef<number | null>(null);
+  const swiped = useRef(false);
 
   const setFilters = (next: HazardFilters) => {
     setFiltersState(next);
@@ -461,33 +466,59 @@ export function MapScreen() {
         {!mapFailed && backendConfigured && showRoads ? <p className="map-road-legend">{strings.map.roadLegend}</p> : null}
       </div>
 
-      <div className="map-sheet">
-        <div className="map-sheet__grab" aria-hidden="true" />
+      <div className={sheetOpen ? 'map-sheet' : 'map-sheet map-sheet--min'}>
         <h2 className="map-sheet__title">
-          {live ? strings.map.communityHazards : strings.map.nearest}
+          <button
+            type="button"
+            className="map-sheet__toggle"
+            aria-expanded={sheetOpen}
+            aria-controls="map-sheet-body"
+            onPointerDown={(event) => {
+              swiped.current = false;
+              dragFrom.current = event.clientY;
+              event.currentTarget.setPointerCapture?.(event.pointerId);
+            }}
+            onPointerUp={(event) => {
+              const moved = dragFrom.current === null ? 0 : event.clientY - dragFrom.current;
+              dragFrom.current = null;
+              if (Math.abs(moved) < 24) return;
+              swiped.current = true;
+              setSheetOpen(moved < 0);
+            }}
+            onClick={() => {
+              if (!swiped.current) setSheetOpen(!sheetOpen);
+              swiped.current = false;
+            }}
+          >
+            <span className="map-sheet__grab" aria-hidden="true" />
+            {live ? strings.map.communityHazards : strings.map.nearest}
+            <Icon name={sheetOpen ? 'expand_more' : 'expand_less'} />
+          </button>
         </h2>
-        {visible.length === 0 ? (
-          <p className="map-sheet__note">{strings.list.emptyTitle}. {strings.list.emptyBody}</p>
-        ) : null}
-        {nearest.map((h) => (
-          <Row
-            key={h.id}
-            to={`/hazard/${h.id}`}
-            leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
-            title={`${strings.category[h.category]}, ${severityLabel(h.severity)}`}
-            subtitle={statusLabel(h)}
-            trailing={h.distance_m === undefined ? undefined : formatDistance(h.distance_m)}
-          />
-        ))}
-        {offline ? (
-          <p className="map-sheet__note">
-            {strings.map.offlineTitle}. {remote.cachedAt ? `${strings.map.cachedAge(minutesAgo(remote.cachedAt))}. ` : ''}
-            {strings.map.offlineBody}
-          </p>
-        ) : null}
-        <Link to="/list" className="map-sheet__list-btn">
-          {strings.map.showAllAsList}
-        </Link>
+        <div id="map-sheet-body" className="map-sheet__body" hidden={!sheetOpen}>
+          {visible.length === 0 ? (
+            <p className="map-sheet__note">{strings.list.emptyTitle}. {strings.list.emptyBody}</p>
+          ) : null}
+          {nearest.map((h) => (
+            <Row
+              key={h.id}
+              to={`/hazard/${h.id}`}
+              leading={<HazardGlyph category={h.category} status={h.status} severity={h.severity} />}
+              title={`${strings.category[h.category]}, ${severityLabel(h.severity)}`}
+              subtitle={statusLabel(h)}
+              trailing={h.distance_m === undefined ? undefined : formatDistance(h.distance_m)}
+            />
+          ))}
+          {offline ? (
+            <p className="map-sheet__note">
+              {strings.map.offlineTitle}. {remote.cachedAt ? `${strings.map.cachedAge(minutesAgo(remote.cachedAt))}. ` : ''}
+              {strings.map.offlineBody}
+            </p>
+          ) : null}
+          <Link to="/list" className="map-sheet__list-btn">
+            {strings.map.showAllAsList}
+          </Link>
+        </div>
       </div>
     </div>
   );

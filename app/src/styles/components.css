@@ -794,6 +794,11 @@ button.row:hover {
     flex: 0 0 50%;
     border-radius: 16px 0 0 0;
   }
+
+  .map-sheet.map-sheet--min {
+    flex-basis: auto;
+    align-self: flex-end;
+  }
 }
 
 /* an open panel takes the room of the sheet, and scrolls when that is still too little */
@@ -822,12 +827,36 @@ button.row:hover {
   background: var(--surface);
 }
 
+.map-sheet__toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 0 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.map-sheet__body:not([hidden]) {
+  animation: rise var(--d-mid) var(--ease);
+}
+
 .map-sheet__grab {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 18px);
   width: 36px;
   height: 4px;
   border-radius: 2px;
   background: var(--line);
-  margin: 0 auto 12px;
 }
 
 .map-sheet__title {
