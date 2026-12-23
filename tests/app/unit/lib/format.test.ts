@@ -13,6 +13,8 @@ describe('formatDistance', () => {
 
   it('formats imperial feet rounded to 10', () => {
     expect(formatDistance(30.48, 'imperial')).toBe('100 ft');
+    expect(formatDistance(4_093_000, 'imperial')).toBe('2543 mi');
+    expect(formatDistance(4_200, 'metric')).toBe('4.2 km');
     expect(formatDistance(3, 'imperial')).toBe('10 ft');
     expect(formatDistance(1, 'imperial')).toBe('under 10 ft');
   });

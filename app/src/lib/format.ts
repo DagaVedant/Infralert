@@ -1,14 +1,17 @@
 import { strings } from '../strings';
+import { formatRouteDistance } from './navigation/format';
 import { getSettings, LANGUAGE_TAG } from './settings';
 
-/** Round metres to nearest 10, then format in m or ft by the distance unit setting. Never "0 m away". */
+/** Round metres to nearest 10, then format by the distance unit setting, in km or miles when long. Never "0 m away". */
 export function formatDistance(metres: number, unit: 'metric' | 'imperial' = getSettings().distanceUnit): string {
   if (unit === 'imperial') {
     const feet = metres * 3.28084;
     const rounded = Math.round(feet / 10) * 10;
+    if (rounded >= 1000) return formatRouteDistance(metres, unit);
     return rounded < 10 ? strings.common.under('10 ft') : `${rounded} ft`;
   }
   const rounded = Math.round(metres / 10) * 10;
+  if (rounded >= 1000) return formatRouteDistance(metres, unit);
   return rounded < 10 ? strings.common.under('10 m') : `${rounded} m`;
 }
 
