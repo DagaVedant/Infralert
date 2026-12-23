@@ -51,7 +51,7 @@
 
   --app-max: 480px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --tabbar-h: calc(73px + var(--safe-bottom));
+  --tabbar-h: calc(57px + max(8px, var(--safe-bottom)));
 }
 
 /* night colors, for screens only so printed reports stay black on white.

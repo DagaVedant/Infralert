@@ -63,7 +63,7 @@
   max-width: var(--app-max);
   display: flex;
   gap: 0;
-  padding: var(--s2) var(--s1) calc(var(--s3) + var(--safe-bottom));
+  padding: var(--s1) var(--s1) max(var(--s2), var(--safe-bottom));
   border-top: 1px solid var(--line);
   background: var(--surface);
   z-index: 20;
