@@ -1,10 +1,10 @@
 export const modelEvaluation = {
   confidenceThreshold: 0.4,
-  overallPrecision: '~83%',
+  potholePrecision: '85%',
   heldOutImages: '2,471',
   countryCount: 6,
-  overallRecall: '~0.30',
-  usCrackPrecision: '~82%',
+  potholeRecall: '~0.27',
+  usPrecision: '91%',
   usTestImages: 481,
   czechPrecision: '~61%',
   czechRecall: '~0.07',

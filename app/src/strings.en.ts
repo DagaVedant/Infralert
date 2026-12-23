@@ -570,10 +570,10 @@ export const en = {
     modelThreshold: (threshold: string) =>
       `Photo test results at confidence ${threshold}. Potholes count from 0.30, cracks from 0.40.`,
     precision: (precision: string, images: string, countries: number) =>
-      `Precision is ${precision} on ${images} test images from ${countries} countries.`,
-    recall: (recall: string) => `Recall is ${recall}. It misses a lot of damage.`,
-    us: (images: number, usCrack: string, czechPrecision: string, czechRecall: string) =>
-      `On ${images} US test images, crack precision is ${usCrack}. On the separate Czech split, precision is ${czechPrecision} and recall is ${czechRecall}, so it does worse on unfamiliar roads.`,
+      `Pothole precision is ${precision} on ${images} test images from ${countries} countries.`,
+    recall: (recall: string) => `Pothole recall is ${recall}. It misses a lot of damage.`,
+    us: (images: number, usPrecision: string, czechPrecision: string, czechRecall: string) =>
+      `On ${images} US test images, precision for potholes and cracks is ${usPrecision}. On the separate Czech split, precision is ${czechPrecision} and recall is ${czechRecall}, so it does worse on unfamiliar roads.`,
     sections: [
       {
         heading: 'What the camera and sensors do',
@@ -1145,12 +1145,12 @@ export const en = {
     p2p: 'Peak to peak',
     modelTitle: 'Model evaluation',
     modelIntro: (threshold: string) => `Photo test results at confidence ${threshold}.`,
-    precisionLabel: 'Overall precision',
+    precisionLabel: 'Pothole precision',
     precisionNote: (precision: string, images: string, countries: number) =>
-      `Right about ${precision} of the time on ${images} test images from ${countries} countries.`,
-    usCrackLabel: 'US crack precision',
-    usCrackNote: (images: number) => `On ${images} US test images.`,
-    recallLead: (recall: string) => `Low recall, ${recall} overall.`,
+      `Pothole calls are right about ${precision} of the time on ${images} test images from ${countries} countries.`,
+    usLabel: 'US precision',
+    usNote: (images: number) => `Potholes and cracks on ${images} US test images.`,
+    recallLead: (recall: string) => `Low recall, ${recall} for potholes.`,
     recallBody: 'At this threshold the model misses much damage in single frames.',
     czechNote: (precision: string, recall: string) =>
       `On the separate Czech test split, precision is ${precision} and recall is ${recall}, so the multi-country random split does not establish cross-region performance.`,

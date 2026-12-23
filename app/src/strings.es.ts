@@ -576,10 +576,10 @@ export const es: Strings = {
     modelThreshold: (threshold: string) =>
       `Los resultados vienen de pruebas con fotos a un umbral de confianza de ${threshold}. La app cuenta un bache desde 0,30 y una grieta desde 0,40.`,
     precision: (precision: string, images: string, countries: number) =>
-      `La precisión es ${precision} en ${images} imágenes de prueba reservadas de ${countries} países. Cuando marca daños, acierta con esa frecuencia.`,
-    recall: (recall: string) => `La exhaustividad es solo de ${recall}. Pierde muchos casos de daños en un solo fotograma.`,
-    us: (images: number, usCrack: string, czechPrecision: string, czechRecall: string) =>
-      `En ${images} imágenes de prueba de EE. UU., la precisión para grietas es ${usCrack}. En la división checa aparte, la precisión es ${czechPrecision} y la exhaustividad es ${czechRecall}, así que funciona peor en vías que se parecen poco a sus datos de entrenamiento.`,
+      `La precisión para baches es ${precision} en ${images} imágenes de prueba reservadas de ${countries} países. Cuando marca un bache, acierta con esa frecuencia.`,
+    recall: (recall: string) => `La exhaustividad para baches es solo de ${recall}. Pierde muchos casos de daños en un solo fotograma.`,
+    us: (images: number, usPrecision: string, czechPrecision: string, czechRecall: string) =>
+      `En ${images} imágenes de prueba de EE. UU., la precisión para baches y grietas es ${usPrecision}. En la división checa aparte, la precisión es ${czechPrecision} y la exhaustividad es ${czechRecall}, así que funciona peor en vías que se parecen poco a sus datos de entrenamiento.`,
     sections: [
       {
         heading: 'Qué hacen la cámara y los sensores',
@@ -1165,12 +1165,12 @@ export const es: Strings = {
     modelTitle: 'Evaluación del modelo',
     modelIntro: (threshold: string) =>
       `Resultados reportados de pruebas con fotos a un umbral de confianza de ${threshold}.`,
-    precisionLabel: 'Precisión general',
+    precisionLabel: 'Precisión para baches',
     precisionNote: (precision: string, images: string, countries: number) =>
-      `Cuando el modelo marca daños en la vía, acierta el ${precision} de las veces en ${images} imágenes de prueba reservadas de ${countries} países.`,
-    usCrackLabel: 'Precisión para grietas en EE. UU.',
-    usCrackNote: (images: number) => `En ${images} imágenes de prueba de EE. UU.`,
-    recallLead: (recall: string) => `Exhaustividad baja, ${recall} en total.`,
+      `Cuando el modelo marca un bache, acierta el ${precision} de las veces en ${images} imágenes de prueba reservadas de ${countries} países.`,
+    usLabel: 'Precisión en EE. UU.',
+    usNote: (images: number) => `Baches y grietas en ${images} imágenes de prueba de EE. UU.`,
+    recallLead: (recall: string) => `Exhaustividad baja, ${recall} para baches.`,
     recallBody: 'Con este umbral el modelo pierde muchos daños en un solo fotograma.',
     czechNote: (precision: string, recall: string) =>
       `En la división de prueba checa aparte, la precisión es ${precision} y la exhaustividad es ${recall}, así que la división aleatoria de varios países no demuestra un rendimiento entre regiones.`,

@@ -14,10 +14,10 @@ describe('how it works page', () => {
     );
     const text = container.textContent ?? '';
     for (const value of [
-      modelEvaluation.overallPrecision,
-      modelEvaluation.overallRecall,
+      modelEvaluation.potholePrecision,
+      modelEvaluation.potholeRecall,
       modelEvaluation.czechRecall,
-      modelEvaluation.usCrackPrecision,
+      modelEvaluation.usPrecision,
     ]) {
       expect(text).toContain(value);
     }

@@ -19,9 +19,9 @@ export function HowItWorksScreen() {
             {section.heading === t.sections[1].heading ? (
               <>
                 <p>{t.modelThreshold(m.confidenceThreshold.toFixed(2))}</p>
-                <p>{t.precision(m.overallPrecision, m.heldOutImages, m.countryCount)}</p>
-                <p>{t.recall(m.overallRecall)}</p>
-                <p>{t.us(m.usTestImages, m.usCrackPrecision, m.czechPrecision, m.czechRecall)}</p>
+                <p>{t.precision(m.potholePrecision, m.heldOutImages, m.countryCount)}</p>
+                <p>{t.recall(m.potholeRecall)}</p>
+                <p>{t.us(m.usTestImages, m.usPrecision, m.czechPrecision, m.czechRecall)}</p>
               </>
             ) : null}
           </section>

@@ -94,23 +94,23 @@ function ModelEvaluation() {
       <div className="bench-model-evaluation__metrics">
         <div>
           <span className="bench-model-evaluation__label">{strings.benchScreen.precisionLabel}</span>
-          <strong>{modelEvaluation.overallPrecision}</strong>
+          <strong>{modelEvaluation.potholePrecision}</strong>
           <span>
             {strings.benchScreen.precisionNote(
-              modelEvaluation.overallPrecision,
+              modelEvaluation.potholePrecision,
               modelEvaluation.heldOutImages,
               modelEvaluation.countryCount,
             )}
           </span>
         </div>
         <div>
-          <span className="bench-model-evaluation__label">{strings.benchScreen.usCrackLabel}</span>
-          <strong>{modelEvaluation.usCrackPrecision}</strong>
-          <span>{strings.benchScreen.usCrackNote(modelEvaluation.usTestImages)}</span>
+          <span className="bench-model-evaluation__label">{strings.benchScreen.usLabel}</span>
+          <strong>{modelEvaluation.usPrecision}</strong>
+          <span>{strings.benchScreen.usNote(modelEvaluation.usTestImages)}</span>
         </div>
       </div>
       <p className="bench-model-evaluation__recall">
-        <strong>{strings.benchScreen.recallLead(modelEvaluation.overallRecall)}</strong>{' '}
+        <strong>{strings.benchScreen.recallLead(modelEvaluation.potholeRecall)}</strong>{' '}
         {strings.benchScreen.recallBody}
       </p>
       <p className="bench-model-evaluation__caveat">
