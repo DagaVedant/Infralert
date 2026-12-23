@@ -21,7 +21,7 @@ import type { DemoState } from '../lib/demoState';
 import { isEmpty, isError, isLoading, isOffline, useDemoState } from '../lib/demoState';
 import { formatDistance, formatDuration } from '../lib/format';
 import { TripDistance } from '../lib/tripDistance';
-import { saveLocalTrip } from '../lib/localDriveTrips';
+import { clearActiveDrive, interruptedDrive, markActiveDrive, saveLocalTrip } from '../lib/localDriveTrips';
 import { addSegmentDistance } from '../lib/roadSegments';
 import { getVehicleProfile, getVehicleType } from '../lib/vehicleProfile';
 import { HardHitDetector, totalG } from '../lib/hardHit';
@@ -68,6 +68,8 @@ const MIN_MOTION_HZ = 30;
 const MOTION_CHECK_S = 3;
 /** GPS course is noise below this speed (spec 7.2). */
 const MIN_HEADING_KMH = 5;
+/** How often a running drive is saved, in case the phone restarts the app. */
+const SAVE_EVERY_MS = 5_000;
 /** A spoken hazard alert stays on screen this long. */
 const HAZARD_ALERT_MS = 8_000;
 
@@ -146,6 +148,9 @@ export function DriveScreen() {
   const [cameraStarting, setCameraStarting] = useState(false);
   const [cameraStarted, setCameraStarted] = useState(false);
   const [driveActive, setDriveActive] = useState(false);
+  const [interrupted] = useState(() => (demoMode ? null : interruptedDrive()));
+  // hazards passed before a restart, which the new tracker does not know about
+  const priorPassesRef = useRef<HazardPass[]>([]);
   const [cameraError, setCameraError] = useState(false);
   const [detectionStopped, setDetectionStopped] = useState(false);
   const [missingSensors, setMissingSensors] = useState<Array<'motion' | 'location'>>([]);
@@ -267,13 +272,24 @@ export function DriveScreen() {
           distanceRef.current,
           detectorRef.current?.gravity.mountShifts ?? 0,
           segmentMRef.current,
-          passesRef.current.passes(),
+          [...priorPassesRef.current, ...passesRef.current.passes()],
         ),
       );
     } catch {
       setCameraError(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (!driveActive) return;
+    const save = () => {
+      persistCurrentTrip();
+      markActiveDrive(liveTripIdRef.current);
+    };
+    save();
+    const timer = window.setInterval(save, SAVE_EVERY_MS);
+    return () => window.clearInterval(timer);
+  }, [driveActive, persistCurrentTrip]);
 
   const recordIncident = useCallback((peakG: number, troughG: number, shape: TripEvent['shape']) => {
     const location = currentLocationRef.current;
@@ -424,6 +440,8 @@ export function DriveScreen() {
 
   const stopCamera = useCallback(() => {
     driveAliveRef.current = false;
+    // ended by the person, so it is not offered again
+    if (liveTripIdRef.current) clearActiveDrive();
     const last = imuOffRef.current ? null : detectorRef.current?.flush();
     if (last && liveTripIdRef.current) {
       liveEventsRef.current = pairEvents(liveEventsRef.current, tripEventFromImu(last, uuid(), getVehicleType()));
@@ -617,7 +635,7 @@ export function DriveScreen() {
     setPhase('summary');
   }, [cancelPassengerHold, clearHold, demoMode, persistCurrentTrip, stopCamera]);
 
-  const startDrive = async () => {
+  const startDrive = async (resume?: Trip) => {
     setPassenger(false);
     setCameraError(false);
     setDetectionStopped(false);
@@ -716,25 +734,26 @@ export function DriveScreen() {
       }
       setCameraStarted(session !== null);
       setDriveActive(true);
-      startedAtRef.current = Date.now();
-      liveTripIdRef.current = globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
-      distanceRef.current = 0;
+      startedAtRef.current = resume ? Date.parse(resume.started_at) : Date.now();
+      liveTripIdRef.current = resume?.id ?? globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
+      distanceRef.current = resume?.distance_m ?? 0;
       tripDistanceRef.current.reset();
-      segmentMRef.current = {};
+      segmentMRef.current = { ...resume?.segment_m };
+      priorPassesRef.current = resume?.hazard_passes ?? [];
       lightingRef.current = 'good';
       setLighting('good');
       mountCountRef.current = 0;
       setMountIssue(null);
-      liveEventsRef.current = [];
+      liveEventsRef.current = [...(resume?.events ?? [])];
       motionSamplesRef.current = [];
       currentLocationRef.current = null;
       hadDetectionRef.current = false;
-      setLiveEventCount(0);
+      setLiveEventCount(liveEventsRef.current.length);
       setIncidentCount(0);
       accuracyRef.current = null;
       speedRef.current = null;
       hardHitRef.current = new HardHitDetector({ thresholdG: getVehicleProfile().reportFromG });
-      detectorRef.current = new ImuDetector({}, startedAtRef.current);
+      detectorRef.current = new ImuDetector({}, Date.now());
       motionStartRef.current = null;
       imuOffRef.current = false;
       setImuTooSlow(false);
@@ -1131,15 +1150,20 @@ export function DriveScreen() {
         ) : null}
         {phase === 'ready' ? (
           <>
-            <h2 className="drive-status">{strings.drive.readyTitle}</h2>
-            <p className="drive-ready__body">{strings.drive.readyBody}</p>
+            <h2 className="drive-status">{interrupted ? strings.drive.interruptedTitle : strings.drive.readyTitle}</h2>
+            <p className="drive-ready__body">{interrupted ? strings.drive.interruptedBody : strings.drive.readyBody}</p>
             <div className="drive-ready__actions">
+              {interrupted ? (
+                <Button variant="secondary" loading={cameraStarting} onClick={() => void startDrive(interrupted)}>
+                  {strings.drive.resume}
+                </Button>
+              ) : null}
               <Button
-                variant="secondary"
+                variant={interrupted ? 'plain' : 'secondary'}
                 loading={cameraStarting}
                 onClick={() => void startDrive()}
               >
-                {strings.drive.start}
+                {interrupted ? strings.drive.startNew : strings.drive.start}
               </Button>
             </div>
           </>

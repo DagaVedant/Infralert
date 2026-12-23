@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getLocalTrip, LocalTripError, saveLocalTrip } from '../../../../app/src/lib/localDriveTrips';
+import { clearActiveDrive, getLocalTrip, interruptedDrive, LocalTripError, markActiveDrive, saveLocalTrip } from '../../../../app/src/lib/localDriveTrips';
 import type { Trip } from '../../../../app/src/data/types';
 
 const trip: Trip = {
@@ -25,6 +25,15 @@ describe('local drive trips', () => {
     expect(getLocalTrip(trip.id)).toEqual(trip);
     expect(getLocalTrip('missing')).toBeNull();
     expect(Object.keys(localStorage)).toEqual(['infralert.drive.trip.trip-1']);
+  });
+
+  it('offers a drive that was cut off, until it ends or grows old', () => {
+    saveLocalTrip(trip);
+    markActiveDrive(trip.id, 1_000);
+    expect(interruptedDrive(2_000)).toEqual(trip);
+    expect(interruptedDrive(1_000 + 15 * 60_000)).toBeNull();
+    clearActiveDrive();
+    expect(interruptedDrive(2_000)).toBeNull();
   });
 
   it('rejects malformed stored trip data instead of treating it as an empty trip', () => {

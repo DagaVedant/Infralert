@@ -3,6 +3,8 @@ const SAFE = ['/map', '/list', '/reports', '/settings', '/onboarding'];
 const JUST_OPENED_MS = 10_000;
 
 export function canReload(pathname: string, openForMs: number, hidden: boolean): boolean {
+  // a reload would end a drive, even one started right after opening
+  if (pathname === '/drive') return false;
   if (openForMs < JUST_OPENED_MS) return true;
   return hidden && SAFE.includes(pathname);
 }

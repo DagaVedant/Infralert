@@ -1140,6 +1140,11 @@ html:has(.drive-screen) body {
   padding-top: var(--s5);
 }
 
+/* the drive screen is dark in both themes, so the accent of the light one cannot be read */
+.drive-ready__actions .btn--plain {
+  color: var(--on-sign);
+}
+
 .drive-trace {
   flex: none;
   padding-top: var(--s3);

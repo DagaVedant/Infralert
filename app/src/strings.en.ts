@@ -149,6 +149,10 @@ export const en = {
     readyTitle: 'Ready to watch the road',
     readyBody: 'Start only while the vehicle is stopped.',
     start: 'Start drive',
+    interruptedTitle: 'Your drive was interrupted',
+    interruptedBody: 'The app restarted. Resume only while the vehicle is stopped.',
+    resume: 'Resume drive',
+    startNew: 'Start a new drive',
     camera: 'Camera',
     pocketModeNotice:
       'Pocket mode does not request the camera. Motion-based hits require motion sensor access. Alerts are road-level and the lane is unknown. This drive does not record camera photos or clips.',

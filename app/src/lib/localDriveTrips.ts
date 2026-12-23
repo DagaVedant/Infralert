@@ -53,6 +53,33 @@ export function getLocalTrip(id: string): Trip | null {
   return parsed;
 }
 
+const ACTIVE_KEY = 'infralert.drive.active';
+/** A drive cut off longer ago than this is not offered again. */
+const RESUME_WITHIN_MS = 15 * 60_000;
+
+/** Kept fresh while a drive runs, so a restart of the app can tell that one was cut off. */
+export function markActiveDrive(id: string, now = Date.now()): void {
+  try {
+    localStorage.setItem(ACTIVE_KEY, JSON.stringify({ id, at: now }));
+  } catch {
+    // the phone is full: the drive goes on, it just cannot be resumed
+  }
+}
+
+export function clearActiveDrive(): void {
+  localStorage.removeItem(ACTIVE_KEY);
+}
+
+/** The saved trip of a drive that never ended, when it stopped recently. */
+export function interruptedDrive(now = Date.now()): Trip | null {
+  try {
+    const marker = JSON.parse(localStorage.getItem(ACTIVE_KEY) ?? 'null') as { id: string; at: number } | null;
+    return marker && now - marker.at < RESUME_WITHIN_MS ? getLocalTrip(marker.id) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Remove every locally saved drive trip (including GPS points). */
 export function clearLocalTrips(): void {
   try {

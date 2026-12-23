@@ -152,6 +152,10 @@ export const es: Strings = {
     readyTitle: 'Listo para vigilar la vía',
     readyBody: 'Empieza solo con el vehículo detenido.',
     start: 'Iniciar viaje',
+    interruptedTitle: 'Tu viaje se interrumpió',
+    interruptedBody: 'La aplicación se reinició. Continúa solo con el vehículo detenido.',
+    resume: 'Continuar viaje',
+    startNew: 'Empezar un viaje nuevo',
     camera: 'Cámara',
     pocketModeNotice:
       'El modo bolsillo no solicita la cámara. Los impactos de movimiento requieren acceso al sensor. Las alertas son de la vía y se desconoce el carril. Este viaje no graba fotos ni clips de la cámara.',

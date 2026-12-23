@@ -5,6 +5,7 @@ import { InstallGate } from './components/InstallGate';
 import { installGate } from './lib/installHint';
 import { moveBetween, type Move } from './lib/motion';
 import { hasFinishedOnboarding } from './lib/onboarding';
+import { interruptedDrive } from './lib/localDriveTrips';
 import { startReportQueueListener } from './lib/reportQueue';
 import { startTripOutboxListener } from './lib/tripUpload';
 import { startAccountSync } from './lib/accountSync';
@@ -94,6 +95,8 @@ function AppLayout() {
 }
 
 function HomeRedirect() {
+  // the phone can restart the app mid-drive, and it comes back here
+  if (interruptedDrive()) return <Navigate to="/drive" replace />;
   return <Navigate to={hasFinishedOnboarding() ? '/map' : '/onboarding'} replace />;
 }
 

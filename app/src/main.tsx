@@ -26,6 +26,7 @@ void pruneTripClips().catch(() => undefined);
 
 // a deploy removes the old screen files, so a tab left open reloads once to get the new ones
 window.addEventListener('vite:preloadError', () => {
+  if (location.pathname === '/drive') return;
   if (Date.now() - Number(sessionStorage.getItem('infralert.reloadedAt')) < 60_000) return;
   sessionStorage.setItem('infralert.reloadedAt', String(Date.now()));
   window.location.reload();
