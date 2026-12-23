@@ -22,9 +22,6 @@ model/reports/*/_ultralytics/
 !model/artifacts/infralert_blur_y11n_640_fp16.onnx
 !model/artifacts/face_detection_yunet_2023mar.onnx
 
-# No markdown in this repo (evaluate.py still writes metrics.md locally)
-*.md
-
 # Web app
 dist/
 dev-dist/
