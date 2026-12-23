@@ -16,6 +16,7 @@ import { Toggle } from '../components/Toggle';
 import { PageTitle } from '../components/PageTitle';
 import { hazards, ORIGIN } from '../data/mock';
 import type { Hazard } from '../data/types';
+import { withSampleCells } from '../data/sampleRoadCells';
 import { backendConfigured, fetchRoadCells } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
@@ -229,18 +230,21 @@ export function MapScreen() {
         return;
       }
       const bounds = map.getBounds();
-      fetchRoadCells({
+      const range = {
         minLatIdx: Math.floor(bounds.getSouth() / CELL_DEG),
         maxLatIdx: Math.floor(bounds.getNorth() / CELL_DEG),
         minLonIdx: Math.floor(bounds.getWest() / CELL_DEG),
         maxLonIdx: Math.floor(bounds.getEast() / CELL_DEG),
-      })
-        .then((cells) => {
+      };
+      fetchRoadCells(range)
+        .catch((): RoadCell[] => [])
+        .then((real) => {
+          const cells = withSampleCells(real, range);
           if (request !== latest) return;
-          if (map.areTilesLoaded()) draw(cells);
-          else void map.once('idle', () => request === latest && draw(cells));
-        })
-        .catch(() => undefined);
+          // drawn now from the tiles in hand, and again once the rest of the view has arrived
+          draw(cells);
+          void map.once('idle', () => request === latest && draw(cells));
+        });
     };
     refresh();
     map.on('moveend', refresh);

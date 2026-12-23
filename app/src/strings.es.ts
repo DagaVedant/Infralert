@@ -36,7 +36,7 @@ export const es: Strings = {
     layerHazards: 'Señales de peligro',
     layerRoads: 'Suavidad de la vía',
 
-    roadLegend: 'Acerca el mapa para ver los colores. Verde es más liso, rojo es más áspero, con puntaje por tramos de 1 km. Las calles grises no tienen datos suficientes de al menos 5 teléfonos.',
+    roadLegend: 'Las calles verdes son más lisas, las rojas más ásperas. Colores simulados.',
     myLocation: 'Mi ubicación',
     nearest: 'Peligros más cercanos',
     communityHazards: 'Peligros de la comunidad',

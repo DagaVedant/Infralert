@@ -34,7 +34,7 @@ export const en = {
     layerHazards: 'Hazard signs',
     layerRoads: 'Road smoothness',
 
-    roadLegend: 'Zoom in to see road colors. Green is smoother, red is rougher, each scored over about 1 km. Gray roads do not have enough data from at least 5 phones.',
+    roadLegend: 'Green roads are smoother, red are rougher. Colors are simulated.',
     myLocation: 'My location',
     nearest: 'Nearest hazards',
     communityHazards: 'Community hazards',
