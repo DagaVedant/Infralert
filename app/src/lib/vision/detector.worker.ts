@@ -32,6 +32,8 @@ async function initialize(): Promise<void> {
       ort.InferenceSession.create(modelUrl, {
         executionProviders: [provider],
         graphOptimizationLevel: 'all',
+        // the CPU path otherwise keeps its peak working memory for good
+        enableCpuMemArena: false,
       });
     // the GPU is about ten times faster, the CPU path covers phones that cannot run it
     session = await create('webgpu').catch(() => create('wasm'));
@@ -39,13 +41,17 @@ async function initialize(): Promise<void> {
   await initializing;
 }
 
+// made once: a new canvas and buffer for every frame piles up faster than a phone frees them
+let canvas: OffscreenCanvas | null = null;
+let input: Float32Array | null = null;
+
 function makeInput(bitmap: ImageBitmap): { input: Float32Array; pixels: Uint8ClampedArray } {
   const scale = Math.min(MODEL_SIZE / bitmap.width, MODEL_SIZE / bitmap.height);
   const width = Math.round(bitmap.width * scale);
   const height = Math.round(bitmap.height * scale);
   const left = Math.floor((MODEL_SIZE - width) / 2);
   const top = Math.floor((MODEL_SIZE - height) / 2);
-  const canvas = new OffscreenCanvas(MODEL_SIZE, MODEL_SIZE);
+  canvas ??= new OffscreenCanvas(MODEL_SIZE, MODEL_SIZE);
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) throw new Error('Camera preprocessing is unavailable');
   context.fillStyle = 'rgb(114, 114, 114)';
@@ -54,7 +60,7 @@ function makeInput(bitmap: ImageBitmap): { input: Float32Array; pixels: Uint8Cla
 
   const pixels = context.getImageData(0, 0, MODEL_SIZE, MODEL_SIZE).data;
   const planeSize = MODEL_SIZE * MODEL_SIZE;
-  const input = new Float32Array(3 * planeSize);
+  input ??= new Float32Array(3 * planeSize);
   for (let pixel = 0; pixel < planeSize; pixel++) {
     input[pixel] = pixels[pixel * 4] / 255;
     input[planeSize + pixel] = pixels[pixel * 4 + 1] / 255;

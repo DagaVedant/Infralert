@@ -1,11 +1,11 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AppBar } from '../components/AppBar';
 import { Button } from '../components/Button';
 import { Group } from '../components/Group';
 import { answer, CITY_URLS, modelMessages, type AssistantAnswer } from '../lib/assistant';
 import { loadHazardCache } from '../lib/hazardCache';
 import { getSettings } from '../lib/settings';
-import { chatReply, loadModel, transcribe } from '../lib/voice/client';
+import { chatReply, loadModel, releaseModel, transcribe } from '../lib/voice/client';
 import { listen } from '../lib/voice/mic';
 import { strings } from '../strings';
 
@@ -19,6 +19,12 @@ export function AssistantScreen() {
   const [voice, setVoice] = useState<'idle' | 'listening' | 'transcribing' | 'failed'>('idle');
   /** only the answer to the latest question is shown */
   const askedRef = useRef(0);
+
+  // the language model takes hundreds of megabytes, so it does not stay after leaving
+  useEffect(() => () => {
+    releaseModel('chat');
+    releaseModel('transcribe');
+  }, []);
 
   async function respond(question: string) {
     const asked = ++askedRef.current;

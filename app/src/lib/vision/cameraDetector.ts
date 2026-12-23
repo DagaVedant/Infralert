@@ -13,6 +13,8 @@ type CameraDetector = {
   ready: Promise<void>;
   sendFrame(bitmap: ImageBitmap): boolean;
   frameFailed(message: string): void;
+  /** False while a frame is being looked at or the model is resting. */
+  canTakeFrame(): boolean;
   dispose(): void;
 };
 
@@ -22,6 +24,13 @@ export function createCameraDetector(
 ): CameraDetector {
   const worker = new Worker(new URL('./detector.worker.ts', import.meta.url), { type: 'module' });
   let frameInFlight = false;
+  let sentAt = 0;
+  let restUntil = 0;
+  // after a frame the model rests as long as it worked, so a slow phone is not pinned at 100%
+  const answered = () => {
+    frameInFlight = false;
+    restUntil = performance.now() * 2 - sentAt;
+  };
   let disposed = false;
   let sequence = 0;
   let failures = 0;
@@ -41,11 +50,11 @@ export function createCameraDetector(
     if (response.type === 'ready') {
       resolveReady?.();
     } else if (response.type === 'detections') {
-      frameInFlight = false;
+      answered();
       failures = 0;
       onDetections(response.detections, response.sequence);
     } else if (response.type === 'frameError') {
-      frameInFlight = false;
+      answered();
       frameFailed(response.message);
     } else {
       frameInFlight = false;
@@ -67,12 +76,14 @@ export function createCameraDetector(
   return {
     ready,
     frameFailed,
+    canTakeFrame: () => !disposed && !frameInFlight && performance.now() >= restUntil,
     sendFrame(bitmap) {
       if (disposed || frameInFlight) {
         bitmap.close();
         return false;
       }
       frameInFlight = true;
+      sentAt = performance.now();
       worker.postMessage({ type: 'frame', sequence: ++sequence, bitmap }, [bitmap]);
       return true;
     },

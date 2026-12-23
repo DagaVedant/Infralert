@@ -37,7 +37,7 @@ import { useRainWarning } from '../lib/weather';
 import { SpeechQueue, makeSpeechUtterance } from '../lib/navigation/speech';
 import { spokenDistance } from '../lib/navigation/format';
 import { getSettings } from '../lib/settings';
-import { transcribe } from '../lib/voice/client';
+import { releaseModel, transcribe } from '../lib/voice/client';
 import { parseCommand } from '../lib/voice/commands';
 import { listen } from '../lib/voice/mic';
 import { answer } from '../lib/assistant';
@@ -68,6 +68,7 @@ const MIN_MOTION_HZ = 30;
 const MOTION_CHECK_S = 3;
 /** GPS course is noise below this speed (spec 7.2). */
 const MIN_HEADING_KMH = 5;
+const TRACE_EVERY_MS = 100;
 /** How often a running drive is saved, in case the phone restarts the app. */
 const SAVE_EVERY_MS = 5_000;
 /** A spoken hazard alert stays on screen this long. */
@@ -201,6 +202,7 @@ export function DriveScreen() {
   const hadDetectionRef = useRef(false);
   const phaseRef = useRef(phase);
   const motionSamplesRef = useRef<number[]>([]);
+  const traceShownRef = useRef(0);
   const currentLocationRef = useRef<{ lat: number; lon: number } | null>(null);
   const distanceRef = useRef(0);
   const tripDistanceRef = useRef(new TripDistance());
@@ -734,6 +736,8 @@ export function DriveScreen() {
       }
       setCameraStarted(session !== null);
       setDriveActive(true);
+      // a drive needs the camera model, the language model would only take its memory
+      releaseModel('chat', true);
       startedAtRef.current = resume ? Date.parse(resume.started_at) : Date.now();
       liveTripIdRef.current = resume?.id ?? globalThis.crypto?.randomUUID?.() ?? `trip-${startedAtRef.current}`;
       distanceRef.current = resume?.distance_m ?? 0;
@@ -819,7 +823,11 @@ export function DriveScreen() {
           }
           const samples = [...motionSamplesRef.current.slice(-63), value / 9.80665];
           motionSamplesRef.current = samples;
-          setMotionSamples(samples);
+          // the sensor reports 60 times a second and the graph only needs a tenth of that
+          if (event.timeStamp - traceShownRef.current >= TRACE_EVERY_MS) {
+            traceShownRef.current = event.timeStamp;
+            setMotionSamples(samples);
+          }
         };
         motionListenerRef.current = listener;
         window.addEventListener('devicemotion', listener);

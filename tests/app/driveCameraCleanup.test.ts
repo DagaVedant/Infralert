@@ -5,6 +5,7 @@ vi.mock('../../app/src/lib/vision/cameraDetector', () => ({
   createCameraDetector: () => ({
     ready: new Promise<void>(() => undefined),
     sendFrame: () => false,
+    canTakeFrame: () => false,
     dispose: vi.fn(),
   }),
 }));

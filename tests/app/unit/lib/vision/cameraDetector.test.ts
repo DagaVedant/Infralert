@@ -27,4 +27,25 @@ describe('camera detector (#185)', () => {
     for (let i = 0; i < MAX_FRAME_FAILURES; i += 1) reply({ type: 'frameError', message: 'bad frame' });
     expect(onError).toHaveBeenCalledOnce();
   });
+
+  it('rests for as long as the last frame took before asking for another', () => {
+    let worker!: { onmessage: (event: unknown) => void };
+    vi.stubGlobal('Worker', class {
+      constructor() { worker = this as unknown as typeof worker; }
+      postMessage() {}
+      terminate() {}
+    });
+    let now = 1_000;
+    vi.stubGlobal('performance', { now: () => now });
+    const detector = createCameraDetector(vi.fn(), vi.fn());
+
+    detector.sendFrame({ close: vi.fn() } as unknown as ImageBitmap);
+    expect(detector.canTakeFrame()).toBe(false);
+    now = 1_800;
+    worker.onmessage({ data: { type: 'detections', sequence: 1, detections: [] } });
+    now = 2_500;
+    expect(detector.canTakeFrame()).toBe(false);
+    now = 2_600;
+    expect(detector.canTakeFrame()).toBe(true);
+  });
 });

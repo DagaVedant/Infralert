@@ -4,6 +4,8 @@ import { saveTripClip } from '../tripClips';
 const SEGMENT_MS = 3_000;
 /** Keep recording after detection so the clip includes the event itself. */
 const POST_DETECT_MS = 2_000;
+/** Plenty for 640x480, and a few times smaller than the browser's default. */
+const VIDEO_BITS_PER_SECOND = 1_000_000;
 /** Max unclaimed rolling recorders kept warm (memory bound). */
 const MAX_UNCLAIMED = 2;
 
@@ -121,7 +123,7 @@ export function startEventClipBuffer(stream: MediaStream): EventClipBuffer {
     if (closed) return null;
     let recorder: MediaRecorder;
     try {
-      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: VIDEO_BITS_PER_SECOND });
     } catch {
       return null;
     }

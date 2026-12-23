@@ -27,6 +27,8 @@ export async function startDriveCamera(
       facingMode: { ideal: 'environment' },
       width: { ideal: 640 },
       height: { ideal: 480 },
+      // detection looks twice a second, more frames only heat the phone and fill the clips
+      frameRate: { ideal: 15 },
     },
     audio: false,
   });
@@ -95,6 +97,7 @@ export async function startDriveCamera(
       }
       if (
         !paused &&
+        detector.canTakeFrame() &&
         now - lastFrameAt >= getFrameIntervalMs() &&
         video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
       ) {
