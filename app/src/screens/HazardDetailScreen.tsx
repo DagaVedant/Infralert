@@ -12,6 +12,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { SignPanel } from '../components/SignPanel';
 import { Skeleton } from '../components/Skeleton';
+import { areaSample, isAreaSample } from '../data/areaSamples';
 import { getHazard, hazards } from '../data/mock';
 import type { Hazard } from '../data/types';
 import { photos } from '../data/photos';
@@ -44,7 +45,8 @@ export function HazardDetailScreen() {
   const { id = '' } = useParams();
   const [params] = useSearchParams();
   const state = useDemoState();
-  const live = isLive(state) && backendConfigured;
+  // a sample for another area lives on the phone, so nothing is asked or sent for it
+  const live = isLive(state) && backendConfigured && !isAreaSample(id);
   const driving = params.get('mode') === 'driving' || state === 'driving';
   const navigate = useNavigate();
   const [remoteHazard, setRemoteHazard] = useState<Hazard | null>(null);
@@ -89,7 +91,7 @@ export function HazardDetailScreen() {
   const loading = isLoading(state) ||
     (live && remoteHazard === null && !remoteError);
   const error = isError(state) || remoteError;
-  const hazard = live ? remoteHazard : getHazard(id);
+  const hazard = live ? remoteHazard : getHazard(id) ?? areaSample(id);
   const empty = isEmpty(state) || (!loading && !hazard);
   const offline = isOffline(state) || fromCache;
 

@@ -24,9 +24,10 @@ vi.mock('maplibre-gl', () => {
       return document.createElement('div');
     }
     flyTo() {}
+    jumpTo() {}
     setStyle() {}
-    remove() {}
     once() {}
+    remove() {}
     off() {
       return this;
     }
@@ -63,6 +64,12 @@ vi.mock('../../app/src/lib/backend', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../app/src/lib/backend')>()),
   backendConfigured: true,
   ...backend,
+}));
+
+// the server rows alone, the sample areas have their own test
+vi.mock('../../app/src/data/areaSamples', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../app/src/data/areaSamples')>()),
+  withAreaSamples: (items: Hazard[]) => items,
 }));
 
 const { ListScreen } = await import('../../app/src/screens/ListScreen');

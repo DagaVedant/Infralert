@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon';
 import { Row } from '../components/Row';
 import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
+import { withAreaSamples } from '../data/areaSamples';
 import { hazards } from '../data/mock';
 import type { HazardStatus } from '../data/types';
 import { backendConfigured } from '../lib/backend';
@@ -58,7 +59,7 @@ export function ListScreen() {
   const error = isError(state) || remote.error;
   const offline = isOffline(state) || remote.cachedAt !== null;
   const data = useMemo(
-    () => (live ? withDistances(remote.hazards ?? [], here) : hazards),
+    () => (live ? withDistances(withAreaSamples(remote.hazards ?? [], here), here) : hazards),
     [live, remote.hazards, here],
   );
   const sortedByDistance = data.every((hazard) => hazard.distance_m !== undefined);

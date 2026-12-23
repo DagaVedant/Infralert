@@ -14,9 +14,10 @@ import { Segmented } from '../components/Segmented';
 import { Skeleton } from '../components/Skeleton';
 import { Toggle } from '../components/Toggle';
 import { PageTitle } from '../components/PageTitle';
+import { isAreaSample, withAreaSamples } from '../data/areaSamples';
 import { hazards, ORIGIN } from '../data/mock';
-import type { Hazard } from '../data/types';
 import { withSampleCells } from '../data/sampleRoadCells';
+import type { Hazard } from '../data/types';
 import { backendConfigured, fetchRoadCells } from '../lib/backend';
 import { isEmpty, isError, isLoading, isOffline, useDemoState, isLive } from '../lib/demoState';
 import { formatDistance } from '../lib/format';
@@ -95,13 +96,13 @@ export function MapScreen() {
   const [layersOpen, setLayersOpen] = useState(false);
   const [showMarkers, setShowMarkers] = useState(true);
   const [showRoads, setShowRoads] = useState(true);
-  const remote = useLiveHazards(live);
-  const here = useMyLocation(live);
   // a swipe on the handle ends in a click that must not toggle it back
   // closed at first, so the map has the whole screen
   const [sheetOpen, setSheetOpen] = useState(false);
   const dragFrom = useRef<number | null>(null);
   const swiped = useRef(false);
+  const remote = useLiveHazards(live);
+  const here = useMyLocation(live);
 
   const setFilters = (next: HazardFilters) => {
     setFiltersState(next);
@@ -115,7 +116,7 @@ export function MapScreen() {
   const error = isError(state) || remote.error;
   const offline = isOffline(state) || remote.cachedAt !== null;
   const data = useMemo(
-    () => (empty ? [] : live ? withDistances(remote.hazards ?? [], here) : hazards),
+    () => (empty ? [] : live ? withDistances(withAreaSamples(remote.hazards ?? [], here), here) : hazards),
     [empty, live, remote.hazards, here],
   );
   const visible = useMemo(() => filterHazards(data, filters), [data, filters]);
@@ -167,7 +168,7 @@ export function MapScreen() {
     try {
       const map = new maplibregl.Map({
         container: mapRef.current,
-        center: crowdCenter(dataRef.current),
+        center: crowdCenter(dataRef.current.filter((h) => !isAreaSample(h.id))),
         zoom: 13.2,
         attributionControl: { compact: true },
       });
@@ -201,6 +202,14 @@ export function MapScreen() {
       mapInstance.current = null;
     };
   }, [loading, empty, error]);
+
+  // open where the phone is, once, when that is known
+  const centered = useRef(false);
+  useEffect(() => {
+    if (!mapReady || !here || centered.current) return;
+    centered.current = true;
+    mapInstance.current?.jumpTo({ center: [here.lon, here.lat] });
+  }, [mapReady, here]);
 
   // Road smoothness: road lines colored from server totals, redrawn when the view stops moving.
   useEffect(() => {
