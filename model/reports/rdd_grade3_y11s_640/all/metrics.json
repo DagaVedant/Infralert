@@ -1,10 +1,10 @@
 {
-  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\v2\\model\\artifacts\\infralert_grade3_y11s_640_candidate_fp16.onnx",
+  "weights": "model/artifacts/infralert_grade3_y11s_640_candidate_fp16.onnx",
   "imgsz": 640,
   "conf_op": 0.4,
   "splits": {
     "random_test": {
-      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo_grading\\rdd_grading.yaml",
+      "data": "model/data/yolo_grading/rdd_grading.yaml",
       "split": "test",
       "conf_op": 0.4,
       "overall": {
@@ -251,7 +251,7 @@
       ]
     },
     "czech_test": {
-      "data": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\model\\data\\yolo_grading\\rdd_grading_czech.yaml",
+      "data": "model/data/yolo_grading/rdd_grading_czech.yaml",
       "split": "test",
       "conf_op": 0.4,
       "overall": {

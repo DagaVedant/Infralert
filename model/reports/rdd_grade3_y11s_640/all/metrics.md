@@ -1,6 +1,6 @@
 # Evaluation metrics
 
-Weights: `C:\Users\DagaV\Desktop\Coding Projects\roadwatch\.worktrees\v2\model\artifacts\infralert_grade3_y11s_640_candidate_fp16.onnx`
+Weights: `model/artifacts/infralert_grade3_y11s_640_candidate_fp16.onnx`
 imgsz: 640
 Operating conf: 0.4
 

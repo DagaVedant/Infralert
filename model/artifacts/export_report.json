@@ -1,11 +1,11 @@
 {
-  "weights": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\runs\\rdd_y11s_640\\weights\\best.pt",
+  "weights": "model/runs/rdd_y11s_640/weights/best.pt",
   "imgsz": 416,
   "opset": 17,
   "nms": false,
   "variants": [
     {
-      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_fp32.onnx",
+      "path": "model/artifacts/infralert_y11s_fp32.onnx",
       "size_bytes": 37832834,
       "size_mb": 36.08,
       "loads_cpu": true,
@@ -44,7 +44,7 @@
       "mAP50": null
     },
     {
-      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_fp16.onnx",
+      "path": "model/artifacts/infralert_y11s_fp16.onnx",
       "size_bytes": 18970411,
       "size_mb": 18.092,
       "loads_cpu": true,
@@ -83,7 +83,7 @@
       "mAP50": null
     },
     {
-      "path": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\infralert_y11s_int8.onnx",
+      "path": "model/artifacts/infralert_y11s_int8.onnx",
       "size_bytes": 9770332,
       "size_mb": 9.318,
       "loads_cpu": true,
@@ -134,5 +134,5 @@
     "nc": 2,
     "note": "output layout is [1, 4+nc, N] (cx, cy, w, h, class scores) with no objectness; NMS is applied in JS"
   },
-  "model_meta": "C:\\Users\\DagaV\\Desktop\\Coding Projects\\roadwatch\\.worktrees\\frontend\\model\\artifacts\\model_meta.json"
+  "model_meta": "model/artifacts/model_meta.json"
 }
