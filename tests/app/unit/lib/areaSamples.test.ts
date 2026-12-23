@@ -21,8 +21,16 @@ describe('sample areas', () => {
     expect(areaSample('s1')).toBeUndefined();
   });
 
+  it('puts samples on roads in Monroe and Robbinsville without a second set around a phone there', () => {
+    const all = withAreaSamples([], { lat: 40.3305, lon: -74.429 });
+    const nj = all.filter((h) => h.id.endsWith('@nj'));
+    expect(nj).toHaveLength(40);
+    expect(all.some((h) => h.id.endsWith('@near'))).toBe(false);
+    expect(areaSample(nj[25]!.id)).toEqual(nj[25]);
+  });
+
   it('adds none around a phone with enough hazards near, and one is not enough', () => {
-    const real = withAreaSamples([], null)[0]!;
+    const real = withAreaSamples([], null).at(-1)!;
     const near = (count: number) => withAreaSamples(Array(count).fill(real), real).some((h) => h.id.endsWith('@near'));
     expect([near(1), near(5)]).toEqual([true, false]);
   });
