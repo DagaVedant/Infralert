@@ -41,7 +41,7 @@ export function InstallGate({ platform }: { platform: 'ios' | 'android' }) {
 
   return (
     <main className="install-gate">
-      <img src="/images/icons/icon.svg" alt="" width="96" height="96" />
+      <img src="/images/icons/icon-512.png" alt="" width="96" height="96" />
       <h1>{text.title}</h1>
       <p>{done ? text.done : prompt ? text.ready : text[platform]}</p>
       {prompt && !done ? <Button onClick={() => void install()}>{text.install}</Button> : null}

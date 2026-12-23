@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['images/icons/icon.svg', 'images/icons/apple-touch-icon.png'],
+      includeAssets: ['images/icons/apple-touch-icon.png'],
       manifest: {
         name: 'Infralert',
         short_name: 'Infralert',
